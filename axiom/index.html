@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AXIOM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1117">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AXIOM — Mathematical Science Intelligence Engine</title>
+<style>
+:root{--background:#0d1117;--card:#161b22;--content:#1c232c;--border:#2a323d;--foreground:#e6edf3;--muted-foreground:#8b949e;--placeholder:#6e7681;--primary:#4cc2ff;--primary-foreground:#04121c;--success:#3fb950;--warning:#d29922;--error:#f85149;
+--chart-1:#4cc2ff;--chart-2:#a371f7;--chart-3:#f0883e;--chart-4:#3fb950;--chart-5:#db61a2;--chart-6:#e3b341;--chart-7:#79c0ff;--chart-8:#ff7b72}
+@media (prefers-color-scheme:light){:root{--background:#f4f6f8;--card:#ffffff;--content:#eef1f4;--border:#d0d7de;--foreground:#1f2328;--muted-foreground:#59636e;--placeholder:#8c959f;--primary:#0969da;--primary-foreground:#ffffff;--success:#1a7f37;--warning:#9a6700;--error:#cf222e}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--background);color:var(--foreground)}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.font-editorial{font-family:"New York","Iowan Old Style",Georgia,serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
+#app{max-width:1024px;margin:0 auto;padding:14px 12px 170px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+.sub{background:var(--content);border:1px solid var(--border);border-radius:12px;padding:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.top{align-items:flex-start}
+.muted{color:var(--muted-foreground)}.xs{font-size:12px}.sm{font-size:13px}.b{font-weight:700}.sb{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--border);background:var(--content);white-space:nowrap}
+.pill{max-width:100%;overflow:hidden}.pill.ell{display:inline-block;text-overflow:ellipsis}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--content);border-radius:10px;padding:7px 12px;min-height:34px}
+button.pri{background:var(--primary);color:var(--primary-foreground);border-color:transparent;font-weight:600}
+button.link{border:0;background:none;padding:0;min-height:0;color:var(--primary);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+input[type=search],input[type=text],input[type=password],select{font:inherit;font-size:16px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--content);color:var(--foreground)}
+input::placeholder{color:var(--placeholder)}
+input[type=range]{width:100%;accent-color:var(--primary)}
+h1{font-size:17px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:4px 0;line-height:1.3}
+.kicker{font-size:12px;font-weight:700;color:var(--primary);font-family:ui-monospace,"SF Mono",Menlo,monospace;margin:0}
+a{color:var(--primary);text-decoration:none}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px;margin-bottom:12px}
+.tabs button{border:0;background:none;font-size:12px;font-weight:600;color:var(--muted-foreground);display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px}
+.tabs button.on{background:var(--primary);color:var(--primary-foreground)}
+.badge{font-size:11px;font-weight:700;padding:0 6px;border-radius:99px;background:var(--content);border:1px solid var(--border);color:var(--foreground)}
+.badge.w{background:var(--warning);color:var(--background);border-color:transparent}
+.lg{display:none}@media(max-width:639px){.tabs .smonly{display:none}.tabs button{font-size:16px}}@media(min-width:640px){.lg{display:inline}.smonly{display:none}}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--background) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bottom button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;color:var(--muted-foreground);padding:2px;min-height:44px}
+.bottom button span:first-child{font-size:18px}.bottom button.on{color:var(--primary)}
+@media(min-width:900px){.bottom{display:none}#app{padding-bottom:110px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:900px){.grid3{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:600px){.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stat .v{font-size:19px;font-weight:700}.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.three .v{font-size:15px}
+.db{font-weight:700;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid;white-space:nowrap;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.t-hi{color:var(--success);border-color:var(--success)}.t-md{color:var(--primary);border-color:var(--primary)}.t-lo{color:var(--warning);border-color:var(--warning)}.t-bad{color:var(--error);border-color:var(--error)}
+.hov:hover{border-color:var(--primary)}.hovw:hover{border-color:var(--warning)}
+.tl{border-left:2px solid var(--border);margin-left:6px;padding-left:16px}
+.node{position:relative;margin-bottom:10px}.node::before{content:"";position:absolute;left:-23px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--primary)}
+.node.today{border-color:var(--success)}.node.today::before{background:var(--success)}
+.bar{height:6px;border-radius:9px;background:var(--card);overflow:hidden}.bar>i{display:block;height:100%}
+#constellation{width:100%;height:260px;display:block;border-radius:12px;background:var(--content);border:1px solid var(--border);cursor:pointer;touch-action:manipulation}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:128px;overflow-y:auto}
+.scrollx{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.scrollx>*{flex:none}
+.formula{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;background:var(--content)}
+#mini-player{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:40;max-width:1000px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+@media(min-width:900px){#mini-player{bottom:12px}}
+#mp-wave{width:100%;height:18px;display:block;cursor:pointer}
+.yt{position:relative;width:100%;padding-top:56.25%;margin-top:8px;border-radius:10px;overflow:hidden;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#detail-modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#detail-modal>.sheet{background:var(--card);border:1px solid var(--border);border-radius:22px 22px 0 0;width:100%;max-width:780px;max-height:90vh;overflow-y:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:760px){#detail-modal{align-items:center}#detail-modal>.sheet{border-radius:20px}}
+.sheet-head{position:sticky;top:0;background:var(--card);z-index:2;padding:14px 0 10px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.hidden{display:none!important}
+.errbox{border-color:var(--error)}.okbox{border-color:var(--primary)}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+label.f{display:block;font-size:12px;color:var(--muted-foreground);margin:8px 0 3px}
+details summary{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top Instrument Bar -->
+  <header class="card">
+    <div class="row between top">
+      <div class="row" style="flex-wrap:nowrap">
+        <div class="logo">∑</div>
+        <div>
+          <div class="row" style="gap:6px">
+            <h1>AXIOM</h1>
+            <span class="pill mono muted">Web App · iOS Home Screen</span>
+            <span id="live-sync-pill" class="pill mono">● NOT SYNCED</span>
+          </div>
+          <p class="xs muted" style="margin:2px 0 0">High-SNR Mathematical Science · Similarity Projects · All History → Today · Daily Expert Radar</p>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap">
+      <input id="global-search" type="search" placeholder="Search…" autocomplete="off">
+      <button id="btn-daily-sync" class="pri mono" style="flex:none">↻ Sync Today</button>
+    </div>
+  </header>
+
+  <!-- Primary Tab Navigation -->
+  <nav class="tabs" aria-label="Primary tabs">
+    <button data-tab="signal"><span>⚡</span><span class="lg">Daily Signal</span><span class="smonly">Signal</span></button>
+    <button data-tab="projects"><span>◈</span><span class="lg">Projects &amp; History</span><span class="smonly">Projects</span><span id="project-count-badge" class="badge">0</span></button>
+    <button data-tab="sources"><span>◫</span><span class="lg">Papers · Video · Pod</span><span class="smonly">Sources</span></button>
+    <button data-tab="experts"><span>◉</span><span class="lg">Expert Radar</span><span class="smonly">Experts</span><span id="expert-badge" class="badge w">0</span></button>
+    <button data-tab="lab"><span>⌘</span><span class="lg">Signal Lab</span><span class="smonly">Lab</span></button>
+  </nav>
+
+  <main id="main-view"></main>
+</div>
+
+<!-- iOS-style bottom tab bar (mirror) -->
+<nav class="bottom" aria-label="Tabs">
+  <button data-tab="signal"><span>⚡</span><span>Signal</span></button>
+  <button data-tab="projects"><span>◈</span><span>Projects</span></button>
+  <button data-tab="sources"><span>◫</span><span>Sources</span></button>
+  <button data-tab="experts"><span>◉</span><span>Experts</span></button>
+  <button data-tab="lab"><span>⌘</span><span>Lab</span></button>
+</nav>
+
+<!-- Persistent Audio/Video Mini-Player Dock -->
+<div id="mini-player" class="card hidden">
+  <div class="row" style="flex-wrap:nowrap">
+    <button id="mp-toggle" class="pri" style="width:38px;flex:none">▶</button>
+    <div style="flex:1">
+      <div class="row between" style="flex-wrap:nowrap"><p id="mp-title" class="xs sb trunc" style="margin:0"></p><span id="mp-time" class="xs mono muted" style="flex:none">00:00 / 00:00</span></div>
+      <canvas id="mp-wave" height="18" style="margin-top:4px"></canvas>
+    </div>
+    <button id="mp-close" style="flex:none">✕</button>
+  </div>
+  <div id="mp-video"></div>
+  <audio id="mp-audio" preload="metadata"></audio>
+</div>
+
+<!-- Detail Modal / Sheet -->
+<div id="detail-modal" class="hidden">
+  <div class="sheet">
+    <div class="sheet-head row between"><span id="modal-kicker" class="kicker">DOSSIER</span><button id="modal-close" class="mono xs">Close ✕</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+{
+// =========================================================================
+// STORAGE + UTILITIES
+// =========================================================================
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('axiom2:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('axiom2:' + k, JSON.stringify(v)); } catch { storageWarn('Settings could not be saved (browser storage full or disabled).'); } }
+};
+// Large cached data lives in IndexedDB (localStorage is ~5 MB on iPhone and too small).
+const IDB = {
+  db: null,
+  open() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { try { const r = indexedDB.open('axiom', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); },
+  async get(k) { try { const db = await this.open(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result ?? null); q.onerror = () => rej(q.error); }); } catch { return null; } },
+  async set(k, v) { try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) { storageWarn('Synced data could not be cached on this device (' + (e?.name || 'storage error') + '). It will be re-fetched next time.'); } }
+};
+let storageWarning = '';
+function storageWarn(msg) { storageWarning = msg; }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '#';
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+const isoDaysAgo = d => new Date(Date.now() - d * DAY).toISOString().slice(0, 10);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const CHARTS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6', '--chart-7', '--chart-8'];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#4cc2ff';
+// Tokenizer: keeps short scientific tokens (PDE, QEC, SE(3)→se3, 3D, ODE, QFT, SAE, Coq); stoplist holds only generic English/academic filler.
+const STOP = new Set(('a an and are as at be been but by can could do does for from has have how if in into is it its may more most new not of on onto or our over such than that the their there these this those through to towards toward under use used using via was we were what when where which while who why will with within without would study paper results result approach method methods based analysis novel show shows propose proposed also both each other some one two first second part all any only very well like just about after before between among').split(' '));
+const words = s => (String(s || '').toLowerCase().replace(/se\(3\)/g, 'se3').replace(/so\(3\)/g, 'so3').match(/[a-z0-9][a-z0-9\-]*/g) || [])
+  .flatMap(w => { w = w.replace(/^-+|-+$/g, ''); return w.includes('-') ? [w, ...w.split('-')] : [w]; })
+  .filter(w => w.length >= 2 && !STOP.has(w) && !/^\d+$/.test(w));
+function ageOf(date) {
+  if (!date) return '';
+  const d = Math.floor((Date.now() - new Date(date)) / DAY);
+  if (d <= 0) return 'today'; if (d === 1) return '1d ago'; if (d < 30) return d + 'd ago';
+  if (d < 365) return Math.floor(d / 30) + 'mo ago'; return Math.floor(d / 365) + 'y ago';
+}
+const firstSentences = (s, n = 2) => { const parts = String(s || '').replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(\s|$)/g); return parts ? parts.slice(0, n).join('').trim() : String(s || '').slice(0, 260); };
+const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const fmtClock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
+const fmtLeft = ms => { const s = Math.max(0, Math.round(ms / 1000)); return s >= 3600 ? Math.floor(s / 3600) + 'h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm' : Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's'; };
+
+// =========================================================================
+// DEFAULT CONFIG (curated text is labelled as curated in the UI)
+// =========================================================================
+const DEFAULT_PROJECTS = [
+  { id: 'prj-qec', short: 'QEC', name: 'qLDPC & Below-Threshold Quantum Error Correction', query: 'quantum LDPC codes fault-tolerant',
+    problem: 'Achieve scalable fault-tolerant logical computation with constant-rate encoding overhead while keeping low-weight stabilizer checks.',
+    equation: 'ε_L ≈ C · (p / p_th)^((d + 1) / 2),   [[n, k, d]] with k = Θ(n)' },
+  { id: 'prj-flt', short: 'MATH', name: "Formalizing Fermat's Last Theorem & Machine-Checked Math", query: 'Lean theorem prover formalization mathematics',
+    problem: "Machine-verified proofs of modern mathematics in Lean 4, including the ongoing formalization of Fermat's Last Theorem.",
+    equation: 'Schematic: E/ℚ semistable ⇒ E modular (∃ f ∈ S₂(Γ₀(N)) with ρ_{E,p} ≅ ρ_{f,p}); with Ribet ⇒ FLT' },
+  { id: 'prj-pde', short: 'PDE', name: '3D Euler & Navier–Stokes Finite-Time Singularity', query: 'Navier-Stokes Euler finite time blowup singularity',
+    problem: 'Determine whether smooth finite-energy initial data for 3D incompressible Navier–Stokes can develop finite-time singularities.',
+    equation: '∂_t u + (u·∇)u = −∇p + νΔu,  ∇·u = 0,   T* < ∞ ⇔ ∫₀^{T*} ‖ω(t)‖_{L^∞} dt = ∞' },
+  { id: 'prj-mech', short: 'ML-TH', name: 'Mechanistic Interpretability & Sparse Superposition', query: 'mechanistic interpretability sparse autoencoders',
+    problem: 'Decompose neural-network activations into sparse, causally faithful features and circuits.',
+    equation: 'min_{W,b} ‖x − W_d f(x)‖² + λ ‖f(x)‖₁,   f(x) = ReLU(W_e x + b)' },
+  { id: 'prj-topo', short: 'COND', name: 'Fractional Chern Insulators & Zero-Field Moiré Anyons', query: 'fractional Chern insulator moire',
+    problem: 'Realize zero-magnetic-field fractional quantum Hall physics in flat Chern bands of moiré materials.',
+    equation: 'C = (1/2π) ∫_{BZ} Ω(k) d²k,   ideal band: tr g(k) = |Ω(k)|,   σ_xy = (p/q) e²/h' },
+  { id: 'prj-bio', short: 'BIOPH', name: 'SE(3)-Equivariant Diffusion & Protein Design', query: 'protein design diffusion generative model',
+    problem: 'Design proteins and enzymes de novo with generative models over 3D backbone frames.',
+    equation: 'T_i = (R_i, t_i) ∈ SE(3),   ΔG^‡ = −RT · ln( k·h / (k_B·T) )' }
+];
+const DEFAULT_EXPERTS = [
+  { name: 'Terence Tao', github: 'teorth', blog: 'terrytao.wordpress.com', advisor: 'Elias M. Stein' },
+  { name: 'John Preskill', github: '', blog: 'quantumfrontiers.com', advisor: 'Steven Weinberg' },
+  { name: 'Sergey Bravyi', github: '', blog: '', advisor: 'Alexei Kitaev' },
+  { name: 'Kevin Buzzard', github: 'kbuzzard', blog: 'xenaproject.wordpress.com', advisor: 'Richard Taylor' },
+  { name: 'Chris Olah', github: 'colah', blog: '', advisor: '' },
+  { name: 'Thomas Y. Hou', github: '', blog: '', advisor: 'Björn Engquist' },
+  { name: 'Ashvin Vishwanath', github: '', blog: '', advisor: 'F. Duncan M. Haldane' },
+  { name: 'David Baker', github: '', blog: '', advisor: 'Randy Schekman' }
+];
+const PRESETS = {
+  balanced: { cite: .25, venue: .15, open: .10, abstract: .10, fresh: .20, expert: .10, conv: .10, authority: .30, alpha: 1.0, pRetract: .95, pPara: .7 },
+  puremath: { cite: .35, venue: .25, open: .05, abstract: .05, fresh: .10, expert: .10, conv: .05, authority: .40, alpha: 1.3, pRetract: .95, pPara: .8 },
+  frontier: { cite: .05, venue: .05, open: .15, abstract: .10, fresh: .40, expert: .15, conv: .15, authority: .25, alpha: 1.0, pRetract: .95, pPara: .6 }
+};
+const migrateWeights = w => (w && 'alpha' in w) ? w : { ...PRESETS.balanced };
+// Curated list of institutional seminar channels / technical podcasts (used only for the "source authority" quality signal)
+const AUTHORITY = ['Institute for Advanced Study', 'IAS', 'Simons Institute', 'Simons Foundation', 'IPAM', 'SLMath', 'MSRI', 'Fields Institute', 'Perimeter Institute', 'KITP', 'Kavli Institute', 'Isaac Newton Institute', 'Clay Mathematics Institute', 'Harvard CMSA', 'CMSA', 'ICTP', 'IHES', 'IHÉS', 'Hausdorff Center', 'Max Planck', 'Oberwolfach', 'CIRM', 'Lean FRO', 'Quanta Magazine', 'Quanta', 'Mindscape', 'The Joy of Why', 'Machine Learning Street Talk', 'Caltech', 'MIT', 'Stanford', 'Princeton', 'Berkeley', 'Oxford', 'Cambridge'];
+const AUTH_RE = new RegExp('(^|[^A-Za-z])(' + AUTHORITY.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')($|[^A-Za-z])', 'i');
+
+const EQ_FIX = {
+  '∂_t u + (u·∇)u = −∇p + νΔu,   T* < ∞ ⇔ ∫₀^{T*} ‖ω(t)‖_{L^∞} dt = ∞': DEFAULT_PROJECTS[2].equation,
+  'ρ_{E,p} : Gal(ℚ̄/ℚ) → GL₂(𝔽_p)  ⇒  ∃ f ∈ S₂(Γ₀(N))': DEFAULT_PROJECTS[1].equation,
+  'T_i = (R_i, t_i) ∈ SE(3),   ΔG^‡ = −RT ln(k h / k_B T)': DEFAULT_PROJECTS[5].equation
+};
+const DEFAULT_EXTRA = {
+  'prj-qec': { arxiv: ['quant-ph'], se: ['quantumcomputing'] },
+  'prj-flt': { arxiv: ['math.NT', 'cs.LO'], se: ['mathoverflow', 'proofassistants'] },
+  'prj-pde': { arxiv: ['math.AP', 'physics.flu-dyn'], se: ['mathoverflow'] },
+  'prj-mech': { arxiv: ['cs.LG'], se: ['ai'] },
+  'prj-topo': { arxiv: ['cond-mat.str-el', 'cond-mat.mes-hall'], se: ['physics'] },
+  'prj-bio': { arxiv: ['q-bio.BM'], se: ['bioinformatics'] }
+};
+function migrateProjects(list) { return list.map(p => ({ seeds: [], arxiv: DEFAULT_EXTRA[p.id]?.arxiv || [], se: DEFAULT_EXTRA[p.id]?.se || [], ...p, ...(EQ_FIX[p.equation] ? { equation: EQ_FIX[p.equation] } : {}) })); }
+// =========================================================================
+// STATE
+// =========================================================================
+const state = {
+  activeTab: LS.get('tab', 'signal'),
+  squelchDB: Math.min(10, LS.get('squelch', 2)),
+  modalityFilter: 'ALL',
+  searchQuery: '',
+  selectedProjectDetailId: LS.get('selProj', 'prj-qec'),
+  expertSubtab: 'pulse',
+  expertKindFilter: 'ALL',
+  watchlistOnly: false,
+  showNoiseDrawer: false,
+  editEq: false,
+  weights: migrateWeights(LS.get('weights', null)),
+  projects: migrateProjects(LS.get('projects', DEFAULT_PROJECTS)),
+  experts: LS.get('experts', DEFAULT_EXPERTS.map(e => ({ ...e, watched: true }))),
+  keys: LS.get('keys', { openalex: '', youtube: '' }),
+  helper: LS.get('helper', { url: '', token: '' }), helperInfo: null,
+  follows: LS.get('follows', { channels: [], shows: [] }),
+  srcStatus: LS.get('srcStatus', {}),
+  live: LS.get('live', { enabled: true, updateMins: 60, discHours: 24, discOn: false, nextUpdateAt: 0, nextDiscAt: 0, cycles: 0, batches: 0 }),
+  log: LS.get('log', []),
+  data: null, // loaded from IndexedDB at boot
+  resyncPending: false,
+  budget: LS.get('budget', { day: '', usd: 0 }),
+  yt: LS.get('yt', { day: '', units: 0 }),
+  oaLimit: null, inboxOpen: false, topicResults: [], topicSearch: '',
+  syncing: false, syncMsg: '', errors: [],
+  player: { itemId: null, playing: false }
+};
+function save() {
+  LS.set('tab', state.activeTab); LS.set('squelch', state.squelchDB); LS.set('selProj', state.selectedProjectDetailId);
+  LS.set('weights', state.weights); LS.set('projects', state.projects); LS.set('experts', state.experts);
+  LS.set('keys', state.keys); LS.set('live', state.live); LS.set('log', state.log.slice(0, 40)); LS.set('budget', state.budget); LS.set('yt', state.yt); LS.set('helper', state.helper); LS.set('follows', state.follows); LS.set('srcStatus', state.srcStatus);
+}
+function logLine(msg, err = 0) { state.log.unshift({ t: new Date().toISOString(), msg, err }); state.log = state.log.slice(0, 40); }
+
+// =========================================================================
+// NETWORK: OpenAlex (CORS, key required since Feb 2026), Apple Podcasts (JSONP),
+// YouTube Data API (CORS, key), GitHub REST (CORS), WordPress.com REST / RSS
+// =========================================================================
+async function getJSON(url, label) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let r;
+    try { r = await fetch(url); } catch { throw new Error(label + ': network or browser blocked the request'); }
+    if (r.status === 429) {
+      let body = {}; try { body = await r.clone().json(); } catch {}
+      // OpenAlex: reason "daily_budget" = today's budget spent; other 429s are per-second throttling (free, retry).
+      if (url.includes('api.openalex.org') && (body.reason === 'daily_budget' || /budget/i.test(JSON.stringify(body)))) throw new Error('OpenAlex: today\'s free $1 budget is used up (resets at midnight UTC). Lower the update frequency or number of projects.');
+      await sleep(1500 * (attempt + 1)); continue;
+    }
+    if (r.status === 403 && url.includes('api.openalex.org')) {
+      let body = {}; try { body = await r.clone().json(); } catch {}
+      if (/key_not_activated/.test(JSON.stringify(body))) throw new Error('OpenAlex: your API key is not activated yet — click the verification link in the email OpenAlex sent you.');
+    }
+    if (r.status === 403 && url.includes('api.github.com')) throw new Error(label + ': GitHub rate limit reached (60 requests/hour without login). Try again later.');
+    if (!r.ok) {
+      let detail = ''; try { const j = await r.json(); detail = j.message || j.error?.message || j.error || ''; } catch {}
+      throw new Error(label + ': HTTP ' + r.status + (detail ? ' — ' + String(detail).slice(0, 120) : ''));
+    }
+    return r.json();
+  }
+  throw new Error(label + ': rate limited');
+}
+const oaURL = path => 'https://api.openalex.org' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(state.keys.openalex);
+// OpenAlex pricing (developers.openalex.org): requests using `search` cost ~10× a plain list/filter request.
+// Free key = $1/day. We track spend per UTC day so the Lab can show it.
+const OA_COST = { search: 0.001, list: 0.0001 };
+async function oa(path, label) {
+  const r = await getJSON(oaURL(path), label || 'OpenAlex');
+  const day = todayISO();
+  if (state.budget.day !== day) state.budget = { day, usd: 0 };
+  const singleton = /^\/(authors|works|topics|sources|institutions)\/[A-Za-z]\d+(\?|$)/.test(path); // get-by-ID is free
+  if (!singleton) state.budget.usd += /[?&]search=/.test(path) ? OA_COST.search : OA_COST.list;
+  return r;
+}
+async function refreshRateLimit() {
+  if (!state.keys.openalex) return;
+  try { const r = await getJSON(oaURL('/rate-limit'), 'OpenAlex rate-limit'); state.oaLimit = { ...(r.rate_limit || r), at: Date.now() }; } catch { state.oaLimit = null; }
+}
+// YouTube Data API: search.list = 100 units, videos.list = 1 unit; default quota 10,000/day, resets midnight Pacific.
+const YT_CAP = 9000;
+const ytDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+function ytSpend(u) { if (state.yt.day !== ytDay()) state.yt = { day: ytDay(), units: 0 }; state.yt.units += u; }
+function ytUsed() { return state.yt.day === ytDay() ? state.yt.units : 0; }
+const estYTDaily = (n = state.projects.length + state.experts.length) => state.keys.youtube ? n * 101 * 4 : 0;
+// Estimated daily OpenAlex spend for current settings
+function estDailyUSD(nProjects = state.projects.length, nExperts = state.experts.length, mins = state.live.updateMins) {
+  const noTopic = state.projects.filter(p => !(p.topics || []).length).length;
+  const seeds = state.projects.reduce((a, p) => a + Math.min(3, (p.seeds || []).length), 0);
+  // per sync: recent papers (topic filter = list price; search fallback without topics) + seed citations + expert works (author lookups by ID are free)
+  const perSync = (nProjects - noTopic) * OA_COST.list + noTopic * OA_COST.search + seeds * OA_COST.list + nExperts * OA_COST.list;
+  const perDay = nProjects * 4 * OA_COST.list;   // growth (2 counts) + lineage batch + fallback history, once a day
+  return perSync * (1440 / mins) + perDay;
+}
+// iTunes Search API allows ~20 calls/min: serialize with spacing
+let itunesChain = Promise.resolve();
+function itunesQueued(url, label) {
+  const p = itunesChain.then(() => jsonp(url, label));
+  itunesChain = p.catch(() => {}).then(() => sleep(3200));
+  return p;
+}
+// Full-name, word-boundary matcher (avoids "hou" matching "hour")
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nameRe = name => new RegExp('(^|[^\\p{L}])' + escRe(name).replace(/\s+/g, '\\s+') + '($|[^\\p{L}])', 'iu');
+function mentionsName(text, name) {
+  const variants = [name, name.replace(/\b([A-Z])\.\s*/g, '').replace(/\s+/g, ' ').trim()]; // "Thomas Y. Hou" also as "Thomas Hou"
+  return variants.some(v => v && nameRe(v).test(text || ''));
+}
+function jsonp(url, label) {
+  return new Promise((resolve, reject) => {
+    const cb = 'axcb_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const done = () => { clearTimeout(t); try { delete window[cb]; } catch { window[cb] = undefined; } s.remove(); };
+    const t = setTimeout(() => { done(); reject(new Error(label + ': timed out')); }, 15000);
+    window[cb] = data => { done(); resolve(data); };
+    s.onerror = () => { done(); reject(new Error(label + ': request failed')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+async function pool(tasks, n = 3) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < tasks.length) { const k = i++; try { out[k] = await tasks[k](); } catch (e) { out[k] = { __err: e.message }; } }
+  }));
+  return out;
+}
+
+// ---------- Normalizers ----------
+const SELECT = 'id,doi,display_name,publication_date,publication_year,cited_by_count,authorships,primary_location,open_access,abstract_inverted_index,primary_topic,topics,is_retracted,is_paratext,type';
+const SELECT_REC = SELECT + ',referenced_works';
+function abstractOf(inv) {
+  if (!inv) return '';
+  const w = []; for (const [word, pos] of Object.entries(inv)) for (const p of pos) w[p] = word;
+  return w.filter(Boolean).join(' ');
+}
+const GH_RE = /https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g;
+const findRepos = text => [...new Set((String(text || '').match(GH_RE) || []).map(u => u.replace(/[.)\],;]+$/, '')))].slice(0, 3);
+function parseChapters(text) {
+  const out = [];
+  for (const line of String(text || '').split(/\n/)) {
+    const m = line.match(/^\s*[\[(]?((?:\d{1,2}:)?\d{1,2}:\d{2})[\])]?\s*[-–—:|]?\s*(.{3,})$/);
+    if (m) out.push({ t: m[1], title: m[2].trim().slice(0, 120) });
+  }
+  return out.length >= 2 ? out.slice(0, 30) : [];
+}
+function isoDur(s) { const m = String(s || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
+function slimWork(w, projectId) {
+  const abs = abstractOf(w.abstract_inverted_index);
+  const src = w.primary_location?.source;
+  return {
+    kind: 'Paper', id: w.id, projectId,
+    title: stripTags(w.display_name) || '(untitled)', date: w.publication_date, year: w.publication_year,
+    cites: w.cited_by_count || 0,
+    authors: (w.authorships || []).slice(0, 8).map(a => ({ id: a.author?.id, name: a.author?.display_name || '', inst: a.institutions?.[0]?.display_name || '' })),
+    nAuthors: (w.authorships || []).length,
+    inst: (w.authorships || [])[0]?.institutions?.[0]?.display_name || '',
+    venue: src?.display_name || '', venueType: src?.type || '', workType: w.type || '',
+    url: w.doi || w.primary_location?.landing_page_url || w.id,
+    oaUrl: w.open_access?.oa_url || '', isOA: !!w.open_access?.is_oa,
+    abstract: stripTags(abs).slice(0, 1800),
+    topic: w.primary_topic?.display_name || '', field: w.primary_topic?.field?.display_name || '',
+    topics: (w.topics || []).map(t => t.display_name),
+    tops: (w.topics || []).map(t => ({ id: String(t.id || '').split('/').pop(), name: t.display_name, score: t.score || 0 })),
+    retracted: !!w.is_retracted, paratext: !!w.is_paratext,
+    repos: findRepos(abs)
+  };
+}
+function slimPod(e, projectId) {
+  const desc = e.description || e.shortDescription || '';
+  return {
+    kind: 'Podcast', id: 'pod-' + e.trackId, projectId, title: e.trackName || '', show: e.collectionName || '',
+    venue: 'Apple Podcasts', date: (e.releaseDate || '').slice(0, 10), durSec: Math.round((e.trackTimeMillis || 0) / 1000),
+    audio: (e.episodeUrl || '').replace(/^http:\/\//i, 'https://'), url: e.trackViewUrl || e.collectionViewUrl || '', abstract: desc.slice(0, 3000),
+    chapters: parseChapters(desc), repos: findRepos(desc), topics: [], collectionId: e.collectionId || null, feedUrl: e.feedUrl || ''
+  };
+}
+function slimVid(v, projectId) {
+  const sn = v.snippet || {};
+  return {
+    kind: 'Video', id: 'yt-' + v.id, ytId: v.id, projectId, title: sn.title || '', show: sn.channelTitle || '',
+    venue: 'YouTube · ' + (sn.channelTitle || ''), date: (sn.publishedAt || '').slice(0, 10),
+    durSec: isoDur(v.contentDetails?.duration), url: 'https://www.youtube.com/watch?v=' + v.id,
+    abstract: (sn.description || '').slice(0, 3000), chapters: parseChapters(sn.description), repos: findRepos(sn.description), topics: [], channelId: sn.channelId || ''
+  };
+}
+const decodeHTML = s => { const t = document.createElement('textarea'); t.innerHTML = String(s || ''); return t.value; };
+const stripTags = s => decodeHTML(String(s || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+// ---------- Universal fetch: direct first, then the AXIOM helper (a Cloudflare Worker you own) ----------
+function srcMark(name, ok, n, msg) { state.srcStatus[name] = { ok, n: n ?? state.srcStatus[name]?.n ?? 0, msg: msg || '', at: new Date().toISOString() }; }
+const helperReady = () => !!(state.helper.url && state.helper.token);
+async function viaHelper(url, label, opts = {}) {
+  if (!helperReady()) throw new Error(label + ': needs the AXIOM helper (Signal Lab → Helper). The site blocks direct browser requests.');
+  const base = state.helper.url.replace(/\/+$/, '');
+  let r;
+  try { r = await fetch(base + '/?url=' + encodeURIComponent(url), { method: opts.method || 'GET', headers: { 'x-axiom-token': state.helper.token, ...(opts.body ? { 'content-type': 'application/json' } : {}) }, body: opts.body }); }
+  catch { throw new Error(label + ': could not reach your helper at ' + base); }
+  if (r.status === 403 && /token/i.test(await r.clone().text())) throw new Error(label + ': helper rejected the token — check it matches the TOKEN secret.');
+  if (!r.ok) { const t = (await r.text()).slice(0, 140); throw new Error(label + ': HTTP ' + r.status + (t ? ' — ' + t : '')); }
+  return r;
+}
+// as: 'json' | 'text'. direct: try the source directly before the helper (only for sources that allow browser requests)
+async function fetchVia(url, label, { as = 'json', direct = true, method = 'GET', body } = {}) {
+  if (direct) {
+    try {
+      const r = await fetch(url, { method, body, headers: body ? { 'content-type': 'application/json' } : undefined });
+      if (r.status === 429) throw Object.assign(new Error(label + ': rate limited — try later'), { hard: true });
+      if (!r.ok) { const t = (await r.text()).slice(0, 140); throw Object.assign(new Error(label + ': HTTP ' + r.status + (t ? ' — ' + t : '')), { hard: true }); }
+      return as === 'json' ? r.json() : r.text();
+    } catch (e) { if (e.hard || !helperReady()) throw e.hard ? e : new Error(label + ': browser request blocked' + (helperReady() ? '' : ' — set up the AXIOM helper to fetch it')); }
+  }
+  const r = await viaHelper(url, label, { method, body });
+  return as === 'json' ? r.json() : r.text();
+}
+async function checkHelper() {
+  if (!helperReady()) { state.helperInfo = null; return; }
+  try { const r = await fetch(state.helper.url.replace(/\/+$/, '') + '/health', { headers: { 'x-axiom-token': state.helper.token } }); state.helperInfo = r.ok ? { ...(await r.json()), ok: true } : { ok: false, msg: 'HTTP ' + r.status + ' — ' + (await r.text()).slice(0, 100) }; }
+  catch { state.helperInfo = { ok: false, msg: 'Could not reach ' + state.helper.url }; }
+}
+function makeQueue(gapMs) { let chain = Promise.resolve(); return fn => { const p = chain.then(fn); chain = p.catch(() => {}).then(() => sleep(gapMs)); return p; }; }
+const arxivQ = makeQueue(3100), s2Q = makeQueue(1100), ghSearchQ = makeQueue(6500);
+const xmlDoc = t => new DOMParser().parseFromString(t, 'text/xml');
+const tagText = (el, tag) => el.getElementsByTagName(tag)[0]?.textContent?.trim() || '';
+const normTitle = t => String(t || '').toLowerCase().replace(/<[^>]*>/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 90);
+
+// arXiv (via helper — arXiv stopped allowing browser requests in 2026). Courtesy limit: 1 request / 3 s.
+async function fetchArxiv(p, since) {
+  const cats = (p.arxiv || []).filter(c => /^[a-z-]+(\.[A-Za-z-]+)?$/.test(c)); if (!cats.length) return [];
+  const terms = [...new Set(words(p.query).filter(w => !/^\d/.test(w)))].slice(0, 6);
+  const q = '(' + cats.map(c => 'cat:' + c).join(' OR ') + ')' + (terms.length ? ' AND (' + terms.map(t => t.includes('-') ? 'all:"' + t + '"' : 'all:' + t).join(' OR ') + ')' : '');
+  const url = 'https://export.arxiv.org/api/query?search_query=' + encodeURIComponent(q) + '&sortBy=submittedDate&sortOrder=descending&max_results=30';
+  const txt = await arxivQ(() => fetchVia(url, 'arXiv', { as: 'text', direct: false }));
+  const doc = xmlDoc(txt);
+  const out = [...doc.getElementsByTagName('entry')].map(e => {
+    const abs = tagText(e, 'id'); const aid = abs.replace(/^https?:\/\/arxiv\.org\/abs\//, '').replace(/v\d+$/, '');
+    const pdf = [...e.getElementsByTagName('link')].find(l => l.getAttribute('title') === 'pdf')?.getAttribute('href') || '';
+    const prim = e.getElementsByTagName('arxiv:primary_category')[0]?.getAttribute('term') || '';
+    const title = tagText(e, 'title').replace(/\s+/g, ' ');
+    return { kind: 'Paper', src: 'arXiv', id: 'arxiv:' + aid, arxivId: aid, projectId: p.id, title, date: tagText(e, 'published').slice(0, 10), year: +tagText(e, 'published').slice(0, 4),
+      cites: 0, authors: [...e.getElementsByTagName('author')].slice(0, 8).map(a => ({ id: null, name: tagText(a, 'name'), inst: '' })), nAuthors: e.getElementsByTagName('author').length,
+      inst: '', venue: 'arXiv · ' + prim, venueType: 'repository', workType: 'preprint', url: abs.replace(/^http:/, 'https:'), oaUrl: pdf.replace(/^http:/, 'https:'), isOA: true,
+      abstract: tagText(e, 'summary').replace(/\s+/g, ' ').slice(0, 1800), topic: prim, field: '', topics: [], tops: [], retracted: false, paratext: false, repos: findRepos(tagText(e, 'summary')) };
+  }).filter(x => x.date >= since);
+  return out;
+}
+// Semantic Scholar: "papers like this one" (embedding-based recommendations) for seeds + the project's best current papers.
+const S2_FIELDS = 'title,abstract,year,publicationDate,externalIds,authors,venue,citationCount,openAccessPdf,url';
+function s2IdOf(it) { if (it.arxivId) return 'ARXIV:' + it.arxivId; const doi = String(it.url || '').match(/10\.\d{4,9}\/[^\s?#]+/); return doi ? 'DOI:' + doi[0] : null; }
+function slimS2(r, p, why) {
+  const aid = r.externalIds?.ArXiv;
+  return { kind: 'Paper', src: 'Semantic Scholar', id: aid ? 'arxiv:' + aid : 's2:' + r.paperId, arxivId: aid || null, projectId: p.id, viaRec: why,
+    title: r.title || '(untitled)', date: r.publicationDate || (r.year ? r.year + '-01-01' : ''), year: r.year, cites: r.citationCount || 0,
+    authors: (r.authors || []).slice(0, 8).map(a => ({ id: null, name: a.name || '', inst: '' })), nAuthors: (r.authors || []).length, inst: '',
+    venue: r.venue || (aid ? 'arXiv' : ''), venueType: aid && !r.venue ? 'repository' : r.venue ? 'journal' : '', workType: '',
+    url: r.externalIds?.DOI ? 'https://doi.org/' + r.externalIds.DOI : r.url, oaUrl: r.openAccessPdf?.url || '', isOA: !!r.openAccessPdf?.url,
+    abstract: (r.abstract || '').slice(0, 1800), topic: '', field: '', topics: [], tops: [], retracted: false, paratext: false, repos: findRepos(r.abstract) };
+}
+async function fetchS2Recs(p, anchors) {
+  const out = [];
+  for (const a of anchors.slice(0, 3)) {
+    const r = await s2Q(() => fetchVia(`https://api.semanticscholar.org/recommendations/v1/papers/forpaper/${encodeURIComponent(a.sid)}?from=recent&limit=15&fields=${S2_FIELDS}`, 'Semantic Scholar'));
+    (r.recommendedPapers || []).forEach(x => out.push(slimS2(x, p, a.title)));
+  }
+  return out;
+}
+async function fetchTLDRs(items) {
+  const ids = items.map(s2IdOf).filter(Boolean).slice(0, 100); if (!ids.length) return {};
+  const res = await s2Q(() => fetchVia('https://api.semanticscholar.org/graph/v1/paper/batch?fields=tldr,influentialCitationCount', 'Semantic Scholar TL;DR', { method: 'POST', body: JSON.stringify({ ids }) }));
+  const map = {}; (res || []).forEach((r, i) => { if (r) map[ids[i]] = { tldr: r.tldr?.text || '', infl: r.influentialCitationCount || 0 }; });
+  return map;
+}
+// Stack Exchange (MathOverflow, Physics, Quantum Computing, …): recent active Q&A matching the project terms.
+async function fetchSE(p) {
+  const out = [];
+  const q = [...new Set(words(p.query))].filter(w => !w.includes('-')).slice(0, 3).join(' ');
+  for (const site of (p.se || []).slice(0, 2)) {
+    const r = await fetchVia(`https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=activity&q=${encodeURIComponent(q)}&site=${encodeURIComponent(site)}&pagesize=10&filter=withbody`, 'Stack Exchange ' + site);
+    if (r.quota_remaining != null) state.seQuota = r.quota_remaining;
+    (r.items || []).forEach(x => out.push({ kind: 'Discussion', src: 'Stack Exchange', id: 'se:' + site + ':' + x.question_id, projectId: p.id, title: stripTags(x.title), show: site, venue: site + '.stackexchange',
+      date: new Date((x.last_activity_date || x.creation_date) * 1000).toISOString().slice(0, 10), url: x.link, abstract: stripTags(x.body || '').slice(0, 1200),
+      votes: x.score || 0, answers: x.answer_count || 0, accepted: !!x.accepted_answer_id, tags: x.tags || [], topics: [], repos: findRepos(x.body) }));
+  }
+  return out;
+}
+// GitHub repositories recently pushed that match the project (code artifacts). Unauthenticated search: 10/min.
+async function fetchGHRepos(p, since) {
+  const q = [...new Set(words(p.query))].filter(w => !w.includes('-')).slice(0, 3).join(' ');
+  const r = await ghSearchQ(() => fetchVia(`https://api.github.com/search/repositories?q=${encodeURIComponent(q + ' pushed:>' + since)}&sort=updated&order=desc&per_page=8`, 'GitHub search'));
+  return (r.items || []).map(x => ({ kind: 'Code', src: 'GitHub', id: 'repo:' + x.full_name, projectId: p.id, title: x.full_name.replace('/', ' / '), show: x.owner?.login || '', venue: 'GitHub · ' + (x.language || 'repo'),
+    date: (x.pushed_at || '').slice(0, 10), url: x.html_url, abstract: [x.description || '', (x.topics || []).join(' ')].join(' ').trim(), stars: x.stargazers_count || 0, lang: x.language || '', topics: [], repos: [x.html_url] }));
+}
+// Followed YouTube channels (RSS: no API key, no quota) and podcast shows (RSS) — via helper.
+async function resolveChannel(input) {
+  const m = String(input).match(/(UC[\w-]{22})/); if (m) return { id: m[1], name: '' };
+  let url = String(input).trim(); if (/^@/.test(url)) url = 'https://www.youtube.com/' + url; if (!/^https?:/.test(url)) url = 'https://www.youtube.com/@' + url.replace(/^@/, '');
+  const html = await fetchVia(url, 'YouTube channel', { as: 'text', direct: false });
+  const id = (html.match(/"externalId":"(UC[\w-]{22})"/) || html.match(/channel\/(UC[\w-]{22})/) || [])[1];
+  if (!id) throw new Error('Could not find a channel ID on that page.');
+  const name = (html.match(/<meta property="og:title" content="([^"]+)"/) || [])[1] || '';
+  return { id, name: decodeHTML(name) };
+}
+async function fetchChannelFeed(ch) {
+  const doc = xmlDoc(await fetchVia('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch.id, 'YouTube feed ' + (ch.name || ch.id), { as: 'text', direct: false }));
+  return [...doc.getElementsByTagName('entry')].slice(0, 15).map(e => { const vid = tagText(e, 'yt:videoId'); const desc = tagText(e, 'media:description');
+    return { kind: 'Video', src: 'Channel feed', id: 'yt-' + vid, ytId: vid, title: tagText(e, 'title'), show: ch.name || tagText(e, 'name'), venue: 'YouTube · ' + (ch.name || tagText(e, 'name')),
+      date: tagText(e, 'published').slice(0, 10), durSec: 0, url: 'https://www.youtube.com/watch?v=' + vid, abstract: desc.slice(0, 3000), chapters: parseChapters(desc), repos: findRepos(desc), topics: [], channelId: ch.id }; });
+}
+const durToSec = d => { d = String(d || ''); if (/^\d+$/.test(d)) return +d; const p = d.split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
+async function fetchShowFeedName(url) { const doc = xmlDoc(await fetchVia(url, 'Podcast feed', { as: 'text', direct: false })); const ch = doc.getElementsByTagName('channel')[0]; return (ch && [...ch.children].find(n => n.tagName === 'title')?.textContent?.trim()) || url; }
+async function fetchShowFeed(sh) {
+  const doc = xmlDoc(await fetchVia(sh.feedUrl, 'Podcast feed ' + sh.name, { as: 'text', direct: false }));
+  return [...doc.getElementsByTagName('item')].slice(0, 15).map((it, i) => { const desc = stripTags(tagText(it, 'content:encoded') || tagText(it, 'description')); const guid = tagText(it, 'guid') || tagText(it, 'link') || i;
+    return { kind: 'Podcast', src: 'Podcast feed', id: 'rss-' + normTitle(sh.name).slice(0, 20) + '-' + normTitle(guid).slice(-40), title: tagText(it, 'title'), show: sh.name, venue: 'Podcast · ' + sh.name,
+      date: (() => { const d = new Date(tagText(it, 'pubDate')); return isNaN(d) ? '' : d.toISOString().slice(0, 10); })(), durSec: durToSec(tagText(it, 'itunes:duration')),
+      audio: (it.getElementsByTagName('enclosure')[0]?.getAttribute('url') || '').replace(/^http:\/\//i, 'https://'), url: tagText(it, 'link') || sh.feedUrl, abstract: desc.slice(0, 3000), chapters: parseChapters(tagText(it, 'description').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')), repos: findRepos(desc), topics: [] }; });
+}
+
+// ---------- Fetchers ----------
+async function fetchPodcasts(term, projectId, limit = 6) {
+  state.syncMsg = 'podcasts · ' + term.slice(0, 24); setPill();
+  const r = await itunesQueued(`https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=${limit}&term=${encodeURIComponent(term)}`, 'Apple Podcasts');
+  return (r.results || []).filter(e => e.trackId).map(e => slimPod(e, projectId));
+}
+async function fetchYouTube(q, projectId, since) {
+  const k = encodeURIComponent(state.keys.youtube);
+  const viaH = !state.keys.youtube && state.helperInfo?.youtubeKey;
+  const yget = (u, l) => viaH ? fetchVia(u.replace(/&key=$/, ''), l, { direct: false }) : getJSON(u, l);
+  if (ytUsed() + 101 > YT_CAP) throw new Error('YouTube: daily quota guard reached (' + ytUsed().toLocaleString() + ' of 10,000 units used; resets at midnight Pacific).');
+  ytSpend(100);
+  const s = await yget(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=6&order=relevance&publishedAfter=${since}T00:00:00Z&q=${encodeURIComponent(q)}&key=${k}`, 'YouTube');
+  const ids = (s.items || []).map(x => x.id?.videoId).filter(Boolean);
+  if (!ids.length) return [];
+  ytSpend(1);
+  const v = await yget(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${ids.join(',')}&key=${k}`, 'YouTube');
+  return (v.items || []).map(x => slimVid(x, projectId));
+}
+async function fetchGitHub(user, expertName, warnings = []) {
+  const ev = await getJSON(`https://api.github.com/users/${encodeURIComponent(user)}/events/public?per_page=40`, 'GitHub @' + user);
+  const out = [];
+  let lookups = 0;
+  for (const e of ev) {
+    // Since Oct 2025 GitHub no longer includes commit messages in PushEvent payloads; fetch the head commit (max 3/user, unauthenticated limit is 60/h).
+    if (e.type === 'PushEvent' && !(e.payload?.commits || []).length && e.payload?.head && lookups < 3) {
+      lookups++;
+      try { const c = await getJSON(`https://api.github.com/repos/${e.repo.name}/commits/${e.payload.head}`, 'GitHub commit'); e.payload.commits = [{ message: c.commit?.message || '' }]; }
+      catch (err) { warnings.push('GitHub @' + user + ': ' + err.message.replace(/^GitHub commit: /, '') + ' Some commit messages are missing.'); lookups = 99; }
+    }
+    if (e.type !== 'PushEvent' && e.type !== 'PullRequestEvent' && e.type !== 'CreateEvent') continue;
+    const repo = e.repo?.name || '';
+    let title, detail;
+    if (e.type === 'PushEvent') {
+      const commits = e.payload?.commits || [];
+      title = commits.length ? commits[commits.length - 1].message.split('\n')[0] : 'Pushed to ' + repo;
+      detail = `${repo}${e.payload?.ref ? ' · ' + e.payload.ref.replace('refs/heads/', '') : ''}${commits.length ? ' · ' + commits.length + ' commit' + (commits.length > 1 ? 's' : '') : ''}`;
+    } else if (e.type === 'PullRequestEvent') {
+      title = (e.payload?.action || 'updated') + ' PR: ' + (e.payload?.pull_request?.title || '#' + (e.payload?.number || ''));
+      detail = repo;
+    } else { title = 'Created ' + (e.payload?.ref_type || 'item') + ' ' + (e.payload?.ref || '') + ' in ' + repo; detail = repo; }
+    out.push({ kind: 'Commit', id: 'gh-' + e.id, title: String(title).slice(0, 200), venue: 'GitHub · ' + repo, show: '@' + user, date: (e.created_at || '').slice(0, 10), url: 'https://github.com/' + repo, abstract: detail, topics: [], repos: ['https://github.com/' + repo], expert: expertName });
+  }
+  return out.slice(0, 12);
+}
+async function fetchBlog(site, expertName) {
+  const host = site.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  let posts;
+  try {
+    const r = await getJSON(`https://public-api.wordpress.com/rest/v1.1/sites/${encodeURIComponent(host)}/posts/?number=6&fields=ID,title,URL,date,excerpt`, 'Blog ' + host);
+    posts = (r.posts || []).map(p => ({ id: 'blog-' + host + '-' + p.ID, title: stripTags(p.title), url: p.URL, date: (p.date || '').slice(0, 10), abstract: stripTags(p.excerpt) }));
+  } catch (e1) {
+    const feedUrl = /^https?:\/\/.+\/.+/.test(site) ? site : 'https://' + host + '/feed/';
+    const xml = xmlDoc(await fetchVia(feedUrl, 'Blog ' + host, { as: 'text' }));
+    posts = [...xml.querySelectorAll('item')].slice(0, 6).map((it, i) => ({ id: 'blog-' + host + '-' + i + '-' + (it.querySelector('pubDate')?.textContent || ''), title: it.querySelector('title')?.textContent || '', url: it.querySelector('link')?.textContent || '', date: new Date(it.querySelector('pubDate')?.textContent || 0).toISOString().slice(0, 10), abstract: stripTags(it.querySelector('description')?.textContent || '').slice(0, 600) }));
+  }
+  return posts.map(p => ({ kind: 'Blog', ...p, venue: 'Blog · ' + host, show: host, topics: [], repos: findRepos(p.abstract), expert: expertName }));
+}
+
+// ---------- Full sync ----------
+async function syncAll(reason = 'manual') {
+  if (state.syncing) { state.resyncPending = true; return; }   // queue instead of dropping the request
+  if (!state.keys.openalex) {
+    state.errors = ['OpenAlex now requires a free API key. Add it in Signal Lab → Data sources.'];
+    state.activeTab = 'lab'; render(); return;
+  }
+  state.syncing = true; state.errors = []; storageWarning = ''; setPill(); render();
+  try {
+    const old = state.data;
+    const today = todayISO();
+    const ytStale = !old?.ytAt || Date.now() - new Date(old.ytAt) > 6 * 36e5;
+    const ytOn = !!state.keys.youtube || !!state.helperInfo?.youtubeKey;
+    const podStale = !old?.podAt || Date.now() - new Date(old.podAt) > 6 * 36e5;   // podcasts: every 6 h (Apple allows ~20 searches/min)
+    const data = { syncedAt: new Date().toISOString(), ytAt: ytOn && ytStale ? new Date().toISOString() : old?.ytAt || null, podAt: podStale ? new Date().toISOString() : old.podAt, projects: {}, pods: {}, vids: {}, experts: [] };
+    const since = isoDaysAgo(45), priorFrom = isoDaysAgo(90), priorTo = isoDaysAgo(46);
+    const tasks = [];
+    const warnings = [];
+    for (const p of state.projects) {
+      const prevP = old?.projects?.[p.id];
+      const P = data.projects[p.id] = { recent: [], lineage: prevP?.lineage || [], lineageFrom: prevP?.lineageFrom || 0, history: prevP?.history || [], windowCount: 0, gatedOut: 0, growth: prevP?.growth || null, dailyAt: prevP?.dailyAt || '' };
+      const q = encodeURIComponent(p.query);
+      tasks.push(async () => { state.syncMsg = 'papers · ' + p.short; setPill();
+        // 1) Anchor the project to OpenAlex topic IDs (resolved once, editable in the project view)
+        if (!Array.isArray(p.topics)) {
+          const t = await oa(`/topics?search=${q}&per-page=5`, 'OpenAlex topics ' + p.short);
+          p.topics = (t.results || []).slice(0, 2).map(x => ({ id: String(x.id).split('/').pop(), name: x.display_name })); p.topicsAuto = true;
+        }
+        const base = projectBaseFilter(p);
+        // 2) Candidates: topic-filtered (list price) or search fallback, plus papers citing the user's seed papers
+        const url = base
+          ? `/works?filter=${base},from_publication_date:${since},to_publication_date:${today}&sort=publication_date:desc&per-page=50&select=${SELECT_REC}`
+          : `/works?search=${q}&filter=from_publication_date:${since},to_publication_date:${today}&sort=publication_date:desc&per-page=25&select=${SELECT_REC}`;
+        const r = await oa(url, 'OpenAlex ' + p.short);
+        P.windowCount = r.meta?.count || r.results.length;
+        const raw = new Map(r.results.map(w => [w.id, w]));
+        const seedOf = {};
+        for (const sid of (p.seeds || []).slice(0, 3)) {
+          const c = await oa(`/works?filter=cites:${sid},from_publication_date:${since},to_publication_date:${today}&sort=publication_date:desc&per-page=25&select=${SELECT_REC}`, 'OpenAlex seed ' + p.short);
+          c.results.forEach(w => { raw.set(w.id, w); seedOf[w.id] = sid; });
+        }
+        // 3) Relevance gate: drop off-topic candidates before any quality scoring
+        const all = [...raw.values()].map(w => { const x = slimWork(w, p.id); if (seedOf[w.id]) x.viaSeed = seedOf[w.id]; return x; });
+        const kept = all.filter(x => relevanceOf(x, p) >= REL_GATE);
+        P.gatedOut = all.length - kept.length;
+        P.recent = kept.sort((a, b) => relevanceOf(b, p) - relevanceOf(a, p)).slice(0, 30);
+        // 4) Once a day: lineage from real citations + lag-adjusted growth
+        if (P.dailyAt !== today || !P.lineage.length && !P.history.length) {
+          const counts = {};
+          P.recent.forEach(x => (raw.get(x.id)?.referenced_works || []).forEach(ref => { const id = String(ref).split('/').pop(); counts[id] = (counts[id] || 0) + 1; }));
+          const top = Object.entries(counts).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 12);
+          P.lineageFrom = P.recent.length;
+          if (top.length) {
+            const lw = await oa(`/works?filter=openalex:${top.map(t => t[0]).join('|')}&per-page=12&select=${SELECT}`, 'OpenAlex lineage ' + p.short);
+            P.lineage = lw.results.map(w => { const x = slimWork(w, p.id); x.citedByRecent = counts[String(w.id).split('/').pop()] || 0; return x; }).sort((a, b) => (a.year || 0) - (b.year || 0));
+          } else P.lineage = [];
+          if (P.lineage.length < 3) {
+            const h = base ? await oa(`/works?filter=${base}&sort=cited_by_count:desc&per-page=10&select=${SELECT}`, 'OpenAlex history ' + p.short)
+                           : await oa(`/works?search=${q}&sort=cited_by_count:desc&per-page=10&select=${SELECT}`, 'OpenAlex history ' + p.short);
+            P.history = h.results.map(w => slimWork(w, p.id)).sort((a, b) => (a.year || 0) - (b.year || 0));
+          } else P.history = [];
+          const cnt = async (from, to) => (await oa(base ? `/works?filter=${base},from_publication_date:${from},to_publication_date:${to}&per-page=1&select=id`
+                                                         : `/works?search=${q}&filter=from_publication_date:${from},to_publication_date:${to}&per-page=1&select=id`, 'OpenAlex growth ' + p.short)).meta?.count || 0;
+          // Window ends 14 days ago to avoid OpenAlex indexing lag
+          const w = await cnt(isoDaysAgo(59), isoDaysAgo(14)), pr = await cnt(isoDaysAgo(104), isoDaysAgo(60));
+          P.growth = { w, p: pr, rate: pr ? (w - pr) / pr : null, base: base ? 'topics' : 'search' };
+          P.dailyAt = today;
+        }
+      });
+      if (podStale || !Array.isArray(old?.pods?.[p.id])) tasks.push(async () => {
+        const pods = await fetchPodcasts(p.query.split(/\s+/).slice(0, 4).join(' '), p.id, 12);
+        data.pods[p.id] = pods.filter(x => relevanceOf(x, p) >= MEDIA_GATE).slice(0, 6); });
+      else data.pods[p.id] = old.pods[p.id];
+      const hasOldVids = Array.isArray(old?.vids?.[p.id]);
+      if (ytOn && (ytStale || !hasOldVids)) tasks.push(async () => {
+        const v = await fetchYouTube(p.query, p.id, since);
+        data.vids[p.id] = v.filter(x => relevanceOf(x, p) >= MEDIA_GATE); });
+      else data.vids[p.id] = old?.vids?.[p.id] || [];
+    }
+    for (const cfg of state.experts) {
+      const prevE = old?.experts?.find(x => x.name === cfg.name);
+      const E = { name: cfg.name, works: [], pods: [], vids: [], commits: [], posts: [], sources: [] };
+      data.experts.push(E);
+      tasks.push(async () => { state.syncMsg = 'expert · ' + cfg.name; setPill();
+        let a;
+        if (cfg.oaId) a = await oa(`/authors/${cfg.oaId}`, 'OpenAlex author');      // single-record lookup (cheapest)
+        else {
+          a = (await oa(`/authors?search=${encodeURIComponent(cfg.name)}&sort=cited_by_count:desc&per-page=1`, 'OpenAlex author')).results[0];
+          if (!a) throw new Error('OpenAlex: no author match for ' + cfg.name);
+          cfg.oaId = a.id.split('/').pop();
+        }
+        Object.assign(E, { oaName: a.display_name, id: a.id, orcid: a.orcid || '', h: a.summary_stats?.h_index, i10: a.summary_stats?.i10_index, meanCited: a.summary_stats?.['2yr_mean_citedness'], cites: a.cited_by_count, worksCount: a.works_count, inst: a.last_known_institutions?.[0]?.display_name || '' });
+        const w = await oa(`/works?filter=author.id:${cfg.oaId},from_publication_date:${isoDaysAgo(3 * 365)},to_publication_date:${today}&sort=publication_date:desc&per-page=200&select=${SELECT}`, 'OpenAlex works ' + cfg.name);
+        E.works = w.results.map(x => { const s = slimWork(x, null); s.abstract = s.abstract.slice(0, 400); return s; });
+        E.worksInWindow = w.meta?.count || E.works.length;
+        E.sources.push('OpenAlex'); });
+      if (podStale || !prevE?.podsFetched) tasks.push(async () => {
+        const pods = await fetchPodcasts(cfg.name, null, 15);
+        E.pods = pods.filter(x => mentionsName(x.title + ' ' + x.abstract, cfg.name)); E.podsFetched = true; if (E.pods.length) E.sources.push('Apple Podcasts'); });
+      else { E.pods = prevE.pods || []; E.podsFetched = true; if (E.pods.length) E.sources.push('Apple Podcasts'); }
+      if (cfg.github) tasks.push(async () => { E.commits = await fetchGitHub(cfg.github, cfg.name, warnings); E.sources.push('GitHub @' + cfg.github); });
+      if (cfg.blog) tasks.push(async () => { E.posts = await fetchBlog(cfg.blog, cfg.name); if (E.posts.length) E.sources.push('Blog'); });
+      if (ytOn && (ytStale || !prevE?.vidsFetched)) tasks.push(async () => {
+        const v = await fetchYouTube('"' + cfg.name + '"', null, isoDaysAgo(365));
+        E.vids = v.filter(x => mentionsName(x.title + ' ' + x.abstract, cfg.name)); E.vidsFetched = true; if (E.vids.length) E.sources.push('YouTube'); });
+      else { E.vids = prevE?.vids || []; E.vidsFetched = !!prevE?.vidsFetched; if (E.vids.length) E.sources.push('YouTube'); }
+    }
+    const res = await pool(tasks, 4);
+
+    // ---------- Phase 2: extra sources (each on its own refresh cadence) ----------
+    if (helperReady()) await checkHelper();
+    const ext = data.ext = { arxiv: {}, s2: {}, se: {}, gh: {}, feed: {}, tldr: old?.ext?.tldr || {}, at: JSON.parse(JSON.stringify(old?.ext?.at || {})) };
+    ['arxiv', 's2', 'se', 'gh'].forEach(k => ext.at[k] = ext.at[k] || {});
+    const stale = (k, pid, hours) => { const t = pid ? ext.at[k][pid] : ext.at[k]; return !t || Date.now() - new Date(t) > hours * 36e5; };
+    const extTasks = [];
+    const keep = (k, pid) => { ext[k][pid] = old?.ext?.[k]?.[pid] || []; };
+    for (const p of state.projects) {
+      const P = data.projects[p.id];
+      if ((p.arxiv || []).length && helperReady() && (stale('arxiv', p.id, 3) || !old?.ext?.arxiv?.[p.id])) extTasks.push(async () => { state.syncMsg = 'arXiv · ' + p.short; setPill(); ext.arxiv[p.id] = await fetchArxiv(p, since); ext.at.arxiv[p.id] = new Date().toISOString(); srcMark('arXiv', true, ext.arxiv[p.id].length); });
+      else keep('arxiv', p.id);
+      const anchors = [...(p.seeds || []).map(sid => ({ sid: p.seedMeta?.[sid]?.s2 || null, title: p.seedMeta?.[sid]?.title || 'seed paper' })),
+        ...P.recent.slice().sort((a, b) => relevanceOf(b, p) - relevanceOf(a, p)).slice(0, 2).map(x => ({ sid: s2IdOf(x), title: x.title }))].filter(a => a.sid);
+      if (anchors.length && (stale('s2', p.id, 6) || !old?.ext?.s2?.[p.id])) extTasks.push(async () => { state.syncMsg = 'Semantic Scholar · ' + p.short; setPill(); ext.s2[p.id] = await fetchS2Recs(p, anchors); ext.at.s2[p.id] = new Date().toISOString(); srcMark('Semantic Scholar', true, ext.s2[p.id].length); });
+      else keep('s2', p.id);
+      if ((p.se || []).length && (stale('se', p.id, 6) || !old?.ext?.se?.[p.id])) extTasks.push(async () => { ext.se[p.id] = (await fetchSE(p)).filter(x => relevanceOf(x, p) >= MEDIA_GATE); ext.at.se[p.id] = new Date().toISOString(); srcMark('Stack Exchange', true, ext.se[p.id].length, state.seQuota != null ? state.seQuota + ' requests left today' : ''); });
+      else keep('se', p.id);
+      if (stale('gh', p.id, 6) || !old?.ext?.gh?.[p.id]) extTasks.push(async () => { ext.gh[p.id] = (await fetchGHRepos(p, isoDaysAgo(90))).filter(x => relevanceOf(x, p) >= MEDIA_GATE); ext.at.gh[p.id] = new Date().toISOString(); srcMark('GitHub repos', true, ext.gh[p.id].length); });
+      else keep('gh', p.id);
+    }
+    // Followed channels and podcast shows: fetched once, then each episode is assigned to the project it matches best (or dropped).
+    let feedItems = null;
+    const nFollows = state.follows.channels.length + state.follows.shows.length;
+    if (nFollows && helperReady() && (stale('feeds', null, 2) || !old?.ext?.feedRaw)) extTasks.push(async () => {
+      state.syncMsg = 'followed feeds'; setPill();
+      const parts = await Promise.all([...state.follows.channels.map(c => fetchChannelFeed(c).catch(e => { warnings.push(e.message); return []; })), ...state.follows.shows.map(sh => fetchShowFeed(sh).catch(e => { warnings.push(e.message); return []; }))]);
+      feedItems = parts.flat().filter(x => x.date >= isoDaysAgo(60)); ext.at.feeds = new Date().toISOString(); srcMark('Followed feeds', true, feedItems.length);
+    });
+    const res2 = await pool(extTasks, 3);
+    res2.filter(r => r && r.__err).forEach(r => { const name = r.__err.split(':')[0]; srcMark(name.replace(/ (TL;DR|search|feed.*|[a-z.]+)$/, ''), false, 0, r.__err); });
+    ext.feedRaw = feedItems || old?.ext?.feedRaw || [];
+    ext.feedDropped = 0;
+    ext.feedRaw.forEach(it => {
+      let best = null, bs = 0; for (const p of state.projects) { const r = relevanceOf(it, p); if (r > bs) { bs = r; best = p; } }
+      if (best && bs >= MEDIA_GATE) (ext.feed[best.id] = ext.feed[best.id] || []).push({ ...it, projectId: best.id }); else ext.feedDropped++;
+    });
+    // Merge arXiv + Semantic Scholar papers into each project's paper list, de-duplicated by arXiv ID / title, then gate on relevance.
+    for (const p of state.projects) {
+      const P = data.projects[p.id]; const seen = new Map(P.recent.map(x => [normTitle(x.title), x]));
+      P.recent.forEach(x => { const m = String(x.url || '').match(/10\.48550\/arxiv\.([\d.]+)/i); if (m) x.arxivId = m[1]; });
+      const byArx = new Map(P.recent.filter(x => x.arxivId).map(x => [x.arxivId, x]));
+      for (const x of [...(ext.arxiv[p.id] || []), ...(ext.s2[p.id] || [])]) {
+        const dup = (x.arxivId && byArx.get(x.arxivId)) || seen.get(normTitle(x.title));
+        if (dup) { dup.alsoOn = [...new Set([...(dup.alsoOn || []), x.src])]; if (x.viaRec && !dup.viaRec) dup.viaRec = x.viaRec; if (!dup.oaUrl && x.oaUrl) dup.oaUrl = x.oaUrl; continue; }
+        if (relevanceOf(x, p) < REL_GATE) { P.gatedOut++; continue; }
+        P.recent.push(x); seen.set(normTitle(x.title), x); if (x.arxivId) byArx.set(x.arxivId, x);
+      }
+    }
+    // AI one-line summaries (TL;DR) for the strongest papers, every 6 h
+    // Each paper is looked up once (results, including "no summary", are remembered).
+    {
+      const todo = [...new Set(Object.values(data.projects).flatMap(P => P.recent).map(s2IdOf).filter(id => id && !(id in ext.tldr)))].slice(0, 100);
+      if (todo.length) try {
+        const got = await fetchTLDRs(todo.map(id => id.startsWith('ARXIV:') ? { arxivId: id.slice(6) } : { url: 'https://doi.org/' + id.slice(4) }));
+        todo.forEach(id => { ext.tldr[id] = got[id] || { tldr: '', infl: 0 }; });
+      } catch (e) { warnings.push(e.message); srcMark('Semantic Scholar TL;DR', false, 0, e.message); }
+      if (!state.srcStatus['Semantic Scholar TL;DR'] || state.srcStatus['Semantic Scholar TL;DR'].ok !== false || todo.length) srcMark('Semantic Scholar TL;DR', !state.errors.some(x => /TL;DR/.test(x)) && !warnings.some(x => /TL;DR/.test(x)), Object.values(ext.tldr).filter(x => x.tldr).length);
+    }
+    // Totals per source across all projects
+    const tot = k => Object.values(ext[k]).reduce((a, x) => a + x.length, 0);
+    const failed = name => res2.some(r => r && r.__err && r.__err.startsWith(name));
+    if ((state.projects.some(p => (p.arxiv || []).length)) && helperReady()) srcMark('arXiv', !failed('arXiv'), tot('arxiv'), failed('arXiv') ? res2.find(r => r?.__err?.startsWith('arXiv')).__err : '');
+    srcMark('Semantic Scholar', !failed('Semantic Scholar'), tot('s2'), failed('Semantic Scholar') ? 'see errors above' : '');
+    srcMark('Stack Exchange', !failed('Stack Exchange'), tot('se'), state.seQuota != null ? state.seQuota + ' requests left today' : '');
+    srcMark('GitHub repos', !failed('GitHub search'), tot('gh'));
+    if (nFollows) srcMark('Followed feeds', !warnings.some(w => /feed/i.test(w)), ext.feedRaw.length, ext.feedDropped + ' off-topic skipped');
+    srcMark('OpenAlex', !res.some(r => r && r.__err && /^OpenAlex/.test(r.__err)), Object.values(data.projects).reduce((a, P) => a + P.recent.length, 0));
+    state.errors = [...new Set([...res.filter(r => r && r.__err).map(r => r.__err), ...res2.filter(r => r && r.__err).map(r => r.__err), ...warnings])];
+
+    // Mark new items vs previous sync
+    const idsOf = d => { const s = new Set(); if (!d) return s; allRaw(d).forEach(x => s.add(x.id)); return s; };
+    const prevIds = idsOf(old), nowIds = idsOf(data);
+    const keptNew = new Set((old?.newIds || []).filter(id => nowIds.has(id)));
+    data.newIds = old ? [...nowIds].filter(id => !prevIds.has(id) || keptNew.has(id)) : [];
+    const fresh = old ? [...nowIds].filter(id => !prevIds.has(id)).length : nowIds.size;
+
+    state.data = data; await IDB.set('data', data);
+    refreshRateLimit().then(() => { if (state.activeTab === 'lab') render(); });
+    state.live.cycles += 1;
+    logLine((old ? `Update #${state.live.cycles} (${reason}): ${fresh} new item${fresh === 1 ? '' : 's'}` : `First sync: ${fresh} items`) + ` · ${state.projects.length} projects · ${data.experts.length} experts${ytOn && ytStale ? ' · YouTube refreshed' : ''}`, state.errors.length);
+  } catch (e) {
+    state.errors.push('Sync stopped: ' + (e?.message || e));
+    logLine('Sync failed: ' + (e?.message || e), 1);
+  } finally {
+    state.live.nextUpdateAt = Date.now() + state.live.updateMins * 6e4;
+    if (storageWarning) state.errors.push(storageWarning);
+    state.syncing = false; state.syncMsg = ''; save(); setPill(); render();
+    if (state.resyncPending) { state.resyncPending = false; setTimeout(() => syncAll('queued'), 0); }
+  }
+}
+
+// Every item in a dataset (projects + expert activity)
+function allRaw(d) {
+  if (!d) return [];
+  const out = [];
+  Object.values(d.projects || {}).forEach(p => out.push(...p.recent));
+  Object.values(d.pods || {}).forEach(a => out.push(...a));
+  Object.values(d.vids || {}).forEach(a => out.push(...a));
+  (d.experts || []).forEach(e => out.push(...e.works, ...e.pods, ...e.vids, ...e.commits, ...e.posts));
+  ['se', 'gh', 'feed'].forEach(k => Object.values(d.ext?.[k] || {}).forEach(a => out.push(...a)));
+  return out;
+}
+function findItem(id) {
+  const d = state.data; if (!d) return null;
+  for (const p of Object.values(d.projects)) for (const w of [...p.recent, ...(p.lineage || []), ...(p.history || [])]) if (w.id === id) return w;
+  return allRaw(d).find(x => x.id === id) || null;
+}
+
+// =========================================================================
+// MATH: SNR SCORE, COSINE SIMILARITY, CROSS-MODAL LINKS, DRIFT
+// =========================================================================
+function cosineSim(a, b) { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return x && y ? d / Math.sqrt(x * y) : 0; }
+function mapCos(A, B) { const k = [...new Set([...Object.keys(A), ...Object.keys(B)])]; return cosineSim(k.map(x => A[x] || 0), k.map(x => B[x] || 0)); }
+function watchedAuthorIds() { return new Set((state.data?.experts || []).filter(e => e.id && state.experts.find(c => c.name === e.name)?.watched).map(e => e.id)); }
+function watchedNames() { return state.experts.filter(e => e.watched).map(e => e.name); }
+
+// ---------- RELEVANCE (does this item match the project?) ----------
+const REL_GATE = 0.20, MEDIA_GATE = 0.30;
+function projectBaseFilter(p) { const ids = (p.topics || []).map(t => t.id).filter(Boolean); return ids.length ? 'topics.id:' + ids.join('|') : null; }
+const termsCache = new Map();
+function projectTerms(p) { const k = p.query; if (!termsCache.has(k)) termsCache.set(k, [...new Set(words(p.query))]); return termsCache.get(k); }
+// Share of the project's query terms found in the item (title match 1.0, body match 0.6), normalised to the first 4 terms' worth.
+function lexicalRel(it, p) {
+  const terms = projectTerms(p); if (!terms.length) return 0;
+  const tw = new Set(words(it.title)), bw = new Set(words(it.abstract));
+  let s = 0; for (const t of terms) s += tw.has(t) ? 1 : bw.has(t) ? 0.6 : 0;
+  return Math.min(1, s / Math.min(terms.length, 4));
+}
+// OpenAlex topic match: topic score is the classifier's calibrated probability that this is the work's main topic.
+function topicRel(it, p) {
+  const ids = new Set((p.topics || []).map(t => t.id));
+  const hits = (it.tops || []).filter(t => ids.has(t.id));
+  return hits.length ? Math.max(...hits.map(t => t.score || 0)) : 0;
+}
+function relevanceOf(it, p) {
+  if (!p) return it.kind === 'Commit' || it.kind === 'Blog' ? 1 : 0.5;
+  if (it.kind === 'Paper') {
+    if (it.viaSeed && (p.seeds || []).includes(it.viaSeed)) return 1;
+    if (it.viaRec) return Math.max(0.55, (p.topics || []).length && (it.tops || []).length ? 0.5 * topicRel(it, p) + 0.5 * lexicalRel(it, p) : lexicalRel(it, p));
+    return (p.topics || []).length ? 0.5 * topicRel(it, p) + 0.5 * lexicalRel(it, p) : lexicalRel(it, p);
+  }
+  if (it.kind === 'Commit' || it.kind === 'Blog') return 1;
+  return lexicalRel(it, p);
+}
+
+// ---------- CROSS-MODAL LINKS ----------
+// Different formats in the same project that share ≥2 rare title words (excluding the project's own query words),
+// or where a podcast/video names one of the paper's authors.
+let linkCache = null;
+function crossLinks(item) {
+  if (!state.data || !item.projectId) return [];
+  if (!linkCache) linkCache = new Map();
+  const ck = item.projectId + '|' + item.id;
+  if (linkCache.has(ck)) return linkCache.get(ck);
+  const proj = state.projects.find(p => p.id === item.projectId);
+  const qWords = new Set([...projectTerms(proj || { query: '' }), ...words(proj?.name || '')]);
+  const items = projectItems(item.projectId);
+  const df = {}; items.forEach(x => new Set(words(x.title)).forEach(w => df[w] = (df[w] || 0) + 1));
+  const key = t => new Set(words(t).filter(w => !qWords.has(w) && (df[w] || 0) <= 3));
+  const mine = key(item.title);
+  const authorsOf = x => (x.authors || []).slice(0, 8).map(a => a.name).filter(n => n && n.split(/\s+/).length >= 2);
+  const out = items.filter(x => x.kind !== item.kind).filter(x => {
+    if ([...key(x.title)].filter(w => mine.has(w)).length >= 2) return true;
+    const paper = item.kind === 'Paper' ? item : x.kind === 'Paper' ? x : null, media = paper === item ? x : item;
+    return paper && (media.kind === 'Podcast' || media.kind === 'Video') && authorsOf(paper).some(n => mentionsName(media.title + ' ' + media.abstract, n));
+  }).map(x => x.id);
+  linkCache.set(ck, out);
+  return out;
+}
+function projectItems(pid) {
+  const d = state.data; if (!d || !pid) return [];
+  const vids = [...(d.vids[pid] || [])], vIds = new Set(vids.map(v => v.id)), pIds = new Set((d.pods[pid] || []).map(v => v.id));
+  const feed = (d.ext?.feed?.[pid] || []).filter(x => !(x.kind === 'Video' ? vIds : pIds).has(x.id));
+  return [...(d.projects[pid]?.recent || []), ...(d.pods[pid] || []), ...vids, ...feed, ...(d.ext?.se?.[pid] || []), ...(d.ext?.gh?.[pid] || [])];
+}
+
+// ---------- QUALITY (modality-specific, 0..1) ----------
+const Q_KEYS = { Discussion: ['cite', 'abstract', 'fresh', 'expert', 'conv'], Code: ['cite', 'abstract', 'fresh', 'conv'], Paper: ['cite', 'venue', 'open', 'abstract', 'fresh', 'expert', 'conv'], Video: ['authority', 'abstract', 'fresh', 'expert', 'conv'], Podcast: ['authority', 'abstract', 'fresh', 'expert', 'conv'], Commit: ['abstract', 'fresh', 'expert'], Blog: ['abstract', 'fresh', 'expert'] };
+const HALF_LIFE_DAYS = 30;
+function components(it, eids) {
+  const days = it.date ? Math.max(0, (Date.now() - new Date(it.date)) / DAY) : 400;
+  const c = { fresh: Math.pow(2, -days / HALF_LIFE_DAYS), conv: it.projectId ? Math.min(1, crossLinks(it).length / 2) : 0 };
+  if (it.kind === 'Paper') {
+    const ageY = Math.max(0.25, days / 365);
+    Object.assign(c, {
+      cite: Math.min(1, Math.log10(1 + it.cites / ageY) / 2.5),
+      venue: it.venueType === 'journal' ? 1 : it.venueType === 'conference' ? 0.8 : it.venueType === 'repository' ? 0.6 : it.venueType ? 0.5 : 0.3,
+      open: it.isOA ? 1 : 0.3,
+      abstract: it.abstract ? Math.min(1, it.abstract.length / 200) : 0,
+      expert: it.authors.some(a => eids.has(a.id)) ? 1 : 0
+    });
+  } else if (it.kind === 'Discussion') {
+    Object.assign(c, { cite: Math.min(1, Math.log10(1 + Math.max(0, it.votes)) / 1.5), abstract: it.accepted ? 1 : it.answers ? 0.7 : 0.3,
+      expert: watchedNames().some(n => mentionsName(it.title + ' ' + it.abstract, n)) ? 1 : 0 });
+  } else if (it.kind === 'Code') {
+    Object.assign(c, { cite: Math.min(1, Math.log10(1 + it.stars) / 3), abstract: it.abstract ? Math.min(1, it.abstract.length / 120) : 0 });
+  } else {
+    const text = it.title + ' ' + (it.abstract || '');
+    Object.assign(c, {
+      authority: AUTH_RE.test((it.show || '') + ' ' + (it.venue || '')) ? 1 : 0.4,
+      abstract: it.abstract ? Math.min(1, it.abstract.length / 200) : 0,
+      expert: (it.expert && state.experts.find(e => e.name === it.expert)?.watched) || watchedNames().some(n => mentionsName(text, n)) ? 1 : 0
+    });
+  }
+  return c;
+}
+function qualityOf(it, c, w = state.weights, exclude = []) {
+  const keys = (Q_KEYS[it.kind] || Q_KEYS.Paper).filter(k => !exclude.includes(k));
+  const den = keys.reduce((a, k) => a + (w[k] || 0), 0);
+  return den ? keys.reduce((a, k) => a + (w[k] || 0) * (c[k] || 0), 0) / den : 0;
+}
+const penaltyOf = (it, w = state.weights) => (it.retracted ? 1 - w.pRetract : 1) * (it.kind === 'Paper' && it.paratext ? 1 - w.pPara : 1);
+// Score = R^α · Q · P;  dB relative to 0.1 (so 0 dB = score 0.1, +10 dB = perfect 1.0)
+function computeSNR(it, eids = watchedAuthorIds(), proj = state.projects.find(p => p.id === it.projectId), w = state.weights) {
+  const c = components(it, eids);
+  const R = relevanceOf(it, proj), Q = qualityOf(it, c, w), P = penaltyOf(it, w);
+  const score = Math.pow(Math.max(R, 0), w.alpha) * Q * P;
+  return { db: Math.max(-20, Math.min(10, 10 * Math.log10(Math.max(score, 1e-3) / 0.1))), c, R, Q, P };
+}
+const snrTone = db => db >= 6 ? 't-hi' : db >= 2 ? 't-md' : db >= 0 ? 't-lo' : 't-bad';
+const fmtDb = db => (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
+// One entry per item; an item found by several projects keeps all of them (scored by its best project).
+function scoredItems() {
+  const eids = watchedAuthorIds(), map = new Map();
+  for (const p of state.projects) for (const it of projectItems(p.id)) {
+    const s = computeSNR({ ...it, projectId: p.id }, eids, p);
+    const prev = map.get(it.id);
+    if (!prev) map.set(it.id, { ...it, projectId: p.id, projectIds: [p.id], db: s.db, comp: s.c, R: s.R, Q: s.Q, P: s.P });
+    else { if (!prev.projectIds.includes(p.id)) prev.projectIds.push(p.id); if (s.db > prev.db) Object.assign(prev, { projectId: p.id, db: s.db, comp: s.c, R: s.R, Q: s.Q, P: s.P }); }
+  }
+  return [...map.values()];
+}
+function matchesQuery(it) {
+  const q = state.searchQuery.trim().toLowerCase(); if (!q) return true;
+  return [it.title, it.venue, it.show, it.abstract, (it.authors || []).map(a => a.name).join(' '), it.expert].join(' ').toLowerCase().includes(q);
+}
+function topicVec(works, n = 3) { const v = {}; works.forEach(w => (w.topics || []).slice(0, n).forEach(t => v[t] = (v[t] || 0) + 1)); return v; }
+function projectVec(pid) { const P = state.data?.projects[pid]; return P ? topicVec([...P.recent, ...(P.lineage || []), ...(P.history || [])]) : {}; }
+function drift(works) {
+  const cut = isoDaysAgo(365);
+  const A = topicVec(works.filter(w => w.date && w.date < cut)), B = topicVec(works.filter(w => w.date && w.date >= cut));
+  if (!Object.keys(A).length || !Object.keys(B).length) return null;
+  const top = m => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]).join(' · ');
+  return { angle: Math.acos(Math.max(-1, Math.min(1, mapCos(A, B)))) * 180 / Math.PI, prev: top(A), curr: top(B), nPrev: works.filter(w => w.date && w.date < cut).length, nCurr: works.filter(w => w.date && w.date >= cut).length };
+}
+// Which project does an expert's item belong to? Topic-ID match first, otherwise ≥50% query-term coverage.
+function bestProjectFor(it) {
+  let best = null, bs = 0;
+  for (const p of state.projects) {
+    const s = it.kind === 'Paper' && (p.topics || []).length && topicRel(it, p) > 0 ? 0.5 + 0.5 * lexicalRel(it, p) : lexicalRel(it, p);
+    if (s > bs) { bs = s; best = p; }
+  }
+  return bs >= 0.5 ? best : null;
+}
+function expertEvents(E) {
+  const ev = [];
+  const kindOf = w => (w.venueType === 'repository' || w.workType === 'preprint') ? 'New Preprint' : 'New Paper';
+  E.works.slice(0, 12).forEach(w => ev.push({ kind: kindOf(w), item: w }));
+  E.commits.forEach(c => ev.push({ kind: 'Proof / Code Commit', item: c }));
+  E.vids.forEach(v => ev.push({ kind: 'Seminar / Keynote', item: v }));
+  E.pods.forEach(p => ev.push({ kind: 'Podcast Interview', item: p }));
+  E.posts.forEach(p => ev.push({ kind: 'Research Note / Blog', item: p }));
+  return ev.sort((a, b) => (b.item.date || '').localeCompare(a.item.date || ''));
+}
+// Expert-feed score: the item is about the expert, so relevance is 1; quality as usual.
+function expertItemSNR(it) { const c = components(it, watchedAuthorIds()); const sc = qualityOf(it, c) * penaltyOf(it); return Math.max(-20, Math.min(10, 10 * Math.log10(Math.max(sc, 1e-3) / 0.1))); }
+function expertStats(E) {
+  // Work quality without recency, watch status or cross-links, so it is not biased by age or by starring the expert.
+  const qs = E.works.map(w => qualityOf(w, components(w, new Set()), state.weights, ['fresh', 'expert', 'conv']) * penaltyOf(w));
+  const workQuality = qs.length ? qs.reduce((a, b) => a + b, 0) / qs.length : 0;
+  const oaRate = E.works.length ? E.works.filter(w => w.isOA).length / E.works.length : 0;
+  const recent = E.works.filter(w => w.date >= isoDaysAgo(365));
+  const obsession = Object.entries(topicVec(recent, 2)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]);
+  const co = {};
+  E.works.forEach(w => w.authors.forEach(a => { if (a.id && a.id !== E.id && a.name) { co[a.id] = co[a.id] || { name: a.name, inst: a.inst || '', n: 0 }; co[a.id].n++; if (!co[a.id].inst && a.inst) co[a.id].inst = a.inst; } }));
+  const collabs = Object.values(co).sort((a, b) => b.n - a.n).slice(0, 6).map(c => ({ ...c, w: c.n / Math.max(1, E.works.length) }));
+  const week = isoDaysAgo(7);
+  const weekCount = expertEvents(E).filter(e => e.item.date >= week).length;
+  return { workQuality, oaRate, obsession, collabs, weekCount, drift: drift(E.works) };
+}
+
+// =========================================================================
+// DISCOVERY INBOX: OpenAlex topics recurring in your papers, de-duplicated, added only by you
+// =========================================================================
+function setSim(a, b) { const A = new Set(a), B = new Set(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(x => B.has(x) && n++); return n / Math.sqrt(A.size * B.size); }
+function discoverTopics() {
+  const d = state.data; if (!d) return [];
+  const haveIds = new Set(state.projects.flatMap(p => (p.topics || []).map(t => t.id)));
+  const projWords = state.projects.map(p => words(p.name + ' ' + p.query + ' ' + (p.topics || []).map(t => t.name).join(' ')));
+  const found = {};
+  Object.values(d.projects).forEach(P => P.recent.forEach(w => (w.tops || []).slice(0, 3).forEach(t => { if (!t.id) return; found[t.id] = found[t.id] || { id: t.id, name: t.name, n: 0 }; found[t.id].n++; })));
+  d.experts.forEach(E => E.works.slice(0, 40).forEach(w => (w.tops || []).slice(0, 1).forEach(t => { if (!t.id) return; found[t.id] = found[t.id] || { id: t.id, name: t.name, n: 0 }; found[t.id].n++; })));
+  return Object.values(found)
+    .filter(t => !haveIds.has(t.id) && t.n >= 2)
+    .map(t => ({ ...t, sim: Math.max(0, ...projWords.map(pw => setSim(words(t.name), pw))) }))
+    .filter(t => t.sim < 0.7)
+    .sort((a, b) => b.n - a.n);
+}
+function addProjectFromTopic(t) {
+  const id = 'prj-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const short = t.name.split(/\s+/).filter(w => w.length > 3).map(w => w[0]).join('').toUpperCase().slice(0, 5) || 'NEW';
+  state.projects.push({ id, short, name: t.name, query: t.name, topics: [{ id: t.id, name: t.name }], topicsAuto: false, seeds: [], problem: 'Added from the discovery inbox (an OpenAlex topic recurring in your papers).', equation: '' });
+  state.live.added = (state.live.added || 0) + 1;
+  return id;
+}
+function discoveryScan(reason) {
+  const n = discoverTopics().length;
+  state.live.batches += 1; state.live.nextDiscAt = Date.now() + state.live.discHours * 36e5;
+  logLine(`Discovery scan #${state.live.batches} (${reason}): ${n} proposal${n === 1 ? '' : 's'} waiting in the inbox`);
+  save(); render();
+}
+
+// =========================================================================
+// RENDERERS
+// =========================================================================
+function setPill() {
+  const pill = $('live-sync-pill');
+  $('btn-daily-sync').disabled = state.syncing;
+  if (state.syncing) { pill.innerHTML = '<span class="spin">↻</span> SYNCING ' + esc((state.syncMsg || 'OPENALEX · PODCASTS · GITHUB').toUpperCase()); pill.style.color = 'var(--primary)'; return; }
+  const d = state.data;
+  if (!d) { pill.textContent = '● NOT SYNCED'; pill.style.color = 'var(--warning)'; return; }
+  const fresh = Date.now() - new Date(d.syncedAt) < 24 * 36e5;
+  pill.textContent = (fresh ? '● SYNCED ' : '● STALE · ') + new Date(d.syncedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  pill.style.color = state.errors.length ? 'var(--warning)' : fresh ? 'var(--success)' : 'var(--warning)';
+}
+function render() {
+  linkCache = null;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.activeTab));
+  $('project-count-badge').textContent = state.projects.length;
+  $('expert-badge').textContent = (state.data?.experts || []).reduce((a, E) => a + expertStats(E).weekCount, 0);
+  $('btn-daily-sync').innerHTML = state.syncing ? '<span class="spin">↻</span> Syncing' : '↻ Sync Today';
+  const root = $('main-view');
+  const errs = state.errors.length ? `<section class="card errbox"><p class="kicker" style="color:var(--error)">SOURCES WITH PROBLEMS (${state.errors.length})</p>${state.errors.slice(0, 8).map(e => `<p class="xs" style="margin:4px 0 0">${esc(e)}</p>`).join('')}</section>` : '';
+  if (!state.data && state.activeTab !== 'lab') {
+    root.innerHTML = errs + `<section class="card"><p class="kicker">GET STARTED</p><h2 class="font-editorial">Connect real data</h2>
+      <p class="sm muted">1. Get a free OpenAlex API key at <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org/settings/api</a> (required since Feb 2026).<br>2. Paste it in <b>Signal Lab → Data sources</b>. A YouTube key is optional (enables videos).<br>3. Tap <b>Sync Today</b>.</p>
+      <div class="row"><button class="pri" data-go="lab">Open Signal Lab</button><button data-act="sync">↻ Sync Today</button></div></section>`;
+  } else {
+    root.innerHTML = errs + ({ signal: renderSignalTab, projects: renderProjectsTab, sources: renderSourcesTab, experts: renderExpertsTab, lab: renderLabTab })[state.activeTab]();
+  }
+  if (state.activeTab === 'projects' && state.data) drawConstellation();
+  setPill(); save();
+}
+
+function modLabel(it) { return { Paper: '📄 PAPER', Video: '▶ VIDEO', Podcast: '🎙 PODCAST', Discussion: '💬 Q&A', Code: '⌘ REPO', Commit: '⌘ COMMIT', Blog: '✎ BLOG' }[it.kind] || it.kind; }
+const FORMATS = ['ALL', 'Paper', 'Video', 'Podcast', 'Discussion', 'Code'];
+const fmtName = m => ({ ALL: 'All Formats', Paper: 'Papers', Video: 'Videos', Podcast: 'Podcasts', Discussion: 'Q&A', Code: 'Code' })[m];
+function claimOf(it) {
+  if (it.kind === 'Discussion') return { label: 'Q&A · ' + String(it.show).toUpperCase(), formula: `${it.votes} votes · ${it.answers} answer${it.answers === 1 ? '' : 's'}${it.accepted ? ' · accepted answer' : ''}`, status: (it.tags || []).slice(0, 3).join(' · ') || 'Stack Exchange' };
+  if (it.kind === 'Code') return { label: 'REPOSITORY' + (it.lang ? ' · ' + it.lang.toUpperCase() : ''), formula: `★ ${it.stars.toLocaleString()} · last push ${it.date}`, status: 'GitHub' };
+  if (it.kind === 'Paper') return { label: 'PRIMARY TOPIC' + (it.field ? ' · ' + it.field.toUpperCase() : ''), formula: it.topic || '—', status: it.retracted ? 'Retracted' : it.venueType === 'journal' ? 'Journal article' : it.venueType === 'repository' ? 'Preprint' : it.venueType === 'conference' ? 'Conference paper' : (it.workType || 'Work') };
+  if (it.kind === 'Podcast') return { label: 'EPISODE · ' + (it.show || '').toUpperCase(), formula: it.durSec ? fmtClock(it.durSec) + ' audio' : 'Audio', status: 'Apple Podcasts' };
+  if (it.kind === 'Video') return { label: 'CHANNEL · ' + (it.show || '').toUpperCase(), formula: it.durSec ? fmtClock(it.durSec) + ' video' : 'Video', status: 'YouTube' };
+  return null;
+}
+function subtitleOf(it) {
+  if (it.kind === 'Paper') return [it.authors.map(a => a.name).slice(0, 3).join(', ') + (it.nAuthors > 3 ? ' et al.' : ''), it.venue].filter(Boolean).join(' · ');
+  return [it.show, it.venue && it.venue !== it.show ? it.venue : ''].filter(Boolean).join(' · ');
+}
+const tldrOf = it => it.kind === 'Paper' ? (state.data?.ext?.tldr?.[s2IdOf(it)]?.tldr || '') : '';
+function sourceBadges(it) {
+  const src = [it.src || (it.kind === 'Paper' ? 'OpenAlex' : it.kind === 'Podcast' ? 'Apple Podcasts' : it.kind === 'Video' ? 'YouTube' : ''), ...(it.alsoOn || [])].filter(Boolean);
+  const why = it.viaRec ? `<span class="pill mono ell" style="color:var(--chart-2)">similar to “${esc(String(it.viaRec).slice(0, 40))}${String(it.viaRec).length > 40 ? '…' : ''}”</span>` : '';
+  const seed = it.viaSeed ? '<span class="pill mono" style="color:var(--warning)">cites your seed</span>' : '';
+  return `<div class="row" style="margin-top:8px;gap:6px">${src.map(x => `<span class="pill mono muted">${esc(x)}</span>`).join('')}${why}${seed}</div>`;
+}
+function renderSignalCard(item) {
+  const chips = (item.projectIds || [item.projectId]).map(id => state.projects.find(p => p.id === id)).filter(Boolean);
+  const playable = item.audio || item.ytId;
+  const isPlayingThis = state.player.itemId === item.id && state.player.playing;
+  const claim = claimOf(item), links = crossLinks(item);
+  const isNew = (state.data?.newIds || []).includes(item.id);
+  return `<article class="card hov">
+    <div class="row between">
+      <div class="row">
+        <span class="pill mono b">${modLabel(item)}${item.durSec ? ' · ' + Math.round(item.durSec / 60) + ' min' : ''}</span>
+        ${chips.map(pr => { const pi = state.projects.indexOf(pr); return `<button data-open-project="${esc(pr.id)}" class="pill mono b" style="color:var(${CHARTS[pi % 8]});min-height:0">${esc(pr.short)} · M${String(pi + 1).padStart(2, '0')}</button>`; }).join('')}
+        <span class="xs mono muted">${esc(ageOf(item.date))}</span>
+        ${isNew ? '<span class="pill mono b" style="color:var(--success);border-color:var(--success)">NEW</span>' : ''}
+      </div>
+      <span class="db ${snrTone(item.db)}">${fmtDb(item.db)}</span>
+    </div>
+    <h2 data-open-item="${esc(item.id)}" class="font-editorial" style="cursor:pointer;font-size:18px;margin-top:8px">${esc(item.title)}</h2>
+    <p class="xs muted" style="margin:0">${esc(subtitleOf(item))}</p>
+    ${tldrOf(item) ? `<p class="sm" style="margin:8px 0 0"><b class="mono xs" style="color:var(--chart-2)">TL;DR</b> ${esc(tldrOf(item))}</p>` : ''}
+    ${item.abstract ? `<p class="sm clamp" style="margin:8px 0 0">${esc(firstSentences(item.abstract, 3))}</p>` : '<p class="xs muted" style="margin:8px 0 0">No abstract available from the source.</p>'}
+    ${sourceBadges(item)}
+    ${claim ? `<div class="sub" style="margin-top:10px"><div class="row between"><span class="kicker">${esc(claim.label)}</span><span class="xs mono" style="color:var(${claim.status === 'Retracted' ? '--error' : '--success'})">${esc(claim.status)}</span></div><div class="formula">${esc(claim.formula)}</div></div>` : ''}
+    <div class="row between" style="margin-top:10px">
+      <div class="row xs mono">
+        ${links.length ? `<span style="color:var(--success)">⟁ ${links.length} Cross-Modal Link${links.length > 1 ? 's' : ''}</span>` : ''}
+        ${item.repos?.length ? `<a href="${esc(safeUrl(item.repos[0]))}" target="_blank" rel="noopener">⌘ Open Artifacts</a>` : ''}
+        ${item.oaUrl ? `<a href="${esc(safeUrl(item.oaUrl))}" target="_blank" rel="noopener">⇩ Free PDF</a>` : ''}
+        ${item.chapters?.length ? `<span class="muted">☰ ${item.chapters.length} Chapters</span>` : ''}
+        ${item.kind === 'Paper' ? `<span class="muted">${item.cites} cites</span>` : ''}
+        ${item.R != null ? `<span class="muted">relevance ${Math.round(item.R * 100)}%</span>` : ''}
+      </div>
+      <div class="row">
+        ${playable ? `<button data-play-item="${esc(item.id)}" class="mono xs">${isPlayingThis ? '❚❚ Pause' : '▶ Stream'}</button>` : ''}
+        <button data-open-item="${esc(item.id)}" class="pri mono xs">Inspect Relevance &amp; SNR →</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderSignalTab() {
+  const all = scoredItems().filter(matchesQuery);
+  const shown = all.filter(it => it.db >= state.squelchDB && (state.modalityFilter === 'ALL' || it.kind === state.modalityFilter)).sort((a, b) => b.db - a.db);
+  const squelched = all.filter(it => it.db < state.squelchDB).sort((a, b) => b.db - a.db);
+  const windowTotal = Object.values(state.data.projects).reduce((a, p) => a + (p.windowCount || 0), 0);
+  const inFormat = all.filter(it => state.modalityFilter === 'ALL' || it.kind === state.modalityFilter);
+  const rejectionPct = inFormat.length ? ((inFormat.length - shown.length) / inFormat.length * 100).toFixed(1) : '0.0';
+  const meanSNR = shown.length ? shown.reduce((a, b) => a + b.db, 0) / shown.length : 0;
+  const crossModal = shown.filter(i => crossLinks(i).length > 0).length;
+  const expertWeek = (state.data.experts || []).reduce((a, E) => a + expertStats(E).weekCount, 0);
+  const dateStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+  return `
+  <section class="card">
+    <div class="row between"><span class="kicker">LIVE MATHEMATICAL DELTA · ${esc(dateStr)}</span><span class="xs mono muted">${windowTotal.toLocaleString()} papers in OpenAlex (45d) · ${inFormat.length} fetched &amp; scored → ${shown.length} retained</span></div>
+    <div class="stats four" style="margin-top:10px">
+      <div class="sub stat"><div class="v mono" style="color:var(--success)">${rejectionPct}%</div><div class="xs mono muted">NOISE REJECTED</div></div>
+      <div class="sub stat"><div class="v mono" style="color:var(--primary)">${fmtDb(meanSNR)}</div><div class="xs mono muted">MEAN SIGNAL SNR</div></div>
+      <div class="sub stat"><div class="v mono" style="color:var(--chart-2)">${crossModal}</div><div class="xs mono muted">CROSS-MODAL LINKS</div></div>
+      <div class="sub stat"><div class="v mono" style="color:var(--warning)">${expertWeek}</div><div class="xs mono muted">EXPERT EVENTS (7 DAYS)</div></div>
+    </div>
+    <p class="xs muted" style="margin:8px 0 0">Noise rejected = share of fetched, on-topic items below the squelch. ${Object.values(state.data.projects).reduce((a, p) => a + (p.gatedOut || 0), 0)} further candidates were dropped earlier as off-topic (relevance under ${Math.round(REL_GATE * 100)}%). The OpenAlex total is context only.</p>
+  </section>
+  <section class="card">
+    <div class="row between"><label for="squelch-slider" class="kicker" style="color:var(--foreground)">SNR SQUELCH DIAL (NOISE FILTER)</label><span class="db ${snrTone(state.squelchDB)}">THRESHOLD ≥ ${fmtDb(state.squelchDB)} · ${shown.length} PASS</span></div>
+    <input id="squelch-slider" type="range" min="-20" max="10" step="0.5" value="${state.squelchDB}" style="margin-top:8px">
+    <div class="xs mono muted" style="position:relative;height:30px"><span style="position:absolute;left:0">All<br>−20</span><span style="position:absolute;left:73.3%;transform:translateX(-50%);text-align:center">Default<br>+2</span><span style="position:absolute;right:0;text-align:right">Strict<br>+6</span></div>
+    <div class="scrollx" style="margin-top:10px">${FORMATS.map(m => `<button data-mod="${m}" class="mono xs ${state.modalityFilter === m ? 'pri' : ''}">${fmtName(m)}</button>`).join('')}</div>
+  </section>
+  ${shown.length === 0 ? `<section class="card" style="text-align:center"><p class="sb">No items exceed ${fmtDb(state.squelchDB)}</p><p class="xs muted">Lower the SNR Squelch Dial or adjust weights in Signal Lab.</p></section>` : shown.map(renderSignalCard).join('')}
+  ${squelched.length ? `<section class="card errbox">
+    <div class="row between"><span class="kicker" style="color:var(--error)">⊘ ${squelched.length} ITEM(S) SQUELCHED BELOW ${fmtDb(state.squelchDB)}</span><button id="toggle-noise-drawer" class="link mono xs">${state.showNoiseDrawer ? 'Hide Rejected' : 'Inspect Rejected Noise'}</button></div>
+    ${state.showNoiseDrawer ? squelched.map(it => `<div class="sub row between top" style="margin-top:8px;flex-wrap:nowrap"><div><p class="xs sb" style="margin:0;cursor:pointer" data-open-item="${esc(it.id)}">${esc(it.title)}</p><p class="xs muted" style="margin:2px 0 0">${esc(modLabel(it))} · ${esc(subtitleOf(it))} · ${esc(whyLow(it))}</p></div><span class="db ${snrTone(it.db)}">${fmtDb(it.db)}</span></div>`).join('') : ''}
+  </section>` : ''}`;
+}
+function whyLow(it) {
+  const c = it.comp, r = [];
+  if (it.R < 0.4) r.push('weak topic match (' + Math.round(it.R * 100) + '%)');
+  if (it.retracted) r.push('retracted'); if (it.kind === 'Paper' && it.paratext) r.push('paratext');
+  if (!it.abstract) r.push(it.kind === 'Paper' ? 'no abstract' : 'no description');
+  if (it.kind === 'Paper' && c.cite < 0.2) r.push('few citations'); if (c.fresh < 0.3) r.push('older');
+  return r.length ? r.join(', ') : 'quality ' + Math.round(it.Q * 100) + '%';
+}
+
+function renderProjectsTab() {
+  const d = state.data, lp = state.live;
+  if (!state.projects.find(p => p.id === state.selectedProjectDetailId)) state.selectedProjectDetailId = state.projects[0]?.id;
+  const selected = state.projects.find(p => p.id === state.selectedProjectDetailId);
+  const selIdx = state.projects.indexOf(selected);
+  const now = Date.now();
+  const engine = `
+  <section class="card okbox">
+    <div class="row between">
+      <div class="row"><span class="kicker" style="color:var(${lp.enabled ? '--success' : '--warning'})">${lp.enabled ? '● LIVE PROJECT ENGINE ACTIVE' : '❚❚ LIVE PROJECT ENGINE PAUSED'}</span><span class="pill mono">${state.projects.length} LIVING PROJECTS</span></div>
+      <div class="row">
+        <button id="btn-run-update-now" class="mono xs">↻ Update Now</button>
+        <button id="btn-add-10-now" class="pri mono xs">＋ Discover 10 Projects</button>
+        <button id="btn-toggle-live-projects" class="mono xs">${lp.enabled ? 'Pause Timers' : 'Resume Timers'}</button>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="sub">
+        <div class="row between"><div><div class="kicker">PROJECT UPDATE CYCLE</div><div class="xs muted">Completed cycles: #${lp.cycles}</div></div><span id="cd-update" class="mono b" style="color:var(--primary);font-size:17px">${lp.enabled ? fmtLeft(lp.nextUpdateAt - now) : '—'}</span></div>
+        <div class="scrollx" style="margin-top:8px">${[15, 30, 60, 180, 720].map(m => `<button data-upd-mins="${m}" class="xs mono ${lp.updateMins === m ? 'pri' : ''}">${m < 60 ? m + 'm' : m / 60 + 'h'}</button>`).join('')}</div>
+      </div>
+      <div class="sub">
+        <div class="row between"><div><div class="kicker" style="color:var(--chart-2)">DISCOVERY SCAN → INBOX</div><div class="xs muted">Scans: #${lp.batches} · ${discoverTopics().length} waiting · added so far +${lp.added || 0} · ${lp.discOn ? 'auto scan on' : 'auto scan off'}</div></div><span id="cd-disc" class="mono b" style="color:var(--chart-2);font-size:17px">${lp.enabled && lp.discOn ? fmtLeft(lp.nextDiscAt - now) : '—'}</span></div>
+        <div class="scrollx" style="margin-top:8px"><button data-disc-toggle class="xs mono ${lp.discOn ? 'pri' : ''}">${lp.discOn ? 'Auto ON' : 'Auto OFF'}</button>${[6, 24, 72, 168].map(h => `<button data-disc-hours="${h}" class="xs mono ${lp.discHours === h ? 'pri' : ''}">${h < 24 ? h + 'h' : h / 24 + 'd'}</button>`).join('')}</div>
+      </div>
+    </div>
+    <p class="xs mono muted" style="margin:8px 0 0">${esc(state.log[0]?.msg || 'No updates yet')}</p>
+    ${state.inboxOpen ? renderInbox() : ''}
+    <details style="margin-top:6px"><summary class="xs muted">Update log (${state.log.length})</summary>
+      ${state.log.slice(0, 20).map(l => `<div class="xs" style="margin-top:4px"><span class="mono muted">${esc(new Date(l.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</span> ${esc(l.msg)}${l.err ? ` <span style="color:var(--error)">(${l.err} source errors)</span>` : ''}</div>`).join('')}
+    </details>
+    <p class="xs muted" style="margin:6px 0 0">Updates re-fetch every source for real. Timers run while the app is open; on return it catches up immediately. Discovery never adds projects on its own: it proposes OpenAlex topics that recur in your papers, skips near-duplicates of existing projects, and shows the cost before you add one.</p>
+  </section>`;
+  if (!selected) return engine + addProjectForm();
+  const P = d.projects[selected.id] || { recent: [], lineage: [], history: [], windowCount: 0, gatedOut: 0, growth: null };
+  const eids = watchedAuthorIds();
+  const G = P.growth;
+  const fieldCounts = {}; [...P.recent, ...(P.lineage || []), ...(P.history || [])].forEach(w => { if (w.field) fieldCounts[w.field] = (fieldCounts[w.field] || 0) + 1; });
+  const domain = Object.entries(fieldCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Not synced yet';
+  const sv = projectVec(selected.id);
+  const neighbors = state.projects.filter(p => p.id !== selected.id).map(p => ({ proj: p, sim: mapCos(sv, projectVec(p.id)) })).sort((a, b) => b.sim - a.sim);
+  const frontier = P.recent.map(w => ({ ...w, db: computeSNR(w, eids, selected).db })).sort((a, b) => b.db - a.db)[0];
+  const fromCites = (P.lineage || []).length >= 3;
+  const lineage = (fromCites ? P.lineage : (P.history || [])).map(w => ({ ...w, era: (w.year || 0) < 2000 ? 'Foundation' : 'Milestone', db: computeSNR(w, eids, selected).db }));
+  if (frontier) lineage.push({ ...frontier, era: 'Frontier' });
+  const projItems = projectItems(selected.id).map(i => ({ ...i, db: computeSNR(i, eids, selected).db })).sort((a, b) => b.db - a.db);
+  const seeds = (selected.seeds || []).map(id => findItem('https://openalex.org/' + id) || { id: 'https://openalex.org/' + id, title: id });
+  return engine + `
+  <section class="card">
+    <div class="row between"><div><p class="kicker">2D PROJECT SIMILARITY CONSTELLATION (${state.projects.length} NODES)</p><p class="xs muted" style="margin:2px 0 0">Cosine similarity of OpenAlex topic profiles (tap any node to inspect its history → today)</p></div><span class="pill mono">edges: cos ≥ 0.20</span></div>
+    <canvas id="constellation" style="margin-top:10px"></canvas>
+    <div class="chips" style="margin-top:10px">${state.projects.map((p, i) => `<button data-select-project="${esc(p.id)}" class="xs mono ${p.id === selected.id ? 'pri' : ''}">M${String(i + 1).padStart(2, '0')} · ${esc(p.short)} · ${esc(p.name.slice(0, 22))}${p.name.length > 22 ? '…' : ''}</button>`).join('')}</div>
+  </section>
+  <section class="card">
+    <div class="row between top">
+      <div style="flex:1"><p class="kicker">MANIFOLD-${String(selIdx + 1).padStart(2, '0')} · ${esc(domain.toUpperCase())}</p><h2 class="font-editorial" style="font-size:21px">${esc(selected.name)}</h2><p class="xs muted" style="margin:0">${esc(selected.problem || '')}</p><p class="xs mono muted" style="margin:4px 0 0">Search: “${esc(selected.query)}”</p></div>
+      <div class="sub mono xs" style="text-align:right"><div class="b" style="color:var(${G && G.rate != null ? (G.rate >= 0 ? '--success' : '--error') : '--muted-foreground'})">GROWTH ${G && G.rate != null ? (G.rate >= 0 ? '+' : '') + (G.rate * 100).toFixed(0) + '%' : 'n/a'}</div><div class="muted">${G ? G.w + ' vs ' + G.p + ' papers' : 'computed on next sync'}</div><div class="muted">45 days ending 14 days ago vs the 45 before</div><div class="muted">${G?.base === 'topics' ? 'counted over the project’s OpenAlex topics' : 'counted over the search query'}</div><div class="muted">${lineage.length} History → Today Nodes</div></div>
+    </div>
+    <div class="sub" style="margin-top:10px">
+      <div class="row between"><span class="kicker">GOVERNING MATHEMATICAL LAW <span class="muted">(curated)</span></span><button class="link xs" data-act="editeq">${state.editEq ? 'Cancel' : 'Edit'}</button></div>
+      ${state.editEq ? `<input type="text" id="eq-input" value="${esc(selected.equation || '')}" style="margin-top:6px"><div class="row" style="margin-top:6px"><button class="pri xs" data-act="saveeq">Save</button><button class="xs" data-act="delproj">Remove project</button></div>` : `<div class="formula" style="margin-top:4px">${esc(selected.equation || 'No equation yet — tap Edit to add one.')}</div>`}
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="sub">
+        <p class="kicker">OPENALEX TOPICS (WHAT THIS PROJECT RETRIEVES)</p>
+        ${selected.topicsAuto ? '<p class="xs" style="margin:4px 0 0;color:var(--warning)">Picked automatically from your search — check they fit.</p>' : ''}
+        <div class="row" style="margin-top:6px">${(selected.topics || []).map((t, i) => `<span class="pill">${esc(t.name)} <button class="link xs" data-rm-topic="${i}" aria-label="Remove topic" style="color:var(--error)">✕</button></span>`).join('') || '<span class="xs muted">None yet — using the search query instead.</span>'}</div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="topic-q" placeholder="Find an OpenAlex topic…" value="${esc(state.topicSearch)}"><button class="xs" data-act="findtopic" style="flex:none">Find</button></div>
+        ${state.topicResults.length ? `<div class="row" style="margin-top:6px">${state.topicResults.map(t => `<button class="xs" data-add-topic="${esc(t.id)}|${esc(t.name)}">＋ ${esc(t.name)} <span class="muted">${(t.works || 0).toLocaleString()} works</span></button>`).join('')}</div>` : ''}
+        <p class="xs muted" style="margin:6px 0 0">${P.gatedOut || 0} candidates dropped as off-topic on the last sync (relevance under ${Math.round(REL_GATE * 100)}%).</p>
+      </div>
+      <div class="sub">
+        <p class="kicker">SEED PAPERS (CITATION + SIMILARITY ANCHORS)</p>
+        <p class="xs muted" style="margin:4px 0 0">New papers that cite a seed count as relevant, and Semantic Scholar recommends recent papers similar to your seeds. Add seeds from any paper's detail view (up to 3 are used).</p>
+        ${seeds.length ? seeds.map((sd, i) => `<div class="row between" style="margin-top:6px;flex-wrap:nowrap"><button class="link xs trunc" data-open-item="${esc(sd.id)}" style="color:var(--foreground);text-align:left">${esc(sd.title)}</button><button class="link xs" data-rm-seed="${i}" style="color:var(--error)">✕</button></div>`).join('') : '<p class="xs muted" style="margin:6px 0 0">No seeds yet.</p>'}
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div>
+        <p class="kicker" style="color:var(--muted-foreground)">${fromCites ? `CITATION LINEAGE: WORKS MOST CITED BY THIS PROJECT'S ${P.lineageFrom} RECENT PAPERS → TODAY` : 'LINEAGE (FALLBACK): MOST-CITED IN THIS PROJECT’S TOPICS → TODAY'}</p>
+        ${fromCites ? '' : '<p class="xs muted" style="margin:4px 0 0">Not enough shared references among recent papers yet, so these are simply the most-cited works — not proven ancestors.</p>'}
+        <div class="tl" style="margin-top:8px">
+          ${lineage.length ? lineage.map((n, idx) => { const today = n.era === 'Frontier'; return `
+            <div class="node sub ${today ? 'today' : ''}">
+              <div class="row between"><span class="xs mono b" style="color:var(${today ? '--success' : '--primary'})">${today ? 'TODAY · ' + esc(n.date) : esc(n.year)} · ${n.era.toUpperCase()} · L${idx}</span><span class="db ${snrTone(n.db)}">${fmtDb(n.db)}</span></div>
+              <h4 class="font-editorial" style="margin:6px 0 2px;font-size:15px">${esc(n.title)}</h4>
+              <p class="xs muted" style="margin:0">${esc(n.authors.map(a => a.name).slice(0, 4).join(', '))}${n.nAuthors > 4 ? ' et al.' : ''}</p>
+              ${n.abstract ? `<p class="xs" style="margin:6px 0 0">${esc(firstSentences(n.abstract, 1))}</p>` : ''}
+              <div class="formula xs" style="margin-top:6px;padding:6px 8px;background:var(--card);border:1px solid var(--border);border-radius:8px">${esc([n.citedByRecent ? 'cited by ' + n.citedByRecent + ' of ' + P.lineageFrom + ' recent papers' : '', n.venue, n.cites.toLocaleString() + ' citations total', n.topic].filter(Boolean).join(' · '))}</div>
+              <button data-open-item="${esc(n.id)}" class="link xs mono" style="margin-top:6px">${today ? "Open Today's Frontier Source →" : 'Open Source →'}</button>
+            </div>`; }).join('') : '<p class="xs muted">Not synced yet.</p>'}
+        </div>
+      </div>
+      <div>
+        <p class="kicker" style="color:var(--muted-foreground)">NEAREST SIMILAR PROJECTS</p>
+        ${neighbors.slice(0, 4).map(n => `<button data-select-project="${esc(n.proj.id)}" class="row between" style="width:100%;margin-top:6px;text-align:left;flex-wrap:nowrap"><span><span class="xs sb trunc" style="display:block">${esc(n.proj.name)}</span><span class="xs mono muted">${esc(n.proj.short)}</span></span><b class="mono xs" style="color:var(--primary)">${(n.sim * 100).toFixed(0)}%</b></button>`).join('') || '<p class="xs muted">Add more projects to compare.</p>'}
+        <p class="kicker" style="color:var(--muted-foreground);margin-top:14px">UNIFIED SOURCES IN PROJECT (${projItems.length})</p>
+        ${projItems.map(it => `<button data-open-item="${esc(it.id)}" style="width:100%;margin-top:6px;text-align:left;display:block"><span class="row between xs mono"><span class="muted">${modLabel(it)}</span><b class="${snrTone(it.db)}" style="border:0">${fmtDb(it.db)}</b></span><span class="xs sb clamp" style="display:-webkit-box">${esc(it.title)}</span></button>`).join('')}
+      </div>
+    </div>
+  </section>` + projectSourcesPanel(selected) + addProjectForm();
+}
+function projectSourcesPanel(p) {
+  const ext = state.data?.ext || {};
+  const n = k => (ext[k]?.[p.id] || []).length;
+  const chipList = (arr, kind) => arr.map((x, i) => `<span class="pill mono">${esc(x)} <button class="link xs" data-rm-${kind}="${i}" style="color:var(--error)" aria-label="Remove">✕</button></span>`).join('') || '<span class="xs muted">none</span>';
+  return `<section class="card"><p class="kicker">MORE SOURCES FOR ${esc(p.short)}</p>
+    <div class="grid2" style="margin-top:8px">
+      <div class="sub"><p class="kicker">ARXIV CATEGORIES ${helperReady() ? '' : '<span style="color:var(--warning)">(needs helper)</span>'}</p>
+        <div class="row" style="margin-top:6px">${chipList(p.arxiv || [], 'cat')}</div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="cat-in" placeholder="e.g. math.CO, hep-th"><button class="xs" data-act="addcat" style="flex:none">Add</button></div>
+        <p class="xs muted" style="margin:6px 0 0">${n('arxiv')} new preprints last fetch · same-day listings filtered by your search terms.</p></div>
+      <div class="sub"><p class="kicker">Q&amp;A SITES (STACK EXCHANGE)</p>
+        <div class="row" style="margin-top:6px">${chipList(p.se || [], 'site')}</div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="site-in" placeholder="e.g. mathoverflow, physics, cstheory"><button class="xs" data-act="addsite" style="flex:none">Add</button></div>
+        <p class="xs muted" style="margin:6px 0 0">${n('se')} relevant threads · ${n('gh')} code repositories · ${n('s2')} Semantic Scholar recommendations.</p></div>
+    </div></section>`;
+}
+const HELPER_CODE = "// AXIOM helper \u2014 a tiny Cloudflare Worker that fetches feeds and APIs which block direct browser requests\n// (arXiv, YouTube channel feeds, podcast/blog RSS) and can hold your YouTube / Semantic Scholar keys server-side.\n//\n// Setup (Cloudflare dashboard \u2192 Workers & Pages \u2192 Create \u2192 Worker \u2192 \"Hello World\" \u2192 Deploy \u2192 Edit code):\n//   1. Replace all code with this file and Deploy.\n//   2. Settings \u2192 Variables and Secrets \u2192 add a Secret named TOKEN (generate it in AXIOM \u2192 Signal Lab \u2192 Helper).\n//   3. Optional Secrets: YT_KEY (YouTube Data API key), S2_KEY (Semantic Scholar API key).\n//   4. Paste the Worker URL (https://<name>.<you>.workers.dev) and the token into AXIOM \u2192 Signal Lab \u2192 Helper.\n//\n// Only requests carrying the correct token are served. GET works for any public http(s) URL;\n// POST is allowed only to api.semanticscholar.org (batch lookups). Responses are capped at 5 MB.\n\nconst MAX_BYTES = 5_000_000;\nconst PRIVATE_HOST = /^(localhost|127\\.|10\\.|0\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|\\[?::1\\]?$|\\[?f[cd][0-9a-f]{2}:)/i;\n\nexport default {\n  async fetch(req, env, ctx) {\n    const origin = req.headers.get('Origin') || '*';\n    const cors = {\n      'Access-Control-Allow-Origin': origin,\n      'Access-Control-Allow-Headers': 'x-axiom-token, content-type',\n      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',\n      'Access-Control-Max-Age': '86400',\n      'Vary': 'Origin'\n    };\n    const reply = (body, status = 200, extra = {}) => new Response(body, { status, headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', ...extra } });\n    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });\n\n    if (!env.TOKEN) return reply('Helper is not configured: add a Secret named TOKEN in the Worker settings.', 500);\n    if (req.headers.get('x-axiom-token') !== env.TOKEN) return reply('Forbidden: wrong or missing token.', 403);\n\n    const u = new URL(req.url);\n    if (u.pathname === '/health') {\n      return reply(JSON.stringify({ ok: true, youtubeKey: !!env.YT_KEY, s2Key: !!env.S2_KEY, version: 1 }), 200, { 'Content-Type': 'application/json' });\n    }\n\n    let target;\n    try { target = new URL(u.searchParams.get('url') || ''); } catch { return reply('Bad request: missing or invalid url parameter.', 400); }\n    if (!/^https?:$/.test(target.protocol) || PRIVATE_HOST.test(target.hostname)) return reply('Bad request: only public http(s) URLs are allowed.', 400);\n    if (req.method === 'POST' && target.hostname !== 'api.semanticscholar.org') return reply('POST is only allowed to api.semanticscholar.org.', 405);\n    if (req.method !== 'GET' && req.method !== 'POST') return reply('Method not allowed.', 405);\n\n    const headers = { 'User-Agent': 'AXIOM-helper/1.0 (personal research reader)', 'Accept': req.headers.get('Accept') || '*/*' };\n    if (target.hostname === 'www.googleapis.com' && target.pathname.startsWith('/youtube/') && env.YT_KEY && !target.searchParams.get('key')) target.searchParams.set('key', env.YT_KEY);\n    if (target.hostname === 'api.semanticscholar.org' && env.S2_KEY) headers['x-api-key'] = env.S2_KEY;\n\n    const init = { method: req.method, headers, redirect: 'follow' };\n    if (req.method === 'POST') { init.body = await req.text(); headers['Content-Type'] = 'application/json'; }\n\n    let up;\n    try { up = await fetch(target.toString(), init); } catch (e) { return reply('Upstream request failed: ' + (e && e.message || e), 502); }\n    const declared = +(up.headers.get('content-length') || 0);\n    if (declared > MAX_BYTES) return reply('Upstream response too large.', 413);\n    const body = await up.arrayBuffer();\n    if (body.byteLength > MAX_BYTES) return reply('Upstream response too large.', 413);\n    return new Response(body, {\n      status: up.status,\n      headers: { ...cors, 'Content-Type': up.headers.get('Content-Type') || 'application/octet-stream', 'Cache-Control': 'no-store' }\n    });\n  }\n};\n";
+function renderHelperLab() {
+  const H = state.helperInfo;
+  const st = state.srcStatus;
+  const rows = [['OpenAlex', 'papers, authors, topics, citations', true], ['Semantic Scholar', 'similar-paper recommendations', true], ['Semantic Scholar TL;DR', 'AI one-line summaries', true], ['Stack Exchange', 'MathOverflow / Physics / QC Q&A', true], ['GitHub repos', 'code artifacts', true], ['arXiv', 'same-day preprints', false], ['Followed feeds', 'YouTube channels + podcast RSS', false]];
+  return `<div class="sub" style="margin-top:10px;border-color:var(--chart-2)"><p class="kicker" style="color:var(--chart-2)">AXIOM HELPER (UNLOCKS ARXIV, CHANNEL &amp; PODCAST FEEDS, ANY BLOG)</p>
+    <p class="xs muted" style="margin:4px 0 0">A small Cloudflare Worker you own fetches the sources that block browsers. Free plan is plenty. Status: <b style="color:var(${H?.ok ? '--success' : helperReady() ? '--error' : '--muted-foreground'})">${H?.ok ? 'connected' + (H.youtubeKey ? ' · holds YouTube key' : '') + (H.s2Key ? ' · holds S2 key' : '') : helperReady() ? esc(H?.msg || 'not checked') : 'not set up'}</b></p>
+    <label class="f" for="h-url">Helper URL</label><input type="text" id="h-url" value="${esc(state.helper.url)}" placeholder="https://axiom-helper.yourname.workers.dev">
+    <label class="f" for="h-tok">Helper token</label><input type="password" id="h-tok" value="${esc(state.helper.token)}" placeholder="long random string" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button class="pri xs" data-act="savehelper">Save &amp; test</button><button class="xs" data-act="gentoken">Generate token &amp; copy</button><button class="xs" data-act="copyhelper">Copy helper code</button></div>
+    <p id="h-msg" class="xs" style="margin:6px 0 0;color:var(--success)"></p>
+    <details style="margin-top:6px"><summary class="xs muted">Set up the helper (about 5 minutes, once)</summary>
+      <ol class="xs" style="padding-left:18px;margin:6px 0 0;line-height:1.6">
+        <li>Tap <b>Generate token &amp; copy</b> above and keep it somewhere for a minute.</li>
+        <li>Cloudflare dashboard → <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Worker</b> → start from “Hello World”, name it <code>axiom-helper</code> → <b>Deploy</b>.</li>
+        <li><b>Edit code</b> → delete everything → tap <b>Copy helper code</b> here and paste it → <b>Deploy</b>.</li>
+        <li>Worker <b>Settings → Variables and Secrets → Add</b>: type <b>Secret</b>, name <code>TOKEN</code>, value = your token → Deploy. Optional secrets: <code>YT_KEY</code> (keeps your YouTube key off this page), <code>S2_KEY</code>.</li>
+        <li>Copy the Worker's address (…workers.dev) into <b>Helper URL</b>, paste the token, tap <b>Save &amp; test</b>.</li>
+      </ol></details>
+    <p class="kicker" style="margin-top:12px">SOURCE STATUS</p>
+    ${rows.map(([k, what, direct]) => { const x = st[k]; return `<div class="row between xs" style="margin-top:4px;flex-wrap:nowrap"><span><b>${k}</b> <span class="muted">· ${what}${direct ? '' : ' · helper'}</span></span><span class="mono" style="color:var(${!x ? '--muted-foreground' : x.ok ? '--success' : '--error'});flex:none" title="${esc(x?.msg || '')}">${!x ? '—' : x.ok ? '✓ ' + x.n + (x.msg ? ' · ' + esc(x.msg) : '') : '✕ error'}</span></div>`; }).join('')}
+    <p class="kicker" style="margin-top:12px">FOLLOWED YOUTUBE CHANNELS (NO QUOTA) ${helperReady() ? '' : '<span style="color:var(--warning)">— needs helper</span>'}</p>
+    ${state.follows.channels.map((c, i) => `<div class="row between xs" style="margin-top:4px"><span>${esc(c.name || c.id)}</span><button class="link xs" data-unfollow-ch="${i}" style="color:var(--error)">Unfollow</button></div>`).join('') || '<p class="xs muted" style="margin:4px 0 0">None. Follow from any video, or add one:</p>'}
+    <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="ch-in" placeholder="YouTube channel URL or @handle"><button class="xs" data-act="addch" style="flex:none">Follow</button></div>
+    <p class="kicker" style="margin-top:12px">FOLLOWED PODCAST SHOWS ${helperReady() ? '' : '<span style="color:var(--warning)">— needs helper</span>'}</p>
+    ${state.follows.shows.map((sh, i) => `<div class="row between xs" style="margin-top:4px"><span>${esc(sh.name)}</span><button class="link xs" data-unfollow-show="${i}" style="color:var(--error)">Unfollow</button></div>`).join('') || '<p class="xs muted" style="margin:4px 0 0">None. Follow from any podcast episode, or paste an RSS feed:</p>'}
+    <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="show-in" placeholder="Podcast RSS feed URL"><button class="xs" data-act="addshow" style="flex:none">Follow</button></div>
+    <p class="xs muted" style="margin:6px 0 0">Episodes from followed channels/shows only appear when they match one of your projects (${state.data?.ext?.feedDropped || 0} off-topic episodes skipped last time).</p>
+  </div>`;
+}
+function renderInbox() {
+  const list = discoverTopics().slice(0, 10);
+  const nowUSD = estDailyUSD();
+  return `<div class="sub" style="margin-top:10px;border-color:var(--chart-2)">
+    <div class="row between"><p class="kicker" style="color:var(--chart-2)">DISCOVERY INBOX (${list.length})</p><button class="link xs" data-act="closeinbox">Close</button></div>
+    <p class="xs muted" style="margin:4px 0 0">OpenAlex topics appearing in ≥2 of your papers, excluding topics you already track and near-duplicates (name similarity ≥ 0.7). Each costs about +$${(estDailyUSD(state.projects.length + 1) - nowUSD).toFixed(3)}/day of OpenAlex budget${state.keys.youtube ? ' and +404 YouTube units/day' : ''}.</p>
+    ${list.length ? list.map(t => `<div class="row between" style="margin-top:6px;flex-wrap:nowrap"><span class="xs"><b>${esc(t.name)}</b> <span class="muted">· in ${t.n} papers · closest project ${Math.round(t.sim * 100)}% similar</span></span><button class="xs pri" data-discover="${esc(t.id)}|${esc(t.name)}" style="flex:none">＋ Add</button></div>`).join('') : '<p class="xs muted">No new proposals — sync first, or your projects already cover the recurring topics.</p>'}
+  </div>`;
+}
+function addProjectForm() {
+  return `<section class="card"><p class="kicker">ADD A PROJECT</p>
+    <label class="f" for="np-name">Name</label><input type="text" id="np-name" placeholder="e.g. Geometric Langlands">
+    <label class="f" for="np-query">Search terms (used to pick OpenAlex topics and to check relevance)</label><input type="text" id="np-query" placeholder="e.g. geometric Langlands correspondence">
+    <label class="f" for="np-eq">Key equation (optional)</label><input type="text" id="np-eq" placeholder="e.g. D-Mod(Bun_G) ≃ IndCoh_Nilp(LocSys_Ǧ)">
+    <button class="pri" data-act="addproj" style="margin-top:10px">＋ Add &amp; Sync</button></section>`;
+}
+
+let layout = [];
+function drawConstellation() {
+  const cv = $('constellation'); if (!cv) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const n = state.projects.length; if (!n) return;
+  const vecs = state.projects.map(p => projectVec(p.id));
+  const sims = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) sims.push({ i, j, s: mapCos(vecs[i], vecs[j]) });
+  const P = state.projects.map((p, i) => ({ x: Math.cos(i / n * 6.283), y: Math.sin(i / n * 6.283) }));
+  for (let it = 0; it < 250; it++) {
+    for (const e of sims) { const a = P[e.i], b = P[e.j]; const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1e-3; const f = (dd - (0.3 + 1.6 * (1 - e.s))) * 0.02; a.x += dx / dd * f; a.y += dy / dd * f; b.x -= dx / dd * f; b.y -= dy / dd * f; }
+  }
+  const xs = P.map(p => p.x), ys = P.map(p => p.y), mx = Math.min(...xs), Mx = Math.max(...xs), my = Math.min(...ys), My = Math.max(...ys);
+  P.forEach(p => { p.px = 30 + (Mx > mx ? (p.x - mx) / (Mx - mx) : .5) * (W - 60); p.py = 22 + (My > my ? (p.y - my) / (My - my) : .5) * (H - 56); });
+  layout = P;
+  g.strokeStyle = css('--border'); g.lineWidth = .6;
+  for (let x = 40; x < W; x += 50) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 40; y < H; y += 50) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  const sel = state.projects.findIndex(p => p.id === state.selectedProjectDetailId);
+  for (const e of sims) {
+    if (e.s < 0.2) continue;
+    const a = P[e.i], b = P[e.j], act = e.i === sel || e.j === sel;
+    g.globalAlpha = act ? Math.min(.95, .3 + e.s) : .2; g.strokeStyle = act ? css('--primary') : css('--muted-foreground'); g.lineWidth = act ? 1 + 3 * e.s : 1;
+    g.beginPath(); g.moveTo(a.px, a.py); g.lineTo(b.px, b.py); g.stroke();
+    if (act) { g.globalAlpha = .95; g.fillStyle = css('--foreground'); g.font = 'bold 10px ui-monospace,monospace'; g.textAlign = 'left'; g.fillText(Math.round(e.s * 100) + '%', (a.px + b.px) / 2 + 4, (a.py + b.py) / 2 - 4); }
+  }
+  g.globalAlpha = 1;
+  P.forEach((p, i) => {
+    const isSel = i === sel, col = css(CHARTS[i % 8]);
+    g.fillStyle = col; g.globalAlpha = isSel ? .28 : .16; g.beginPath(); g.arc(p.px, p.py, isSel ? 20 : 13, 0, 6.283); g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.arc(p.px, p.py, isSel ? 8 : 6, 0, 6.283); g.fill();
+    if (isSel) { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(p.px, p.py, 13, 0, 6.283); g.stroke(); }
+    g.fillStyle = css('--foreground'); g.font = (isSel ? 'bold ' : '') + '11px ui-monospace,monospace'; g.textAlign = 'center'; g.fillText(state.projects[i].short, p.px, p.py + 24);
+  });
+}
+
+function renderSourcesTab() {
+  const all = scoredItems();
+  const list = all.filter(matchesQuery).filter(i => state.modalityFilter === 'ALL' || i.kind === state.modalityFilter).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const count = m => all.filter(i => m === 'ALL' || i.kind === m).length;
+  return `<section class="stats three" style="margin-bottom:12px">${FORMATS.map(m => `<button data-mod="${m}" class="${state.modalityFilter === m ? 'pri' : ''}" style="padding:10px;border-radius:16px"><div class="stat"><div class="v mono">${count(m)}</div><div class="xs mono">${fmtName(m).toUpperCase()}</div></div></button>`).join('')}</section>
+  ${!state.keys.youtube ? '<p class="xs muted card">Videos need a free YouTube Data API key (Signal Lab → Data sources). YouTube results refresh at most every 6 hours to stay inside the free daily quota.</p>' : ''}
+  <section class="grid2">${list.map(renderSignalCard).join('') || '<p class="xs muted">Nothing here yet.</p>'}</section>`;
+}
+
+function renderExpertsTab() {
+  const ex = state.data.experts || [];
+  const cfg = n => state.experts.find(c => c.name === n) || {};
+  const pulse = [];
+  ex.forEach(E => { if (state.watchlistOnly && !cfg(E.name).watched) return; expertEvents(E).forEach(ev => { if (state.expertKindFilter !== 'ALL' && ev.kind !== state.expertKindFilter) return; if (!matchesQuery({ ...ev.item, expert: E.name })) return; pulse.push({ E, ev }); }); });
+  pulse.sort((a, b) => (b.ev.item.date || '').localeCompare(a.ev.item.date || ''));
+  const eids = watchedAuthorIds();
+  const head = `<section class="card">
+    <div class="row between"><div><p class="kicker" style="color:var(--warning)">DAILY EXPERT INTELLIGENCE RADAR</p><p class="xs muted" style="margin:2px 0 0">Tracks papers &amp; preprints (OpenAlex), code commits (GitHub), talks (YouTube), podcast interviews (Apple Podcasts), blog posts, and focus drift.</p></div>
+      <div class="scrollx">${[['pulse', 'Daily Pulse'], ['directory', 'Researchers'], ['drift', 'Focus Drift Δθ']].map(([id, l]) => `<button data-exp-subtab="${id}" class="xs mono ${state.expertSubtab === id ? 'pri' : ''}">${l}</button>`).join('')}</div></div>
+    ${state.expertSubtab === 'pulse' ? `<div class="row between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <div class="scrollx">${['ALL', 'New Preprint', 'New Paper', 'Proof / Code Commit', 'Seminar / Keynote', 'Podcast Interview', 'Research Note / Blog'].map(k => `<button data-exp-kind="${esc(k)}" class="xs mono" style="${state.expertKindFilter === k ? 'background:var(--warning);color:var(--background);border-color:transparent;font-weight:700' : ''}">${k === 'ALL' ? 'All Actions' : esc(k)}</button>`).join('')}</div>
+      <label class="row xs mono"><input id="toggle-watchlist" type="checkbox" ${state.watchlistOnly ? 'checked' : ''}> Watchlist Only</label></div>` : ''}
+  </section>`;
+  if (state.expertSubtab === 'pulse') {
+    return head + (pulse.slice(0, 60).map(({ E, ev }) => {
+      const it = ev.item, s = expertItemSNR(it), c = cfg(E.name);
+      const rel = bestProjectFor(it);
+      const isToday = it.date === todayISO();
+      return `<article class="card hovw">
+        <div class="row between">
+          <div class="row" style="flex-wrap:nowrap"><button data-open-expert="${esc(E.name)}" class="avatar" style="border:1px solid var(--warning);color:var(--warning);min-height:0;padding:0">${esc(initials(E.name))}</button>
+            <div><div class="row" style="gap:6px"><button data-open-expert="${esc(E.name)}" class="link sm" style="color:var(--foreground)">${esc(E.name)}</button><span class="pill mono" style="color:var(${isToday ? '--success' : '--muted-foreground'});border-color:var(${isToday ? '--success' : '--border'})">${isToday ? 'TODAY' : esc(ageOf(it.date))}</span></div>
+            <p class="xs muted" style="margin:0">${esc(E.inst || '')} · ${esc(ev.kind)}</p></div></div>
+          <div class="row"><span class="db ${snrTone(s)}">${fmtDb(s)}</span><button data-star-expert="${esc(E.name)}" title="Toggle watchlist">${c.watched ? '★' : '☆'}</button></div>
+        </div>
+        <h3 class="font-editorial" style="margin:8px 0 2px;font-size:16px">${esc(it.title)}</h3>
+        <p class="xs muted" style="margin:0">${esc(it.kind === 'Paper' ? [it.venue, it.cites + ' cites', firstSentences(it.abstract, 1)].filter(Boolean).join(' · ') : (it.abstract ? firstSentences(it.abstract, 1) : it.venue))}</p>
+        <div class="row between" style="margin-top:8px"><span class="xs mono" style="color:var(--primary)">↳ ${rel ? 'Relates to ' + esc(rel.short) + ' · ' + esc(rel.name) : 'Outside your current projects'}</span>
+          <div class="row"><button data-open-expert="${esc(E.name)}" class="xs mono">Full Dossier</button><button data-open-item="${esc(it.id)}" class="pri xs mono">Open Source →</button></div></div>
+      </article>`; }).join('') || '<section class="card xs muted">No activity matches these filters.</section>');
+  }
+  if (state.expertSubtab === 'directory') {
+    return head + `<section class="grid2">${ex.map(E => { const st = expertStats(E), c = cfg(E.name); return `
+      <div class="card">
+        <div class="row between top"><div class="row" style="flex-wrap:nowrap"><div class="avatar" style="border:1px solid var(--primary);color:var(--primary)">${esc(initials(E.name))}</div>
+          <div><button data-open-expert="${esc(E.name)}" class="link sm" style="color:var(--foreground)">${esc(E.name)}</button><p class="xs muted" style="margin:0">${esc(E.inst || 'Institution unknown')} · h=${E.h ?? '?'} · ${(E.cites || 0).toLocaleString()} cites</p>${E.oaName && E.oaName !== E.name ? `<p class="xs" style="margin:0;color:var(--warning)">Matched OpenAlex profile “${esc(E.oaName)}” — check it's the right person</p>` : ''}</div></div>
+          <button data-star-expert="${esc(E.name)}" class="xs mono" style="${c.watched ? 'color:var(--warning);border-color:var(--warning)' : ''}">${c.watched ? '★ Watching' : '☆ Watch'}</button></div>
+        <p class="xs" style="margin:8px 0 0"><span class="muted">Current focus:</span> ${esc(st.obsession.join(' · ') || '—')}</p>
+        <div class="row" style="margin-top:8px">${(E.sources.length ? E.sources : ['No sources returned']).map(s => `<span class="pill mono muted">${esc(s)}</span>`).join('')}</div>
+        <div class="row between xs mono" style="margin-top:8px"><span style="color:var(--success)">Work quality ${Math.round(st.workQuality * 100)}% · ${st.weekCount} this week</span><button data-open-expert="${esc(E.name)}" class="link xs">Open Dossier →</button></div>
+      </div>`; }).join('')}</section>
+      <section class="card"><p class="kicker">TRACK A RESEARCHER</p><label class="f" for="ne-name">Full name</label><input type="text" id="ne-name" placeholder="e.g. Maryna Viazovska"><label class="f" for="ne-gh">GitHub username (optional)</label><input type="text" id="ne-gh"><label class="f" for="ne-blog">WordPress blog domain (optional)</label><input type="text" id="ne-blog" placeholder="example.wordpress.com"><button class="pri" data-act="addexp" style="margin-top:10px">＋ Add &amp; Sync</button></section>`;
+  }
+  const rows = ex.map(E => ({ E, d: expertStats(E).drift })).filter(r => r.d).sort((a, b) => b.d.angle - a.d.angle);
+  return head + `<section class="card" style="border-color:var(--warning)"><p class="kicker" style="color:var(--warning)">FOCUS DRIFT ANGLE Δθ = arccos(cos(v_prev, v_curr))</p><p class="xs muted" style="margin:4px 0 0">v_prev and v_curr are counts of OpenAlex topics in a researcher's papers from 13–36 months ago and the last 12 months. A larger angle means a bigger change in what they publish on. It is a description of the past, not a prediction.</p></section>
+  ${rows.map(({ E, d }) => `<div class="card"><div class="row between"><button data-open-expert="${esc(E.name)}" class="link sm" style="color:var(--foreground)">${esc(E.name)} <span class="muted" style="font-weight:400">· ${esc(E.inst || '')}</span></button><span class="db ${d.angle >= 45 ? 't-lo' : 't-md'}">Δθ = ${d.angle.toFixed(1)}°</span></div>
+    <div class="xs mono" style="color:var(--primary);margin-top:6px">${esc(d.prev)} → ${esc(d.curr)}</div><p class="xs muted" style="margin:4px 0 0">Based on ${d.nPrev} earlier and ${d.nCurr} recent papers.</p></div>`).join('') || '<section class="card xs muted">Not enough papers to compute drift yet.</section>'}`;
+}
+
+function renderLabTab() {
+  const w = state.weights;
+  const top = state.data ? scoredItems().sort((a, b) => b.db - a.db) : [];
+  const slider = (k, label, max, step = 0.01) => `<div style="margin-top:8px"><div class="row between xs"><span class="muted">${label}</span><b class="mono">${w[k].toFixed(2)}</b></div><input type="range" data-weight="${k}" min="0" max="${max}" step="${step}" value="${w[k]}"></div>`;
+  const est = estDailyUSD(), L = state.oaLimit;
+  const used = L && L.daily_used_usd != null ? +L.daily_used_usd : (state.budget.day === todayISO() ? state.budget.usd : 0);
+  const budget = L && L.daily_budget_usd != null ? +L.daily_budget_usd : 1;
+  const ytEst = estYTDaily();
+  return `<section class="card">
+    <div class="row between"><div><p class="kicker">TRANSPARENT RANKING ENGINE</p><p class="xs muted" style="margin:2px 0 0">Relevance gates everything; quality only ranks items that are on-topic.</p></div>
+      <div class="row">${Object.keys(PRESETS).map(k => `<button data-preset="${k}" class="xs mono">${{ balanced: 'Balanced', puremath: 'Pure Math', frontier: 'Frontier' }[k]}</button>`).join('')}</div></div>
+    <div class="sub formula" style="margin-top:10px">SNR_dB = 10·log₁₀( R^${w.alpha.toFixed(2)} · Q · P / 0.1 )</div>
+    <div class="xs muted" style="margin-top:6px;line-height:1.6">
+      <b>R</b> relevance (0–1): papers = ½·OpenAlex topic probability (for your project's topics) + ½·share of your search terms found (title 1.0, abstract 0.6); 1.0 if it cites a seed paper. Podcasts/videos = search-term share. Candidates under ${Math.round(REL_GATE * 100)}% (papers) or ${Math.round(MEDIA_GATE * 100)}% (podcasts/videos) are dropped at fetch time.<br>
+      <b>Q</b> quality (0–1) = Σwᵢqᵢ / Σwᵢ over the signals that apply to that format — papers: citations/year, venue, open access, abstract, recency, watched author, cross-links; podcasts/videos: source authority, description, recency, watched expert, cross-links. Short talks are not penalised.<br>
+      <b>P</b> penalties = (1 − p_retract) if retracted × (1 − p_paratext) if a paper is paratext.<br>
+      0 dB = score 0.1 · +10 dB = perfect score 1.0. This ranks; it does not check that a result is correct.</div>
+    <div class="grid2" style="margin-top:6px">
+      <div><p class="kicker" style="color:var(--success)">QUALITY WEIGHTS (Q)</p>
+        ${slider('cite', 'Citations per year (log)', 1)}${slider('venue', 'Venue: journal > conference > preprint', 1)}${slider('open', 'Open access', 1)}${slider('abstract', 'Has abstract / description', 1)}${slider('fresh', 'Recency (' + HALF_LIFE_DAYS + '-day half-life)', 1)}${slider('expert', 'Watched expert involved', 1)}${slider('conv', 'Cross-modal links', 1)}${slider('authority', 'Source authority (curated seminar/podcast list)', 1)}</div>
+      <div><p class="kicker" style="color:var(--primary)">RELEVANCE (R) &amp; PENALTIES (P)</p>
+        ${slider('alpha', 'Relevance emphasis α (higher = stricter)', 3, 0.05)}${slider('pRetract', 'Retraction penalty', 1)}${slider('pPara', 'Paratext penalty (papers)', 1)}
+        <div class="sub" style="margin-top:12px"><p class="kicker">LIVE RECOMPUTED RANKING</p>
+          ${top.slice(0, 5).map((t, i) => `<div class="row between xs" style="flex-wrap:nowrap;margin-top:4px"><span class="muted trunc">${i + 1}. ${esc(t.title)}</span><b class="mono ${snrTone(t.db)}" style="border:0">${fmtDb(t.db)}</b></div>`).join('') || '<p class="xs muted">Sync first.</p>'}
+          ${top.length ? `<div class="row between xs" style="flex-wrap:nowrap;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)"><span class="trunc" style="color:var(--error)">Last: ${esc(top[top.length - 1].title)}</span><b class="mono" style="color:var(--error)">${fmtDb(top[top.length - 1].db)}</b></div>` : ''}
+        </div></div>
+    </div>
+  </section>
+  <section class="card">
+    <p class="kicker">DATA SOURCES</p>
+    <label class="f" for="key-oa">OpenAlex API key — required, free at <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">openalex.org/settings/api</a></label>
+    <input type="password" id="key-oa" value="${esc(state.keys.openalex)}" placeholder="Paste OpenAlex key" autocomplete="off">
+    <label class="f" for="key-yt">YouTube Data API v3 key — optional, enables videos (<a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">get one</a>)</label>
+    <input type="password" id="key-yt" value="${esc(state.keys.youtube)}" placeholder="AIza…" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button class="pri" data-act="savekeys">Save &amp; Sync</button><button data-act="resetall">Reset everything</button></div>
+    <div class="sub" style="margin-top:10px"><p class="kicker">OPENALEX DAILY BUDGET</p>
+      <div class="row between xs mono" style="margin-top:6px"><span>Used today ${L && L.daily_used_usd != null ? '(from OpenAlex)' : '(this device, estimated)'}</span><b>$${used.toFixed(3)} of $${budget.toFixed(2)}</b></div>
+      <div class="bar" style="margin-top:4px"><i style="width:${Math.min(100, used / budget * 100)}%;background:var(${used / budget > 0.8 ? '--error' : '--primary'})"></i></div>
+      <div class="row between xs mono" style="margin-top:6px"><span>Estimated per day at current settings</span><b style="color:var(${est > 0.8 * budget ? '--error' : '--success'})">$${est.toFixed(3)}</b></div>
+      <p class="xs muted" style="margin:6px 0 0">Prices: search $0.001, list/filter $0.0001, lookup by ID free. Resets at midnight UTC. <a href="https://openalex.org/settings/usage" target="_blank" rel="noopener">openalex.org/settings/usage</a></p></div>
+    <div class="sub" style="margin-top:10px"><p class="kicker">YOUTUBE DAILY QUOTA</p>
+      <div class="row between xs mono" style="margin-top:6px"><span>Used today (this device)</span><b>${ytUsed().toLocaleString()} of 10,000 units</b></div>
+      <div class="bar" style="margin-top:4px"><i style="width:${Math.min(100, ytUsed() / 100)}%;background:var(${ytUsed() > 8000 ? '--error' : '--primary'})"></i></div>
+      <div class="row between xs mono" style="margin-top:6px"><span>Estimated per day</span><b style="color:var(${ytEst > YT_CAP ? '--error' : '--success'})">${ytEst.toLocaleString()} units</b></div>
+      <p class="xs muted" style="margin:6px 0 0">Each search costs 100 units; videos refresh every 6 h. The app stops at ${YT_CAP.toLocaleString()} to leave headroom. Resets at midnight Pacific.${ytEst > YT_CAP ? ' <b style="color:var(--error)">Too many projects + researchers for the free quota: some will be skipped.</b>' : ''}</p></div>
+    ${renderHelperLab()}
+    <p class="xs muted">YouTube keys are visible to anyone who can load this page — in Google Cloud, restrict yours to “HTTP referrers” = your site address and to the YouTube Data API only. Podcast search uses Apple's JSONP interface, which loads a script from itunes.apple.com.</p>
+    <p class="xs muted">Keys are stored only in this browser on this device.</p>
+  </section>`;
+}
+
+// =========================================================================
+// MODALS
+// =========================================================================
+function openModal(kicker, html) { $('modal-kicker').textContent = kicker; $('modal-body').innerHTML = html; $('detail-modal').classList.remove('hidden'); $('detail-modal').querySelector('.sheet').scrollTop = 0; }
+function closeModal() { $('detail-modal').classList.add('hidden'); }
+function openItemModal(id) {
+  const item = findItem(id); if (!item) return;
+  const proj = state.projects.find(p => p.id === item.projectId);
+  const s = proj ? computeSNR(item, watchedAuthorIds(), proj) : { ...computeSNR(item), db: expertItemSNR(item), R: 1 };
+  const claim = claimOf(item);
+  const linked = item.projectId ? crossLinks(item).map(findItem).filter(Boolean) : [];
+  const LBL = { cite: item.kind === 'Discussion' ? 'Votes' : item.kind === 'Code' ? 'Stars' : 'Citations per year', venue: 'Venue', open: 'Open access', abstract: item.kind === 'Discussion' ? 'Answered / accepted' : 'Abstract / description', fresh: 'Recency (' + HALF_LIFE_DAYS + '-day half-life)', expert: 'Watched expert', conv: 'Cross-modal links', authority: 'Source authority' };
+  const COL = { cite: '--success', venue: '--primary', open: '--chart-2', abstract: '--chart-7', fresh: '--chart-6', expert: '--warning', conv: '--chart-5', authority: '--chart-3' };
+  const bars = [['RELEVANCE to ' + (proj ? proj.short : 'expert feed'), s.R, '--primary'], ['QUALITY (weighted mean below)', s.Q, '--success'],
+    ...(Q_KEYS[item.kind] || Q_KEYS.Paper).map(k => ['· ' + LBL[k], s.c[k] || 0, COL[k]]), ['PENALTY MULTIPLIER (1 = none)', s.P, s.P < 1 ? '--error' : '--success']];
+  const playable = item.audio || item.ytId;
+  openModal(`${modLabel(item)} · ${proj ? 'M' + String(state.projects.indexOf(proj) + 1).padStart(2, '0') + ' ' + proj.short : ''} · ${fmtDb(s.db)}`, `
+    <h2 class="font-editorial" style="font-size:21px">${esc(item.title)}</h2>
+    <p class="xs muted" style="margin:0">${esc(item.kind === 'Paper' ? item.authors.map(a => a.name).join(', ') + (item.nAuthors > item.authors.length ? ' et al.' : '') : item.show || '')}</p>
+    <p class="xs muted" style="margin:2px 0 0">${esc([item.venue, item.inst, item.date].filter(Boolean).join(' · '))}</p>
+    ${playable ? `<button data-play-item="${esc(item.id)}" class="pri mono" style="width:100%;margin-top:12px">▶ Play ${item.kind}${item.durSec ? ' (' + fmtClock(item.durSec) + ')' : ''} in Mini-Player</button>` : ''}
+    ${tldrOf(item) ? `<div class="sub" style="margin-top:12px;border-color:var(--chart-2)"><p class="kicker" style="color:var(--chart-2)">TL;DR (SEMANTIC SCHOLAR AI SUMMARY)</p><p class="sm" style="margin:6px 0 0">${esc(tldrOf(item))}</p></div>` : ''}
+    ${sourceBadges(item)}
+    ${item.kind === 'Video' && item.channelId ? `<button class="xs mono" data-follow-ch="${esc(item.channelId)}|${esc(item.show || '')}" style="margin-top:8px">${state.follows.channels.some(c => c.id === item.channelId) ? '✓ Following channel' : '＋ Follow this channel'}</button>` : ''}
+    ${item.kind === 'Podcast' && (item.collectionId || item.feedUrl) ? `<button class="xs mono" data-follow-show="${esc(item.collectionId || '')}|${esc(item.feedUrl || '')}|${esc(item.show || '')}" style="margin-top:8px">${state.follows.shows.some(sh => sh.name === item.show) ? '✓ Following show' : '＋ Follow this show'}</button>` : ''}
+    <div class="sub" style="margin-top:12px"><p class="kicker" style="color:var(--success)">${item.kind === 'Paper' ? 'ABSTRACT' : item.kind === 'Discussion' ? 'QUESTION' : 'DESCRIPTION'}</p><p class="sm" style="margin:6px 0 0;white-space:pre-wrap">${esc(item.abstract || 'Not provided by the source.')}</p></div>
+    ${claim ? `<div class="sub" style="margin-top:10px"><div class="row between"><span class="kicker">${esc(claim.label)}</span><span class="xs mono" style="color:var(--success)">${esc(claim.status)}</span></div><div class="formula">${esc(claim.formula)}</div>${item.topics?.length ? `<p class="xs muted" style="margin:4px 0 0">Topics: ${esc(item.topics.join(' · '))}</p>` : ''}</div>` : ''}
+    ${item.chapters?.length ? `<div style="margin-top:10px"><p class="kicker" style="color:var(--muted-foreground)">CHAPTERS (FROM THE DESCRIPTION)</p>${item.chapters.map(ch => `<button data-seek="${esc(item.id)}|${esc(ch.t)}" class="sub row" style="width:100%;margin-top:6px;text-align:left;flex-wrap:nowrap"><span class="mono xs b" style="color:var(--primary)">${esc(ch.t)}</span><span class="xs sb">${esc(ch.title)}</span></button>`).join('')}</div>` : ''}
+    <div class="sub" style="margin-top:10px"><div class="row between"><span class="kicker" style="color:var(--muted-foreground)">SNR COMPONENT DECOMPOSITION</span><span class="db ${snrTone(s.db)}">${fmtDb(s.db)}</span></div>
+      ${bars.map(([l, v, c]) => `<div style="margin-top:6px"><div class="row between xs"><span class="muted">${l}</span><span class="mono">${Math.round(v * 100)}%</span></div><div class="bar"><i style="width:${Math.max(2, v * 100)}%;background:var(${c})"></i></div></div>`).join('')}</div>
+    ${linked.length ? `<div style="margin-top:10px"><p class="kicker" style="color:var(--success)">CROSS-MODAL CORROBORATION</p><p class="xs muted" style="margin:2px 0 0">Other formats in this project sharing ≥2 key title words.</p>${linked.map(o => `<button data-open-item="${esc(o.id)}" class="row between" style="width:100%;margin-top:6px;text-align:left;flex-wrap:nowrap"><span class="xs sb">${modLabel(o)} · ${esc(o.title)}</span><span class="xs mono" style="color:var(--primary)">Open →</span></button>`).join('')}</div>` : ''}
+    ${item.kind === 'Paper' && String(item.id).startsWith('https://openalex.org/') ? `<div class="sub" style="margin-top:10px"><p class="kicker">USE AS SEED PAPER FOR…</p><div class="row" style="margin-top:6px">${state.projects.map(pr => { const sid = String(item.id).split('/').pop(); const on = (pr.seeds || []).includes(sid); return `<button class="xs mono ${on ? 'pri' : ''}" data-seed="${esc(sid)}|${esc(pr.id)}">${on ? '★ ' : '☆ '}${esc(pr.short)}</button>`; }).join('')}</div><p class="xs muted" style="margin:6px 0 0">Papers citing a seed are pulled in and counted as fully relevant.</p></div>` : ''}
+    <div class="row" style="margin-top:12px">
+      <a class="pill" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener">Open original ↗</a>
+      ${item.oaUrl ? `<a class="pill" href="${esc(safeUrl(item.oaUrl))}" target="_blank" rel="noopener">Free PDF ↗</a>` : ''}
+      ${(item.repos || []).map(r => `<a class="pill" href="${esc(safeUrl(r))}" target="_blank" rel="noopener">⌘ ${esc(r.replace(/^https?:\/\/(www\.)?github\.com\//, ''))}</a>`).join('')}
+      ${item.kind === 'Paper' ? `<span class="pill">${item.cites} citations</span>` : ''}
+    </div>`);
+}
+function openExpertModal(name) {
+  const E = state.data?.experts.find(x => x.name === name); if (!E) return;
+  const c = state.experts.find(x => x.name === name) || {};
+  const st = expertStats(E), evs = expertEvents(E);
+  openModal(`EXPERT DOSSIER${E.orcid ? ' · ORCID ' + E.orcid.replace('https://orcid.org/', '') : ''}`, `
+    <div class="row between top"><div class="row" style="flex-wrap:nowrap"><div class="avatar" style="width:46px;height:46px;border:1px solid var(--warning);color:var(--warning)">${esc(initials(E.name))}</div>
+      <div><h2 class="font-editorial" style="font-size:21px;margin:0">${esc(E.name)}</h2><p class="xs muted" style="margin:0">${esc(E.inst || '')} · <a href="${esc(safeUrl(E.id))}" target="_blank" rel="noopener">OpenAlex</a>${E.orcid ? ` · <a href="${esc(safeUrl(E.orcid))}" target="_blank" rel="noopener">ORCID</a>` : ''}</p></div></div>
+      <button data-star-expert="${esc(name)}" class="xs mono" style="${c.watched ? 'color:var(--warning);border-color:var(--warning)' : ''}">${c.watched ? '★ Watching Daily' : '☆ Watch Daily'}</button></div>
+    <div class="stats three" style="margin-top:12px">
+      <div class="sub stat"><div class="v mono" style="color:var(--success)">${Math.round(st.workQuality * 100)}%</div><div class="xs mono muted">MEAN WORK QUALITY · ${E.works.length}${E.worksInWindow > E.works.length ? ' NEWEST OF ' + E.worksInWindow : ''} WORKS (NO RECENCY/STAR BIAS)</div></div>
+      <div class="sub stat"><div class="v mono" style="color:var(--primary)">h = ${E.h ?? '?'}</div><div class="xs mono muted">${(E.cites || 0).toLocaleString()} CITES · i10 ${E.i10 ?? '?'}</div></div>
+      <div class="sub stat"><div class="v mono" style="color:var(--warning)">${Math.round(st.oaRate * 100)}%</div><div class="xs mono muted">OPEN-ACCESS RATE</div></div>
+    </div>
+    <div class="sub" style="margin-top:10px"><p class="kicker">CURRENT FOCUS &amp; GENEALOGY</p><p class="xs" style="margin:4px 0 0">${esc(st.obsession.join(' · ') || '—')} <span class="muted">(top OpenAlex topics, last 12 months)</span></p>
+      <p class="xs muted" style="margin:4px 0 0">Doctoral advisor: ${esc(c.advisor || 'not set')} <span>(curated, editable below)</span></p></div>
+    ${st.drift ? `<div class="sub" style="margin-top:10px;border-color:var(--warning)"><div class="row between"><span class="kicker" style="color:var(--warning)">RESEARCH FOCUS DRIFT</span><span class="mono xs b" style="color:var(--warning)">Δθ = ${st.drift.angle.toFixed(1)}°</span></div><div class="xs mono" style="margin-top:4px">${esc(st.drift.prev)} → ${esc(st.drift.curr)}</div><p class="xs muted" style="margin:4px 0 0">Change in published topics: ${st.drift.nPrev} papers from 13–36 months ago vs ${st.drift.nCurr} from the last 12 months. Describes the past; not a prediction.</p></div>` : ''}
+    ${E.worksInWindow > E.works.length ? `<p class="xs" style="color:var(--warning);margin:8px 0 0">${E.worksInWindow} works in the last 3 years; stats use the newest ${E.works.length}.</p>` : ''}<p class="kicker" style="color:var(--muted-foreground);margin-top:12px">TRACKED ACTIVITY LOG (${evs.length})</p>
+    ${evs.slice(0, 30).map(ev => `<button data-open-item="${esc(ev.item.id)}" class="sub" style="width:100%;margin-top:6px;text-align:left;display:block"><span class="row between xs mono"><span class="b" style="color:var(--primary)">${esc(ev.kind)} · ${esc(ageOf(ev.item.date))}</span><span style="color:var(--success)">${fmtDb(expertItemSNR(ev.item))}</span></span><span class="xs sb" style="display:block">${esc(ev.item.title)}</span><span class="xs muted">${esc(ev.item.venue || '')}</span></button>`).join('') || '<p class="xs muted">No activity found.</p>'}
+    ${st.collabs.length ? `<p class="kicker" style="color:var(--muted-foreground);margin-top:12px">CO-AUTHOR NETWORK (${E.works.length} NEWEST WORKS, ≤3 YEARS)</p>${st.collabs.map(cb => `<div class="sub row between xs" style="margin-top:6px;flex-wrap:nowrap"><span class="sb">${esc(cb.name)} <span class="muted" style="font-weight:400">${cb.inst ? '· ' + esc(cb.inst) + ' ' : ''}· ${cb.n} shared paper${cb.n > 1 ? 's' : ''}</span></span><b class="mono" style="color:var(--primary)">${Math.round(cb.w * 100)}%</b></div>`).join('')}` : ''}
+    <details style="margin-top:12px"><summary class="xs muted">Edit tracking for ${esc(name)}</summary>
+      <label class="f" for="ed-gh">GitHub username</label><input type="text" id="ed-gh" value="${esc(c.github || '')}">
+      <label class="f" for="ed-blog">WordPress blog domain</label><input type="text" id="ed-blog" value="${esc(c.blog || '')}">
+      <label class="f" for="ed-adv">Doctoral advisor</label><input type="text" id="ed-adv" value="${esc(c.advisor || '')}">
+      <label class="f" for="ed-oa">OpenAlex author ID (currently matched: ${esc(E.oaName || '—')})</label><input type="text" id="ed-oa" value="${esc(c.oaId || '')}" placeholder="A5012345678">
+      <p class="xs muted" style="margin:4px 0 0">Wrong person? Find the right profile on openalex.org and paste its ID (A…), or clear this field to re-match by name.</p>
+      <div class="row" style="margin-top:8px"><button class="pri xs" data-save-expert="${esc(name)}">Save &amp; Sync</button><button class="xs" data-remove-expert="${esc(name)}">Remove researcher</button></div>
+    </details>`);
+}
+
+// =========================================================================
+// MINI-PLAYER (real audio; YouTube embed for video)
+// =========================================================================
+const audio = $('mp-audio');
+function startPlayer(id, seekTo) {
+  const item = findItem(id); if (!item) return;
+  if (state.player.itemId === id && seekTo == null) { togglePlay(); return; }
+  state.player = { itemId: id, playing: true };
+  $('mini-player').classList.remove('hidden');
+  $('mp-title').textContent = modLabel(item) + ' · ' + item.title;
+  if (item.ytId) {
+    audio.pause(); audio.removeAttribute('src');
+    $('mp-video').innerHTML = `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.ytId)}?autoplay=1&playsinline=1${seekTo ? '&start=' + seekTo : ''}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(item.title)}"></iframe></div>`;
+    $('mp-time').textContent = 'Tap video to play'; $('mp-wave').classList.add('hidden'); $('mp-toggle').classList.add('hidden');
+  } else {
+    $('mp-video').innerHTML = ''; $('mp-wave').classList.remove('hidden'); $('mp-toggle').classList.remove('hidden');
+    if (audio.dataset.id !== id) { audio.src = item.audio; audio.dataset.id = id; }
+    if (seekTo != null) { const go = () => { audio.currentTime = seekTo; }; audio.readyState >= 1 ? go() : audio.addEventListener('loadedmetadata', go, { once: true }); }
+    audio.play().then(() => { state.player.playing = true; updateMiniPlayer(); }).catch(() => { state.player.playing = false; updateMiniPlayer(); });
+  }
+  updateMiniPlayer(); render();
+}
+function togglePlay() {
+  if (!audio.src) return;
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+}
+function updateMiniPlayer() {
+  if (!state.player.itemId || !audio.src) return;
+  state.player.playing = !audio.paused;
+  $('mp-toggle').textContent = state.player.playing ? '❚❚' : '▶';
+  const dur = isFinite(audio.duration) ? audio.duration : (findItem(state.player.itemId)?.durSec || 0);
+  $('mp-time').textContent = fmtClock(audio.currentTime) + ' / ' + fmtClock(dur);
+  drawWaveform(dur ? audio.currentTime / dur : 0);
+}
+function drawWaveform(progress = 0) {
+  const cv = $('mp-wave'); const W = cv.clientWidth; if (!W) return;
+  const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = 18 * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  // Plain seek bar: real playback position, no decorative waveform.
+  g.fillStyle = css('--border'); g.beginPath(); g.roundRect ? g.roundRect(0, 6, W, 6, 3) : g.rect(0, 6, W, 6); g.fill();
+  g.fillStyle = css('--primary'); g.beginPath(); g.roundRect ? g.roundRect(0, 6, Math.max(6, W * progress), 6, 3) : g.rect(0, 6, W * progress, 6); g.fill();
+  g.beginPath(); g.arc(Math.max(6, W * progress), 9, 6, 0, 6.283); g.fill();
+}
+['timeupdate', 'play', 'pause', 'loadedmetadata', 'ended'].forEach(e => audio.addEventListener(e, () => { updateMiniPlayer(); if (e === 'play' || e === 'pause') { const b = document.querySelectorAll(`[data-play-item="${CSS.escape(state.player.itemId || '')}"]`); b.forEach(x => { if (!x.closest('#modal-body')) x.textContent = audio.paused ? '▶ Stream' : '❚❚ Pause'; }); } }));
+audio.addEventListener('error', () => { const it = findItem(state.player.itemId); if (!it) return; $('mp-time').innerHTML = 'Audio blocked · <a href="' + esc(safeUrl(it.url)) + '" target="_blank" rel="noopener">open in Apple Podcasts</a>'; });
+$('mp-wave').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); if (isFinite(audio.duration)) audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; });
+$('mp-toggle').onclick = togglePlay;
+$('mp-close').onclick = () => { audio.pause(); audio.removeAttribute('src'); delete audio.dataset.id; $('mp-video').innerHTML = ''; state.player = { itemId: null, playing: false }; $('mini-player').classList.add('hidden'); render(); };
+const toSec = t => t.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
+
+// =========================================================================
+// EVENTS
+// =========================================================================
+document.addEventListener('click', e => {
+  if (e.target.id === 'detail-modal') { closeModal(); return; }
+  if (e.target.id === 'constellation') {
+    const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = -1, bd = 38; layout.forEach((p, i) => { const dd = Math.hypot(p.px - x, p.py - y); if (dd < bd) { bd = dd; best = i; } });
+    if (best >= 0) { state.selectedProjectDetailId = state.projects[best].id; state.editEq = false; render(); }
+    return;
+  }
+  const t = e.target.closest('button,[data-open-item]'); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { state.activeTab = d.tab; render(); scrollTo(0, 0); if (d.tab === 'lab' && (!state.oaLimit || Date.now() - state.oaLimit.at > 3e5)) refreshRateLimit().then(() => state.activeTab === 'lab' && render()); }
+  else if (d.go) { state.activeTab = d.go; render(); }
+  else if (d.mod) { state.modalityFilter = d.mod; render(); }
+  else if (d.playItem) { startPlayer(d.playItem); }
+  else if (d.seek) { const [id, ts] = d.seek.split('|'); startPlayer(id, toSec(ts)); }
+  else if (d.openItem) { openItemModal(d.openItem); }
+  else if (d.openProject) { closeModal(); state.selectedProjectDetailId = d.openProject; state.activeTab = 'projects'; state.editEq = false; render(); scrollTo(0, 0); }
+  else if (d.selectProject) { state.selectedProjectDetailId = d.selectProject; state.editEq = false; render(); }
+  else if (d.openExpert) { openExpertModal(d.openExpert); }
+  else if (d.starExpert) { const c = state.experts.find(x => x.name === d.starExpert); if (c) { c.watched = !c.watched; save(); render(); if (!$('detail-modal').classList.contains('hidden') && t.closest('#modal-body')) openExpertModal(c.name); } }
+  else if (d.expSubtab) { state.expertSubtab = d.expSubtab; render(); }
+  else if (d.expKind) { state.expertKindFilter = d.expKind; render(); }
+  else if (d.preset) { state.weights = { ...PRESETS[d.preset] }; render(); }
+  else if (d.updMins) { state.live.updateMins = +d.updMins; state.live.nextUpdateAt = new Date(state.data?.syncedAt || Date.now()).getTime() + state.live.updateMins * 6e4; render(); }
+  else if (d.discHours) { state.live.discHours = +d.discHours; state.live.nextDiscAt = Date.now() + state.live.discHours * 36e5; render(); }
+  else if ('discToggle' in d) { state.live.discOn = !state.live.discOn; state.live.nextDiscAt = Date.now() + state.live.discHours * 36e5; render(); }
+  else if (d.discover) { const [id, ...nm] = d.discover.split('|'); state.selectedProjectDetailId = addProjectFromTopic({ id, name: nm.join('|') }); logLine('Added project from discovery inbox: ' + nm.join('|')); save(); syncAll('new project'); }
+  else if (d.seed) {
+    const [sid, pid] = d.seed.split('|'); const pr = state.projects.find(x => x.id === pid);
+    if (pr) { pr.seeds = pr.seeds || []; const i = pr.seeds.indexOf(sid); const it0 = findItem('https://openalex.org/' + sid); pr.seedMeta = pr.seedMeta || {}; if (i < 0 && it0) pr.seedMeta[sid] = { title: it0.title, s2: s2IdOf(it0) }; i >= 0 ? pr.seeds.splice(i, 1) : pr.seeds.push(sid); if (state.data?.ext?.at?.s2) delete state.data.ext.at.s2[pid]; save(); openItemModal('https://openalex.org/' + sid); if (state.data?.projects[pid]) state.data.projects[pid].dailyAt = ''; syncAll('seed changed'); }
+  }
+  else if (d.rmSeed != null) { const pr = state.projects.find(x => x.id === state.selectedProjectDetailId); if (pr) { pr.seeds.splice(+d.rmSeed, 1); if (state.data?.projects[pr.id]) state.data.projects[pr.id].dailyAt = ''; save(); syncAll('seed removed'); } }
+  else if (d.rmTopic != null) { const pr = state.projects.find(x => x.id === state.selectedProjectDetailId); if (pr) { pr.topics.splice(+d.rmTopic, 1); pr.topicsAuto = false; if (state.data?.projects[pr.id]) state.data.projects[pr.id].dailyAt = ''; save(); syncAll('topics changed'); } }
+  else if (d.addTopic) { const pr = state.projects.find(x => x.id === state.selectedProjectDetailId); const [id, ...nm] = d.addTopic.split('|'); if (pr && !(pr.topics || []).some(t => t.id === id)) { pr.topics = [...(pr.topics || []), { id, name: nm.join('|') }]; pr.topicsAuto = false; state.topicResults = []; state.topicSearch = ''; if (state.data?.projects[pr.id]) state.data.projects[pr.id].dailyAt = ''; save(); syncAll('topics changed'); } }
+  else if (d.saveExpert) { const c = state.experts.find(x => x.name === d.saveExpert); if (c) { c.github = $('ed-gh').value.trim(); c.blog = $('ed-blog').value.trim(); c.advisor = $('ed-adv').value.trim(); const oid = ($('ed-oa').value.trim().match(/A\d+/i) || [''])[0].toUpperCase(); if (oid) c.oaId = oid; else delete c.oaId; save(); closeModal(); syncAll('expert edited'); } }
+  else if (d.removeExpert) { state.experts = state.experts.filter(x => x.name !== d.removeExpert); if (state.data) state.data.experts = state.data.experts.filter(x => x.name !== d.removeExpert); IDB.set('data', state.data); save(); closeModal(); render(); }
+  else if (d.rmCat != null || d.rmSite != null) { const pr = state.projects.find(x => x.id === state.selectedProjectDetailId); if (pr) { if (d.rmCat != null) { pr.arxiv.splice(+d.rmCat, 1); if (state.data?.ext?.at?.arxiv) delete state.data.ext.at.arxiv[pr.id]; } else { pr.se.splice(+d.rmSite, 1); if (state.data?.ext?.at?.se) delete state.data.ext.at.se[pr.id]; } save(); render(); } }
+  else if (d.act === 'addcat' || d.act === 'addsite') {
+    const pr = state.projects.find(x => x.id === state.selectedProjectDetailId); if (!pr) return;
+    if (d.act === 'addcat') { const v = $('cat-in').value.trim(); if (!/^[a-z-]+(\.[A-Za-z-]+)?$/.test(v)) { state.errors = ['arXiv category looks wrong — use codes like math.CO, quant-ph, cs.LG.']; render(); return; } pr.arxiv = [...new Set([...(pr.arxiv || []), v])]; if (state.data?.ext?.at?.arxiv) delete state.data.ext.at.arxiv[pr.id]; }
+    else { const v = $('site-in').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\.stackexchange\.com.*$|\.com.*$/, ''); if (!/^[a-z.]+$/.test(v)) return; pr.se = [...new Set([...(pr.se || []), v])]; if (state.data?.ext?.at?.se) delete state.data.ext.at.se[pr.id]; }
+    save(); syncAll('sources changed');
+  }
+  else if (d.act === 'savehelper') { state.helper = { url: $('h-url').value.trim(), token: $('h-tok').value.trim() }; save(); checkHelper().then(() => { render(); const m = $('h-msg'); if (m) m.textContent = state.helperInfo?.ok ? 'Helper connected.' : ''; if (state.helperInfo?.ok) syncAll('helper connected'); }); }
+  else if (d.act === 'gentoken') { const a = new Uint8Array(24); crypto.getRandomValues(a); const tok = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); $('h-tok').value = tok; navigator.clipboard?.writeText(tok).then(() => { $('h-msg').textContent = 'Token generated and copied. Use it as the TOKEN secret, then Save & test.'; }, () => { $('h-msg').textContent = 'Token generated (copy it from the field).'; $('h-tok').type = 'text'; }); }
+  else if (d.act === 'copyhelper') { navigator.clipboard?.writeText(HELPER_CODE).then(() => { $('h-msg').textContent = 'Helper code copied — paste it into the Worker editor.'; }, () => { $('h-msg').textContent = 'Copy failed — use the axiom-helper.js file from the download instead.'; }); }
+  else if (d.act === 'addch' || d.followCh) {
+    const input = d.followCh ? d.followCh.split('|')[0] : $('ch-in').value.trim(); const nm = d.followCh ? d.followCh.split('|').slice(1).join('|') : ''; if (!input) return;
+    if (state.follows.channels.some(c => c.id === input)) return;
+    (input.startsWith('UC') && nm ? Promise.resolve({ id: input, name: nm }) : resolveChannel(input)).then(ch => { if (!state.follows.channels.some(c => c.id === ch.id)) state.follows.channels.push(ch); if (state.data?.ext?.at) delete state.data.ext.at.feeds; save(); logLine('Following channel ' + (ch.name || ch.id)); if (d.followCh) closeModal(); syncAll('followed channel'); }).catch(e => { state.errors = [e.message]; render(); });
+  }
+  else if (d.act === 'addshow' || d.followShow) {
+    const add = sh => { if (!state.follows.shows.some(x => x.feedUrl === sh.feedUrl)) state.follows.shows.push(sh); if (state.data?.ext?.at) delete state.data.ext.at.feeds; save(); logLine('Following show ' + sh.name); closeModal(); syncAll('followed show'); };
+    if (d.followShow) { const [cid, feed, ...nm] = d.followShow.split('|'); const name = nm.join('|');
+      (feed ? Promise.resolve(feed) : itunesQueued('https://itunes.apple.com/lookup?id=' + encodeURIComponent(cid), 'Apple Podcasts').then(r => r.results?.[0]?.feedUrl || Promise.reject(new Error('Apple did not return an RSS feed for this show.'))))
+        .then(f => add({ name, feedUrl: f })).catch(e => { state.errors = [e.message]; render(); }); }
+    else { const f = $('show-in').value.trim(); if (!/^https?:\/\//.test(f)) return; fetchShowFeedName(f).then(name => add({ name, feedUrl: f })).catch(e => { state.errors = [e.message]; render(); }); }
+  }
+  else if (d.unfollowCh != null) { state.follows.channels.splice(+d.unfollowCh, 1); if (state.data?.ext?.at) delete state.data.ext.at.feeds; save(); render(); }
+  else if (d.unfollowShow != null) { state.follows.shows.splice(+d.unfollowShow, 1); if (state.data?.ext?.at) delete state.data.ext.at.feeds; save(); render(); }
+  else if (t.id === 'toggle-noise-drawer') { state.showNoiseDrawer = !state.showNoiseDrawer; render(); }
+  else if (t.id === 'btn-run-update-now') syncAll('manual');
+  else if (t.id === 'btn-add-10-now') { state.inboxOpen = true; discoveryScan('manual'); }
+  else if (d.act === 'closeinbox') { state.inboxOpen = false; render(); }
+  else if (d.act === 'findtopic') {
+    const q = $('topic-q').value.trim(); state.topicSearch = q; if (!q || !state.keys.openalex) return;
+    oa(`/topics?search=${encodeURIComponent(q)}&per-page=6`, 'OpenAlex topics').then(r => { state.topicResults = (r.results || []).map(x => ({ id: String(x.id).split('/').pop(), name: x.display_name, works: x.works_count })); render(); }).catch(err => { state.errors = [err.message]; render(); });
+  }
+  else if (t.id === 'btn-toggle-live-projects') { state.live.enabled = !state.live.enabled; logLine(state.live.enabled ? 'Live timers resumed' : `Live timers paused (${state.projects.length} projects)`); render(); }
+  else if (d.act === 'sync') syncAll('manual');
+  else if (d.act === 'editeq') { state.editEq = !state.editEq; render(); }
+  else if (d.act === 'saveeq') { const p = state.projects.find(x => x.id === state.selectedProjectDetailId); if (p) p.equation = $('eq-input').value.trim(); state.editEq = false; render(); }
+  else if (d.act === 'delproj') {
+    const id = state.selectedProjectDetailId;
+    state.projects = state.projects.filter(x => x.id !== id); state.editEq = false; state.selectedProjectDetailId = state.projects[0]?.id;
+    if (state.data) { delete state.data.projects[id]; delete state.data.pods[id]; delete state.data.vids[id]; IDB.set('data', state.data); }
+    logLine('Removed project and its cached data'); render();
+  }
+  else if (d.act === 'addproj') {
+    const name = $('np-name').value.trim(), query = $('np-query').value.trim() || name; if (!name) return;
+    const id = 'prj-' + Date.now().toString(36);
+    state.projects.push({ id, short: name.replace(/[^A-Za-z]/g, '').slice(0, 5).toUpperCase() || 'NEW', name, query, problem: '', equation: $('np-eq').value.trim(), seeds: [] });
+    state.selectedProjectDetailId = id; save(); syncAll('new project');
+  }
+  else if (d.act === 'addexp') {
+    const name = $('ne-name').value.trim(); if (!name || state.experts.some(x => x.name.toLowerCase() === name.toLowerCase())) return;
+    state.experts.push({ name, github: $('ne-gh').value.trim(), blog: $('ne-blog').value.trim(), advisor: '', watched: true }); save(); syncAll('new expert');
+  }
+  else if (d.act === 'savekeys') { const newYT = $('key-yt').value.trim(); state.keys.openalex = $('key-oa').value.trim(); if (newYT !== state.keys.youtube && state.data) state.data.ytAt = null; state.keys.youtube = newYT; save(); syncAll('keys saved'); }
+  else if (d.act === 'resetall') {
+    try { Object.keys(localStorage).filter(k => k.startsWith('axiom2:')).forEach(k => localStorage.removeItem(k)); } catch {}
+    try { IDB.db?.close(); IDB.db = null; } catch {}
+    const done = () => location.reload();
+    try { const r = indexedDB.deleteDatabase('axiom'); r.onsuccess = r.onerror = r.onblocked = done; setTimeout(done, 1500); } catch { done(); }
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  // While dragging, update numbers only (re-rendering mid-drag breaks touch sliders on iOS); re-score on release.
+  if (t.id === 'squelch-slider') { state.squelchDB = parseFloat(t.value); const lab = t.previousElementSibling?.querySelector('.db'); if (lab) lab.textContent = 'THRESHOLD ≥ ' + fmtDb(state.squelchDB) + ' · release to apply'; }
+  else if (t.dataset.weight) { state.weights[t.dataset.weight] = parseFloat(t.value); const b = t.previousElementSibling?.querySelector('b'); if (b) b.textContent = state.weights[t.dataset.weight].toFixed(2); }
+  else if (t.id === 'global-search') { state.searchQuery = t.value; render(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'toggle-watchlist') { state.watchlistOnly = t.checked; render(); }
+  else if (t.id === 'squelch-slider' || t.dataset.weight) { const y = scrollY; render(); scrollTo(0, y); }
+});
+$('btn-daily-sync').onclick = () => syncAll('Sync Today');
+$('modal-close').onclick = closeModal;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+addEventListener('resize', () => { if (state.activeTab === 'projects') drawConstellation(); updateMiniPlayer(); });
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { render(); updateMiniPlayer(); drawWaveform(0); });
+
+// =========================================================================
+// LIVE TIMERS (real re-fetch; run while visible, catch up on return)
+// =========================================================================
+let booted = false;
+function tick() {
+  const L = state.live; if (!booted || !L.enabled || document.hidden || state.syncing || !state.keys.openalex) return;
+  const now = Date.now();
+  const u = $('cd-update'); if (u) u.textContent = fmtLeft(L.nextUpdateAt - now);
+  const dd = $('cd-disc'); if (dd) dd.textContent = L.discOn ? fmtLeft(L.nextDiscAt - now) : '—';
+  if (L.discOn && state.data && now >= L.nextDiscAt) { discoveryScan('auto'); return; }
+  if (now >= L.nextUpdateAt) syncAll('auto');
+}
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+// Boot
+render();
+(async () => {
+  try { localStorage.removeItem('axiom2:data'); } catch {}        // old builds kept data in localStorage
+  state.data = await IDB.get('data');
+  checkHelper().then(() => render());
+  if (!state.live.nextUpdateAt) state.live.nextUpdateAt = state.data ? new Date(state.data.syncedAt).getTime() + state.live.updateMins * 6e4 : Date.now();
+  if (!state.live.nextDiscAt) state.live.nextDiscAt = Date.now() + state.live.discHours * 36e5;
+  render(); booted = true;
+})();
+}
+</script>
+</body>
+</html>

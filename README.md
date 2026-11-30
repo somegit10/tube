@@ -5,6 +5,7 @@ Two YouTube-style video sites, one for math only and one for physics only, in th
 
 - [`mathtube/`](mathtube/): math
 - [`physicstube/`](physicstube/): physics
+- [`axiom/`](axiom/): AXIOM research radar (papers, talks, podcasts, Q&A and code per topic; see its README — unlike the two video sites it calls public APIs and stores your own API keys in your browser)
 
 Both are static sites (HTML, CSS and JavaScript, no server code, no build step to view them), published with GitHub Pages.
 
