@@ -324,5 +324,133 @@
   "course": "Videos by Don Lincoln",
   "playlist": "PLCfRa7MXBEsoJuAM8s6D8oKDPyBepBosS",
   "kind": "series"
+ },
+ {
+  "name": "Stanford Institute for Theoretical Physics",
+  "handle": "@stanfordinstitutefortheore7605",
+  "id": "UCj2PBh1npuzyQ52qqV9eAmQ",
+  "min_dur": 600
+ },
+ {
+  "name": "Institute for Quantum Computing",
+  "handle": "@QuantumIQC",
+  "id": "UCjbU8YFYBZAHAIVxY-OBaAQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Institute for Advanced Study",
+  "handle": "@videosfromIAS",
+  "id": "UC8aRaZ6_0weiS50pvCmo0pw",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Institut des Hautes Etudes Scientifiques (IHES)",
+  "handle": "@IhesFr",
+  "id": "UC4R1IsRVKs_qlWKTm9pT82Q",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Harvard CMSA",
+  "handle": "@harvardcmsa7486",
+  "id": "UCBmPO-OK1sa8T1oX_9aVhAg",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Institut Henri Poincar\u00e9",
+  "handle": "@InstitutHenriPoincar\u00e9",
+  "id": "UCrKGv5WY5ryaIXEmnxKVxOQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "London Institute for Mathematical Sciences",
+  "handle": "@London_Institute",
+  "id": "UCF_ihMk8sZS6KoY2VHDFFHQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "International Centre for Theoretical Sciences (ICTS)",
+  "handle": "@ICTStalks",
+  "id": "UCO3xnVTHzB7l-nc8mABUJIQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "International Centre for Theoretical Physics (ICTP)",
+  "handle": "@ictpchannel",
+  "id": "UChFTAv9bS-LJjXSVkFBkK5g",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Simons Center for Geometry and Physics",
+  "handle": "@simonscenter",
+  "id": "UC6pOFUNZzTMxqFKaRR53WvQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "playlists_from": "UCEBb1b_L6zDS3xTUrIALZOw",
+  "match": "^MIT (RES\\.)?8[.\\-]"
+ },
+ {
+  "name": "Stanford",
+  "playlists_from": "UC-EnprmCZ3OXyAoG7vjVNCA",
+  "match": "\\b(susskind|physics|quantum|relativity|cosmology|particle|string theory|statistical mechanics)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "YaleCourses",
+  "playlists_from": "UC4EY_qnSeAP1xGsh61eOoJA",
+  "match": "\\b(physics|astrophysics)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "nptelhrd (NPTEL)",
+  "playlists_from": "UC640y4UvDAlya_WOj5U4pfA",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "NPTEL-NOC IITM",
+  "playlists_from": "UCYa1WtI-vb_bx-anHdmpNfA",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Kharagpur",
+  "playlists_from": "UCgp23vdLNaUitOkCxxVnRrg",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Bombay",
+  "playlists_from": "UCLI5I1QwKqQn0Cf4nzdGKeQ",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Delhi",
+  "playlists_from": "UC2f8Yv7uTOwRqecRZbgsAuA",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Guwahati",
+  "playlists_from": "UCCDzHkpuIuD1ZC0wsCXUuPQ",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "IIT KANPUR-NPTEL",
+  "playlists_from": "UCwCunw0e4YQmmuwPEF7-VsA",
+  "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
  }
 ]

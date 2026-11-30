@@ -54,8 +54,10 @@ const speedSelect = () => `<label class="pill" title="Playback speed (Shift+&lt;
 const CH = D.channels.map((c, i) => ({ ...c, i }));
 const TOP = D.topics.map((t, i) => ({ ...t, i }));
 const AREAS = D.areas;
-const V = D.videos.map(r => ({ id: r[0], title: r[1], ch: r[2], dur: r[3], views: r[4], ord: r[5],
-  hn: r[6] >= 0 ? D.hn[r[6]] : null, tp: r[7] || [], up: r[8] || null }));
+const toVideo = r => ({ id: r[0], title: r[1], ch: r[2], dur: r[3], views: r[4], ord: r[5],
+  hn: r[6] >= 0 ? D.hn[r[6]] : null, tp: r[7] || [], up: r[8] || null });
+const V = D.videos.map(toVideo);
+const TOTAL = D.total || V.length;
 const byId = new Map(V.map(v => [v.id, v]));
 const byChannel = CH.map(() => []);
 for (const v of V) byChannel[v.ch].push(v);
@@ -64,7 +66,34 @@ const PL = D.playlists;
 const inSeries = new Map();   // video id -> [playlist, index]
 for (const p of PL) if (p.kind === "series" || p.kind === "course") p.ids.forEach((id, i) => { if (!inSeries.has(id)) inSeries.set(id, [p, i]); });
 const HN_COUNT = V.filter(v => v.hn).length;
-const GEMS = V.filter(v => v.hn && v.views != null && v.views < 1e5).length;   // HN picks with under 100K views
+let GEMS = V.filter(v => v.hn && v.views != null && v.views < 1e5).length;   // HN picks with under 100K views
+
+// ---------- the full catalog ----------
+// data.js holds the core of the catalog (every Hacker News pick, every series, each channel's most popular videos).
+// The rest lives in catalog/part-N.json files, fetched in the background after the first screen; pages that need
+// every video (search, browse, topics, channels, courses) wait for them.
+let FULL = !(D.parts && D.parts.length), fullPromise = null, fullLoaded = V.length, feedCache = null;
+function ensureFull(onProgress) {
+  if (FULL) return Promise.resolve();
+  if (!fullPromise) fullPromise = (async () => {
+    for (const part of D.parts) {
+      const r = await fetch(part.f, { credentials: "same-origin" });
+      if (!r.ok) throw new Error(`couldn't load ${part.f.split("?")[0]} (${r.status})`);
+      const rows = await r.json();
+      for (const row of rows) {
+        if (byId.has(row[0])) continue;
+        const v = toVideo(row); V.push(v); byId.set(v.id, v); byChannel[v.ch].push(v);
+      }
+      fullLoaded = V.length;
+      document.dispatchEvent(new CustomEvent("catalog-progress"));
+    }
+    for (const list of byChannel) list.sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9));
+    GEMS = V.filter(v => v.hn && v.views != null && v.views < 1e5).length;
+    searchIndex = null; feedCache = null; FULL = true;
+  })().catch(e => { fullPromise = null; throw e; });
+  return fullPromise;
+}
+const pct = () => Math.min(99, Math.round(fullLoaded / TOTAL * 100));
 
 document.title = SITE.name;
 document.documentElement.style.setProperty("--accent", SITE.accent);
@@ -73,7 +102,7 @@ const darkAccent = () => { const dark = document.documentElement.dataset.theme =
   document.documentElement.style.setProperty("--accent", dark ? SITE.accentDark : SITE.accent); };
 darkAccent(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", darkAccent);
 $("#brandWord").innerHTML = `${esc(SITE.word1)}<b>${esc(SITE.word2)}</b>`;
-$("#q").placeholder = `Search ${V.length.toLocaleString("en-US")} videos`;
+$("#q").placeholder = `Search ${TOTAL.toLocaleString("en-US")} videos`;
 $('meta[name="description"]').content = SITE.tagline;
 { const fav = document.createElement("link"); fav.rel = "icon";
   fav.href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='4' width='22' height='16' rx='5' fill='${SITE.accent}'/><path d='M10 8.5v7l6-3.5z' fill='white'/></svg>`)}`;
@@ -212,10 +241,19 @@ function buildFeed(f) {
   out.sort((a, b) => b[0] - a[0]);
   return out.map(x => [x[1], x[2]]);
 }
+function cachedFeed() { if (!feedCache) feedCache = buildFeed({ keepSeen: true }); return feedCache; }
+function feedPicks(n, skip = new Set()) {   // n weighted-random, unseen videos, starting at a random point of the cached order
+  const f = cachedFeed(), seenSet = new Set(seen), out = [];
+  if (!f.length) return out;
+  let i = Math.random() * Math.min(f.length, 2000) | 0;
+  for (let k = 0; k < f.length && out.length < n; k++, i = (i + 1) % f.length) {
+    const v = f[i][0];
+    if (!seenSet.has(v.id) && !skip.has(v.id)) { out.push(v); skip.add(v.id); }
+  }
+  return out;
+}
 function randomVideo(exclude) {
-  const f = buildFeed({ keepSeen: false });
-  const pick = f.find(([v]) => v.id !== exclude) || [V[Math.random() * V.length | 0]];
-  return pick[0];
+  return feedPicks(1, new Set(exclude ? [exclude] : []))[0] || V[Math.random() * V.length | 0];
 }
 
 // ---------- filters (Browse, topics, channels, search) ----------
@@ -323,7 +361,7 @@ function renderSide() {
     + `<div class="hide-collapsed"><hr><h4>Channels</h4>${full.map(c =>
       `<a class="ch" href="#/c/${c.i}" data-nav="#/c/${c.i}">${av(c)}<span class="name">${esc(c.name)}</span></a>`).join("")}
       <a class="ch" href="#/channels" data-nav="#/channels"><span style="width:24px;text-align:center">⋯</span><span class="name">All ${CH.length} channels</span></a>
-      <hr><div class="fineprint">${esc(SITE.name)}: ${V.length.toLocaleString("en-US")} videos. Inspired by
+      <hr><div class="fineprint">${esc(SITE.name)}: ${TOTAL.toLocaleString("en-US")} videos. Inspired by
       <a href="https://hackertube.org/" target="_blank" rel="noopener">HackerTube</a> and
       <a href="https://karpathy.ai/tristan-tube/" target="_blank" rel="noopener">TristanTube</a>. <a href="#/about">About</a></div></div>`;
 }
@@ -495,9 +533,19 @@ function playlistsPage() {
   const sections = [["course", "Courses", "Complete university courses, lecture by lecture, as the university published them."],
     ["series", "Series", "Multi-part series, found from the video titles and played in the order the parts are numbered."],
     ["collection", "Collections", "Picked automatically: the most-recommended videos in each area."]];
-  view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Playlists</h2></div>
-    ${sections.map(([kind, title, blurb]) => { const ps = PL.filter(p => p.kind === kind);
+  const courses = PL.filter(p => p.kind === "course"), groups = new Map();
+  for (const p of courses) { const k = p.by || "Other"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  const order = [...groups].sort((a, b) => b[1].length - a[1].length);
+  view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Playlists</h2>
+      ${courses.length ? `<p class="sub">${courses.length} complete courses from ${groups.size} publishers, plus series and collections.</p>` : ""}</div>
+    ${courses.length ? `<div class="catwrap">${order.map(([k, ps]) => `<a class="chip" href="#pl-${encodeURIComponent(k)}" data-jump="pl-${esc(k)}">${esc(k)} · ${ps.length}</a>`).join("")}</div>` : ""}
+    ${sections.map(([kind, title, blurb]) => {
+      if (kind === "course") return order.map(([k, ps]) => `<h3 class="sechead" id="pl-${esc(k)}">${esc(k)}: courses</h3>
+        <p class="sub">${ps.length} complete course${ps.length === 1 ? "" : "s"}, lecture by lecture, as ${esc(k)} published them.</p>
+        <div class="pgrid">${ps.map(plCard).join("")}</div>`).join("");
+      const ps = PL.filter(p => p.kind === kind);
       return ps.length ? `<h3 class="sechead">${title}</h3><p class="sub">${blurb}</p><div class="pgrid">${ps.map(plCard).join("")}</div>` : ""; }).join("")}</div>`;
+  view.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); });
 }
 const plMinutes = p => Math.round(p.ids.reduce((s, id) => s + (byId.get(id)?.dur || 0), 0) / 60);
 const plCard = p => { const m = plMinutes(p);
@@ -566,10 +614,10 @@ function search(q) {
   const terms = tokenize(q), p = filterParams();
   document.title = `${q} - ${SITE.name}`;
   const hits = [];
+  const res = terms.map(t => new RegExp("(^|[^\\p{L}\\p{N}])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u"));
   if (terms.length) V.forEach((v, i) => {
     const ix = searchIndex[i]; let score = 0, via = null;
-    for (const t of terms) {
-      const re = new RegExp("(^|[^\\p{L}\\p{N}])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u");
+    for (const re of res) {
       let s = 0;
       if (re.test(ix.title)) s += 6;
       if (re.test(ix.tags)) s += 3;
@@ -606,17 +654,22 @@ const YT_ERR = { 2: "This video id isn't valid.", 5: "This video can't play in a
 function relatedFor(v) {
   const out = [], used = new Set([v.id]);
   const push = x => { if (x && !used.has(x.id)) { used.add(x.id); out.push(x); } };
-  const tps = new Set(v.tp);
-  const scored = V.filter(x => x.id !== v.id).map(x => {
+  const tps = new Set(v.tp), seenSet = new Set(seen), best = [];   // best: the top 16 [score, video], kept sorted
+  for (const x of V) {
+    if (x.id === v.id) continue;
     let s = 0; for (const t of x.tp) if (tps.has(t)) s += 1;
     s = s / Math.sqrt(1 + x.tp.length) * 2;
     if (x.ch === v.ch) s += 0.8;
     s += pop(x) * 0.12 + Math.random() * 0.9;
-    if (seen.includes(x.id)) s -= 1.5;
-    return [s, x];
-  }).sort((a, b) => b[0] - a[0]);
-  for (const [, x] of scored.slice(0, 16)) push(x);
-  for (const [x] of buildFeed({}).slice(0, 12)) { if (out.length >= 20) break; push(x); }
+    if (seenSet.has(x.id)) s -= 1.5;
+    if (best.length < 16 || s > best[best.length - 1][0]) {
+      let j = best.length; best.push([s, x]);
+      while (j > 0 && best[j - 1][0] < s) { best[j] = best[j - 1]; j--; }
+      best[j] = [s, x]; if (best.length > 16) best.pop();
+    }
+  }
+  for (const [, x] of best) push(x);
+  for (const x of feedPicks(12, new Set(used))) { if (out.length >= 20) break; push(x); }
   return out.slice(0, 20);
 }
 function watch(id) {
@@ -813,12 +866,12 @@ function about() {
   const withDur = V.filter(v => v.dur).length;
   const totalMin = Math.round(V.reduce((s, v) => s + (v.dur || 0), 0) / 60);
   const fetchedNote = D.fetched && D.fetched.length
-    ? `<p>The last <code>build.py --fetch</code> run listed ${D.fetched.length} channels in full (${D.fetched.map(f => esc(f.name)).join(", ")}).</p>` : "";
+    ? `<p>The last catalog refresh listed ${D.fetched.length.toLocaleString("en-US")} channels and courses.</p>` : "";
   view.innerHTML = `<article class="about">
     <h1>${esc(SITE.word1)}<span style="color:var(--accent)">${esc(SITE.word2)}</span></h1>
     <p class="lede">${esc(SITE.tagline)}</p>
     <div class="stats">
-      <div class="stat"><b>${fmt(V.length)}</b><span>videos</span></div>
+      <div class="stat"><b>${fmt(TOTAL)}</b><span>videos</span></div>
       <div class="stat"><b>${fmt(HN_COUNT)}</b><span>recommended on Hacker News</span></div>
       <div class="stat"><b>${fmt(CH.length)}</b><span>channels (${full.length} in full)</span></div>
       <div class="stat"><b>${fmt(Math.round(totalMin / 60))}+</b><span>hours of video${withDur < V.length ? ` (${fmt(withDur)} with known length)` : ""}</span></div>
@@ -841,10 +894,13 @@ function about() {
       <li><b>Whole channels (${full.map(c => esc(c.name)).join(", ")}).</b> Every regular upload of these channels, taken from the
         <a href="https://karpathy.ai/tristan-tube/videos.json" target="_blank" rel="noopener">video list TristanTube publishes</a> (listed
         with yt-dlp, no Shorts or livestreams), with the few clearly off-topic videos removed by hand.</li>
-      <li><b>Optional: dozens more channels and full university courses.</b> <code>channels.json</code> lists ${esc(SITE.subject)}
-        channels and official course playlists (MIT OpenCourseWare, Stanford, Yale, Harvard, Caltech) whose YouTube ids were checked by
-        opening each page on YouTube. Run the builder once on your own computer and it adds every regular upload from those channels and
-        every lecture of those courses, and fills in missing lengths, view counts and dates (see "Make it bigger" below).</li>
+      <li><b>More channels, research institutes and course libraries.</b> <code>channels.json</code> lists ${esc(SITE.subject)}
+        channels, research-institute talk archives (${SID === "physics" ? "KITP, Stanford ITP, IAS, IHES, ICTP, ICTS and more" : "IAS, IHES, Isaac Newton Institute, IPAM, CIRM, Hausdorff Center, Fields and more"}) and whole course
+        libraries (MIT OpenCourseWare, NPTEL and the IITs, Stanford, Yale), each checked by its permanent YouTube channel id. A weekly job
+        lists their uploads and applies quality rules: no Shorts, livestreams, trailers or announcements; research talks only if 10 minutes
+        or longer, and from institutes that cover several subjects only talks whose titles are about ${esc(SITE.subject)}; library courses
+        only when the playlist title is a ${esc(SITE.subject)} course; for very prolific channels only their most-watched videos. These
+        videos are filtered by rule, not checked one by one the way the Hacker News picks were.</li>
     </ol>
     ${fetchedNote}
 
@@ -881,7 +937,7 @@ function about() {
 python3 build.py --fetch</pre>
     <p>That lists every regular upload of every channel and every lecture of every course in <code>channels.json</code> (no API key
       needed; courses then appear under Playlists), looks up the length, views and
-      date of the Hacker News picks, and rewrites <code>data.js</code>. Reload the page to see the result. It takes a few minutes and caches
+      date of the Hacker News picks, and rewrites <code>data.js</code> and <code>catalog/</code>. Reload the page to see the result. It takes a few minutes and caches
       what it fetched in <code>cache/</code>, so run it again any time to pick up new uploads. Add or remove channels by editing
       <code>channels.json</code>. Videos added this way come from the whole channel, so they are not checked one by one the way the
       Hacker News picks were.</p>
@@ -919,6 +975,19 @@ function route() {
   markSide(page === "c" ? path : page);
   $("#aboutBtn").classList.toggle("on", page === "about");
   if (page !== "search") $("#q").value = "";
+  const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about"].includes(page)
+    || (page === "watch" && !byId.has(arg)) || (["liked", "history", "later"].includes(page));
+  if (needsFull && !FULL) {
+    const hash = location.hash;
+    const show = () => { if (location.hash === hash) view.innerHTML = `<div class="status">Loading the full catalog… ${pct()}%
+      (${fullLoaded.toLocaleString("en-US")} of ${TOTAL.toLocaleString("en-US")} videos)</div>`; };
+    show(); document.addEventListener("catalog-progress", show);
+    ensureFull().then(() => { document.removeEventListener("catalog-progress", show); if (location.hash === hash) route(); })
+      .catch(e => { document.removeEventListener("catalog-progress", show);
+        view.innerHTML = `<div class="status">Couldn't load the full catalog: ${esc(e.message)}.
+          ${location.protocol === "file:" ? "Open the site through the Start script (see Home)." : "Reload to try again."}</div>`; });
+    return;
+  }
   let keepScroll = false;
   try {
     if (!page) keepScroll = home();
@@ -1058,9 +1127,7 @@ document.addEventListener("keydown", e => {
 const tv = { open: false, player: null, ready: false, hist: [], pos: -1, queue: null, uiTimer: 0, toastTimer: 0, tick: 0, wentFull: false };
 function tvPick() {
   if (tv.queue && tv.queue.length) return tv.queue.shift();
-  const used = new Set(tv.hist.map(v => v.id));
-  const f = buildFeed({});
-  return (f.find(([v]) => !used.has(v.id)) || [V[Math.random() * V.length | 0]])[0];
+  return feedPicks(1, new Set(tv.hist.map(v => v.id)))[0] || V[Math.random() * V.length | 0];
 }
 const tvCurrent = () => tv.hist[tv.pos];
 function tvOpen(list) {
@@ -1180,3 +1247,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 
 renderSide();
 route();
+// fetch the rest of the catalog once the first screen is up (works only over http(s), like the YouTube player)
+if (!FULL && location.protocol !== "file:") setTimeout(() => ensureFull().catch(() => {}), 1200);

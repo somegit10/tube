@@ -393,5 +393,168 @@
   "top": 120,
   "min_dur": 240,
   "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 5 contest, from a fan-made playlist of all entries (by Z - score). Each video is by its own creator."
+ },
+ {
+  "name": "Institute for Pure & Applied Mathematics (IPAM)",
+  "handle": "@IPAMUCLA",
+  "id": "UCGzuiiLdQZu9wxDNJHO_JnA",
+  "min_dur": 600
+ },
+ {
+  "name": "Isaac Newton Institute for Mathematical Sciences",
+  "handle": "@isaacnewtoninstitute",
+  "id": "UCrIzp-iUXd7YL4PacS2Qt4A",
+  "min_dur": 600
+ },
+ {
+  "name": "INI Seminar Room 1 (Isaac Newton Institute)",
+  "handle": "@iniseminarroom1",
+  "id": "UCGc4QqRcj5ApgXYhVkhaRpw",
+  "min_dur": 600
+ },
+ {
+  "name": "Centre International de Rencontres Math\u00e9matiques (CIRM)",
+  "handle": "@Cirm-mathFr",
+  "id": "UCFqg88K7NWY2xjWB6CeRyAw",
+  "min_dur": 600
+ },
+ {
+  "name": "Hausdorff Center for Mathematics",
+  "handle": "@HausdorffCenterforMathematics",
+  "id": "UC2F-j2KMho0zVWIPFKWoXoA",
+  "min_dur": 600
+ },
+ {
+  "name": "London Mathematical Society",
+  "handle": "@LondonMathematicalSociety",
+  "id": "UCvp7jsbXjx2k8sGEkdtWCAw",
+  "min_dur": 600
+ },
+ {
+  "name": "Max Planck Institute for Mathematics in the Sciences",
+  "handle": "@mpiMathSci",
+  "id": "UC80kiZNWGR-nlLD1nCYFw0Q",
+  "min_dur": 600
+ },
+ {
+  "name": "IAS | PCMI Park City Mathematics Institute",
+  "handle": "@iaspcmi",
+  "id": "UCx593kvk9NcwtCIjxXqZkrg",
+  "min_dur": 600
+ },
+ {
+  "name": "Institute for Advanced Study",
+  "handle": "@videosfromIAS",
+  "id": "UC8aRaZ6_0weiS50pvCmo0pw",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Institut des Hautes Etudes Scientifiques (IHES)",
+  "handle": "@IhesFr",
+  "id": "UC4R1IsRVKs_qlWKTm9pT82Q",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Harvard CMSA",
+  "handle": "@harvardcmsa7486",
+  "id": "UCBmPO-OK1sa8T1oX_9aVhAg",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Institut Henri Poincar\u00e9",
+  "handle": "@InstitutHenriPoincar\u00e9",
+  "id": "UCrKGv5WY5ryaIXEmnxKVxOQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "London Institute for Mathematical Sciences",
+  "handle": "@London_Institute",
+  "id": "UCF_ihMk8sZS6KoY2VHDFFHQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "International Centre for Theoretical Sciences (ICTS)",
+  "handle": "@ICTStalks",
+  "id": "UCO3xnVTHzB7l-nc8mABUJIQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "International Centre for Theoretical Physics (ICTP)",
+  "handle": "@ictpchannel",
+  "id": "UChFTAv9bS-LJjXSVkFBkK5g",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Simons Center for Geometry and Physics",
+  "handle": "@simonscenter",
+  "id": "UC6pOFUNZzTMxqFKaRR53WvQ",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "playlists_from": "UCEBb1b_L6zDS3xTUrIALZOw",
+  "match": "^MIT (RES\\.)?18[.\\-]"
+ },
+ {
+  "name": "Stanford",
+  "playlists_from": "UC-EnprmCZ3OXyAoG7vjVNCA",
+  "match": "\\b(mathemat\\w*|linear algebra|convex optimization|probability|fourier|calculus)\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "YaleCourses",
+  "playlists_from": "UC4EY_qnSeAP1xGsh61eOoJA",
+  "match": "\\bmathemat\\w*\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "nptelhrd (NPTEL)",
+  "playlists_from": "UC640y4UvDAlya_WOj5U4pfA",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "NPTEL-NOC IITM",
+  "playlists_from": "UCYa1WtI-vb_bx-anHdmpNfA",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Kharagpur",
+  "playlists_from": "UCgp23vdLNaUitOkCxxVnRrg",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Bombay",
+  "playlists_from": "UCLI5I1QwKqQn0Cf4nzdGKeQ",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Delhi",
+  "playlists_from": "UC2f8Yv7uTOwRqecRZbgsAuA",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "NPTEL IIT Guwahati",
+  "playlists_from": "UCCDzHkpuIuD1ZC0wsCXUuPQ",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "IIT KANPUR-NPTEL",
+  "playlists_from": "UCwCunw0e4YQmmuwPEF7-VsA",
+  "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
+  "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
  }
 ]

@@ -37,6 +37,21 @@ livestreams, trailers, announcements or merch videos; nothing under 2 minutes ex
 high-volume homework or research-talk channels, only their most-watched videos (the `top` value in `channels.json`).
 Summer of Math Exposition entries are limited to the 120 most-watched per year, each over 4 minutes.
 
+**Sources beyond single channels:**
+- *Research institutes* (IAS, IHES, Isaac Newton Institute, IPAM, CIRM, Hausdorff Center, Fields, ICTP, ICTS, KITP,
+  Stanford ITP, Perimeter-style talk archives and others): talks of 10 minutes or more. Institutes that cover both
+  subjects carry a `subject_filter`, so each site keeps only talks whose titles are about its own subject.
+- *Course libraries* (MIT OpenCourseWare, NPTEL and the IITs, Stanford, Yale): an entry with `playlists_from` lists
+  every playlist the channel publishes and keeps the ones whose titles match the subject (for MIT, course numbers
+  18.xxx for math and 8.xxx for physics). Each becomes a complete course on the Playlists page.
+
+**Big catalogs load in pieces:** `data.js` holds the core (every Hacker News pick, every series, the first lecture of
+every course and each channel's top videos), so the home page opens at once; the rest sits in `catalog/part-N.json`
+and loads in the background. Search, Browse and channel pages wait for it with a progress note.
+
+**Long first runs:** each site gets a 140-minute budget per run (`--time-budget`). Lists it doesn't reach in time are
+fetched on the next run, so a run that adds many new sources can take a run or two to fill in completely.
+
 **By hand**, in `mathtube/` or `physicstube/`:
 
 ```

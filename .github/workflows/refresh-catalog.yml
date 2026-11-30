@@ -25,7 +25,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
 
@@ -48,13 +48,15 @@ jobs:
       # With the YOUTUBE_API_KEY repository secret set, build.py uses YouTube's official Data API (not blocked on
       # GitHub's servers). Without it, it falls back to yt-dlp. A failed channel keeps its last good list, and a run
       # that would shrink the catalog by more than 20% leaves data.js untouched, so a bad run can't empty the site.
+      # --time-budget: after 140 minutes a site stops asking YouTube and uses what it has; lists it didn't reach
+      # are fetched on the next run, so a first run over many new sources fills in over a run or two.
       - name: Refresh MathTube
         if: github.event_name == 'schedule' || inputs.site == 'both' || inputs.site == 'mathtube'
         continue-on-error: true
         working-directory: mathtube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python build.py --fetch --max-age=6
+        run: python build.py --fetch --max-age=6 --time-budget=140
 
       - name: Refresh PhysicsTube
         if: github.event_name == 'schedule' || inputs.site == 'both' || inputs.site == 'physicstube'
@@ -62,13 +64,13 @@ jobs:
         working-directory: physicstube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python build.py --fetch --max-age=6
+        run: python build.py --fetch --max-age=6 --time-budget=140
 
       - name: Commit the new catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mathtube/data.js physicstube/data.js
+          git add mathtube/data.js physicstube/data.js mathtube/catalog physicstube/catalog
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git commit -m "Refresh video catalog"
           # Other commits may land while the fetch runs: replay ours on top of them, then push (a few tries).

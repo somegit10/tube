@@ -14,12 +14,15 @@ the environment variable YOUTUBE_API_KEY is set, and yt-dlp otherwise:
   python3 -m pip install -U yt-dlp
 Results are cached in ./cache so a second run is fast and an interrupted run can resume.
 """
-import json, math, os, re, shutil, subprocess, sys, time, datetime
+import json, math, os, re, shutil, subprocess, sys, time, datetime, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED = os.path.join(HERE, 'seed.json')
 CHANNELS = os.path.join(HERE, 'channels.json')
 OUT = os.path.join(HERE, 'data.js')
+PARTS_DIR = os.path.join(HERE, 'catalog')
+PART_SIZE = 15000          # videos per catalog part file
+CORE_PER_CHANNEL = 30      # each channel's most popular videos always ship in data.js
 CACHE = os.path.join(HERE, 'cache')
 
 # --------------------------------------------------------------------------------------------
@@ -228,6 +231,12 @@ SERIES = {
 }
 
 # --------------------------------------------------------------------------------------------
+def round2(n):
+    """View counts to two significant figures (as YouTube shows them): fewer spurious changes between runs."""
+    if not n: return n
+    k = 10 ** max(0, len(str(int(n))) - 2)
+    return int(round(n / k) * k)
+
 def log(*a):
     print(*a, flush=True)
 
@@ -262,6 +271,11 @@ def run_json(cmd, timeout=900):
         raise RuntimeError((p.stderr or '').strip().splitlines()[-1] if p.stderr.strip() else f'exit {p.returncode}')
     return p.stdout
 
+DEADLINE = None   # set by --time-budget=MINUTES: after it, use cached lists (any age) and skip uncached ones
+
+def out_of_time():
+    return DEADLINE is not None and time.time() > DEADLINE
+
 def fetch_channel(ytdlp, ch, refresh, max_age=None):
     """Every regular upload of a channel, or every video of a course playlist, newest/first-listed first."""
     os.makedirs(CACHE, exist_ok=True)
@@ -270,8 +284,10 @@ def fetch_channel(ytdlp, ch, refresh, max_age=None):
     if os.path.exists(path) and not refresh:
         cached = json.load(open(path))
         age = (datetime.date.today() - datetime.date.fromisoformat(cached.get('fetched', '1970-01-01'))).days
-        if max_age is None or age <= max_age:
+        if max_age is None or age <= max_age or out_of_time():
             return cached
+    if out_of_time():
+        raise RuntimeError("time budget used up; this list will be fetched on the next run")
     try:
         res = _fetch_fresh(ytdlp, ch)
     except Exception as e:
@@ -435,6 +451,88 @@ def api_list(entry, key):
     vids = [dict(det[i], ch=det[i]['ch']) for i in ids if i in det and not det[i]['live']]
     return vids
 
+# ---------------------------------------------------------------- subject filters
+# For institutes that cover several subjects (IAS, IHES, ICTP, ICTS, ...): an entry with "subject_filter": true keeps
+# only videos whose title clearly belongs to this site's subject.
+SUBJECT = {
+ 'math': re.compile(r"\b(math\w*|theorem|conjecture|lemma|proofs?|algebra\w*|geometr\w*|topolog\w*|manifolds?|homolog\w*|cohomolog\w*|"
+   r"homotop\w*|categor\w*|number theory|primes?|arithmetic\w*|analysis|analytic|pdes?|partial differential|differential equations?|"
+   r"probabilit\w*|stochastic|random (walks?|matri\w+|graphs?)|combinatori\w*|graphs?|groups?|representations?|lie (algebras?|groups?)|"
+   r"modular|elliptic|galois|motiv\w*|langlands|sheaf|sheaves|schemes?|variet(y|ies)|knots?|calculus|integrals?|operators?|spectral|"
+   r"ergodic|dynamical systems?|fourier|harmonic|optimi[sz]ation|numerical|matri(x|ces)|polynomials?|logic|set theory|surfaces?|"
+   r"curves?|symplectic|riemann\w*|hodge|tropical|moduli|stacks?|derived|invariants?|inequalit\w*|estimates?|equidistribution|"
+   r"zeta|l-functions?|automorphic|banach|hilbert|sobolev|measures?|martingales?|percolation|statistic\w*|enumerative|cluster algebras?)\b", re.I),
+ 'physics': re.compile(r"\b(physic\w*|quantum|particles?|field theor\w*|strings?|gravit\w*|relativ\w*|black holes?|cosmolog\w*|universe|"
+   r"dark (matter|energy)|neutrinos?|higgs|qcd|lattice|condensed matter|superconduct\w*|topological (phases?|insulators?|order)|spins?|"
+   r"magnet\w*|plasmas?|fluids?|turbulen\w*|thermodynamic\w*|statistical (mechanics|physics)|entropy|lasers?|optic\w*|photon\w*|"
+   r"atoms?|atomic|nuclear|nuclei|astro\w*|galax\w*|stars?|stellar|gauge|scattering|amplitudes?|holograph\w*|ads|cft|conformal|"
+   r"entangle\w*|qubits?|electrons?|phonons?|solitons?|waves?|inflation|gravitational|supersymmetr\w*|hadrons?|quarks?|collider|"
+   r"lhc|cmb|plasma|hydrodynamic\w*|active matter|soft matter|biophysic\w*|non-?equilibrium|many-body|hubbard|ising|anyons?|"
+   r"fermions?|bosons?|dualit\w*|swampland|inflaton|exoplanets?|supernovae?|accretion|magnetohydrodynamic\w*)\b", re.I),
+}
+
+def list_channel_playlists(ytdlp, cid, refresh, max_age):
+    """All playlists a channel publishes (id + title), cached like channel lists."""
+    os.makedirs(CACHE, exist_ok=True)
+    path = os.path.join(CACHE, f"playlists-of-{cid}.json")
+    if os.path.exists(path) and not refresh:
+        cached = json.load(open(path))
+        age = (datetime.date.today() - datetime.date.fromisoformat(cached.get('fetched', '1970-01-01'))).days
+        if max_age is None or age <= max_age or out_of_time():
+            return cached['playlists']
+    if out_of_time():
+        raise RuntimeError("time budget used up; this library will be listed on the next run")
+    try:
+        key = api_key()
+        out = []
+        if key:
+            token = None
+            while True:
+                p = {'part': 'snippet,contentDetails', 'channelId': cid, 'maxResults': 50}
+                if token: p['pageToken'] = token
+                j = api_get('playlists', p, key)
+                out += [dict(id=it['id'], title=norm_title(it['snippet']['title']), n=it.get('contentDetails', {}).get('itemCount'))
+                        for it in j.get('items', [])]
+                token = j.get('nextPageToken')
+                if not token: break
+        else:
+            data = json.loads(run_json(ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors',
+                                                f"https://www.youtube.com/channel/{cid}/playlists"]))
+            for e in data.get('entries') or []:
+                if e and e.get('id') and e.get('title'):
+                    out.append(dict(id=e['id'], title=norm_title(e['title']), n=e.get('playlist_count')))
+        if not out:
+            raise RuntimeError("no playlists returned")
+    except Exception as e:
+        if os.path.exists(path):
+            log(f"   playlist listing failed ({e}); using the cached list")
+            return json.load(open(path))['playlists']
+        raise
+    json.dump(dict(fetched=datetime.date.today().isoformat(), playlists=out), open(path, 'w'))
+    return out
+
+def expand_libraries(ytdlp, clist, refresh, max_age):
+    """Turn {"playlists_from": channel id, "match": regex} entries into one course entry per matching playlist."""
+    out, have = [], {e['playlist'] for e in clist if e.get('playlist')}
+    for e in clist:
+        if not e.get('playlists_from'):
+            out.append(e); continue
+        log(f"[library] {e['name']}")
+        try:
+            pls = list_channel_playlists(ytdlp, e['playlists_from'], refresh, max_age)
+        except Exception as err:
+            log(f"   skipped: {err}"); continue
+        inc = re.compile(e['match'], re.I)
+        exc = re.compile(e['exclude_titles'], re.I) if e.get('exclude_titles') else None
+        picked = [p for p in pls if inc.search(p['title']) and not (exc and exc.search(p['title']))
+                  and (p.get('n') is None or p['n'] >= 3)]
+        log(f"   {len(pls)} playlists, {len(picked)} match")
+        for p in picked:
+            if p['id'] in have: continue   # already listed on its own
+            have.add(p['id'])
+            out.append(dict(name=e['name'], course=p['title'], playlist=p['id'], kind='course', library=e['name']))
+    return out
+
 # ---------------------------------------------------------------- quality rules
 # Applied to videos that come in through --fetch (never to the hand-checked seed). Per entry in channels.json:
 #   "min_dur": seconds (default 120; courses and series default 0)   "top": keep only the N most-viewed
@@ -442,16 +540,18 @@ def api_list(entry, key):
 NOT_CONTENT = re.compile(r"\b(live ?stream\w*|streamed live|premiere|channel (update|trailer|announcement)|trailer|teaser|"
                          r"announc\w+|merch\w*|giveaway|sponsor\w*|patreon|#shorts?|q ?& ?a stream|unboxing)\b", re.I)
 
-def quality_filter(entry, vids, already):
+def quality_filter(entry, vids, already, site=None):
     """Return the set of video ids to keep from one channel/playlist listing."""
     if entry.get('no_filter'):
         return {v['id'] for v in vids}
+    subj = SUBJECT.get(site) if entry.get('subject_filter') else None
     is_list = bool(entry.get('playlist'))
     min_dur = entry.get('min_dur', 0 if is_list and entry.get('kind', 'course') in ('course', 'series') else 120)
     min_views = entry.get('min_views', 0)
     out = []
     for v in vids:
         if NOT_CONTENT.search(v['title'] or ''): continue
+        if subj and not subj.search(v['title'] or ''): continue
         if v.get('dur') is not None and v['dur'] < min_dur: continue
         if min_views and v.get('views') is not None and v['views'] < min_views: continue
         out.append(v)
@@ -480,6 +580,10 @@ def main():
         max_age = None
         for a in sys.argv[1:]:
             if a.startswith('--max-age='): max_age = int(a.split('=', 1)[1])
+            if a.startswith('--time-budget='):
+                global DEADLINE
+                DEADLINE = time.time() + 60 * float(a.split('=', 1)[1])
+        clist = expand_libraries(ytdlp, clist, '--refresh' in args, max_age)
         for n, ch in enumerate(clist, 1):
             log(f"[{n}/{len(clist)}] {ch.get('course') or ch['name']}")
             try:
@@ -494,7 +598,7 @@ def main():
                 c['url'] = f"https://www.youtube.com/channel/{ch['id']}"
                 c['full'] = True
             exclude = set(ch.get('exclude') or [])
-            keep = quality_filter(ch, res['videos'], set(videos))
+            keep = quality_filter(ch, res['videos'], set(videos), site)
             for o, v in enumerate(res['videos']):
                 if v['id'] in exclude: continue
                 if v['id'] not in keep and v['id'] not in videos: continue
@@ -511,7 +615,7 @@ def main():
                                            views=v['views'], up=v['up'], ord=None if ch.get('playlist') else o, src=['yt'])
             if ch.get('playlist'):
                 order = res['videos'] if not ch.get('top') else sorted(res['videos'], key=lambda v: -(v.get('views') or 0))
-                courses.append(dict(title=ch['course'], channel=name, playlist=ch['playlist'], kind=ch.get('kind', 'course'),
+                courses.append(dict(title=ch['course'], channel=name, playlist=ch['playlist'], kind=ch.get('kind', 'course'), library=ch.get('library'),
                                     note=ch.get('note'), ids=[v['id'] for v in order if v['id'] in keep and v['id'] not in exclude]))
             fetched.append(dict(name=ch.get('course') or name, count=len(keep), date=res['fetched']))
             log(f"   {len(res['videos'])} listed, {len(keep)} kept")
@@ -536,10 +640,12 @@ def main():
         hi = -1
         if hn:
             hi = len(hn_list); hn_list.append(hn)
-        rows.append([v['id'], v['title'], ch_index[v['channel']], v.get('dur'), v.get('views'),
+        rows.append([v['id'], v['title'], ch_index[v['channel']], v.get('dur'), round2(v.get('views')),
                      v.get('ord'), hi, topics_for(site, v['title'], hn), v.get('up')])
+    per_ch = {}
+    for r in rows: per_ch[r[2]] = per_ch.get(r[2], 0) + 1
     for c in ch_list:
-        c['n'] = sum(1 for r in rows if r[2] == ch_index[c['name']])
+        c['n'] = per_ch.get(ch_index[c['name']], 0)
 
     areas, topics = [], []
     for aid, aname, tl in TAXONOMY[site]:
@@ -553,8 +659,8 @@ def main():
     playlists = []
     for i, c in enumerate(courses):
         ids = [x for x in c['ids'] if x in title_of]
-        if len(ids) >= 2:
-            playlists.append(dict(slug=f"course-{c['playlist']}", title=c['title'], kind=c['kind'], ids=ids,
+        if len(ids) >= (3 if c.get('library') else 2):
+            playlists.append(dict(slug=f"course-{c['playlist']}", title=c['title'], kind=c['kind'], ids=ids, by=c['channel'],
                 intro=c.get('note') or (f"The full course as {c['channel']} published it on YouTube, lecture by lecture." if c['kind'] == 'course'
                        else f"The whole playlist as {c['channel']} published it on YouTube, in its order."),
                 yt=f"https://www.youtube.com/playlist?list={c['playlist']}"))
@@ -579,27 +685,60 @@ def main():
                 intro=f"The most-recommended videos tagged {a['name'].lower()}, ranked by Hacker News recommendations, then views.",
                 kind='collection', ids=[r[0] for r in cand]))
 
-    data = dict(
-        site=cfg, siteId=site, built=datetime.date.today().isoformat(),
-        channels=[dict(name=c['name'], url=c.get('url'), full=bool(c.get('full')), n=c['n']) for c in ch_list],
-        videos=rows, hn=hn_list, areas=areas, topics=topics, playlists=playlists, fetched=fetched,
-    )
+    # ---- core + catalog parts. data.js carries everything the first screen needs (channels, topics, playlists,
+    # Hacker News notes, and a "core" of videos); the rest of the catalog sits in catalog/part-N.json files that the
+    # page loads in the background. Parts are assigned by a hash of the video id so most rows stay put from run to run.
+    core_ids = {v['id'] for v in seed['videos']} | {r[0] for r in rows if r[6] >= 0}
+    for p in playlists:
+        if p['kind'] != 'course': core_ids.update(p['ids'])
+        else: core_ids.update(p['ids'][:1])
+    by_ch = {}
+    for r in rows: by_ch.setdefault(r[2], []).append(r)
+    for lst in by_ch.values():
+        lst.sort(key=lambda r: -pop(r))
+        core_ids.update(r[0] for r in lst[:CORE_PER_CHANNEL])
+    core = [r for r in rows if r[0] in core_ids]
+    rest = [r for r in rows if r[0] not in core_ids]
+    nparts = max(1, math.ceil(len(rest) / PART_SIZE)) if rest else 0
+    parts = [[] for _ in range(nparts)]
+    for r in rest: parts[zlib.crc32(r[0].encode()) % nparts].append(r)
+    total = len(rows)
+
     # Shrink guard: a run that would lose more than 20% of the catalog (e.g. YouTube blocked most requests and there
-    # was no cached list to fall back on) leaves the current data.js alone.
+    # was no cached list to fall back on) leaves the current files alone.
     if os.path.exists(OUT) and '--allow-shrink' not in args:
         try:
-            old = open(OUT, encoding='utf-8').read()
-            old_n = len(json.loads(old[old.index('=') + 1:].rstrip().rstrip(';'))['videos'])
+            old = json.loads((lambda t: t[t.index('=') + 1:].rstrip().rstrip(';'))(open(OUT, encoding='utf-8').read()))
+            old_n = old.get('total') or len(old['videos'])
         except Exception:
             old_n = 0
-        if old_n and len(rows) < old_n * 0.8:
-            sys.exit(f"Not writing data.js: it would shrink from {old_n} to {len(rows)} videos. Something went wrong with "
+        if old_n and total < old_n * 0.8:
+            sys.exit(f"Not writing data.js: the catalog would shrink from {old_n} to {total} videos. Something went wrong with "
                      f"the fetch; the current catalog is kept. (Use --allow-shrink if this is intended.)")
+
+    os.makedirs(PARTS_DIR, exist_ok=True)
+    part_meta = []
+    for i, p in enumerate(parts):
+        p.sort(key=lambda r: r[0])
+        body = "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in p) + "\n]\n"
+        fn = f"part-{i}.json"
+        open(os.path.join(PARTS_DIR, fn), 'w', encoding='utf-8').write(body)
+        part_meta.append(dict(f=f"catalog/{fn}?v={zlib.crc32(body.encode()):08x}", n=len(p)))
+    for fn in os.listdir(PARTS_DIR):   # parts left over from a bigger previous build
+        m = re.match(r"part-(\d+)\.json$", fn)
+        if m and int(m.group(1)) >= nparts: os.remove(os.path.join(PARTS_DIR, fn))
+
+    data = dict(
+        site=cfg, siteId=site, built=datetime.date.today().isoformat(), total=total, parts=part_meta,
+        channels=[dict(name=c['name'], url=c.get('url'), full=bool(c.get('full')), n=c['n']) for c in ch_list],
+        videos=core, hn=hn_list, areas=areas, topics=topics, playlists=playlists, fetched=fetched,
+    )
     js = "// Generated by build.py. Do not edit by hand.\nwindow.TUBE = " + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ";\n"
     open(OUT, 'w', encoding='utf-8').write(js)
     with_dur = sum(1 for r in rows if r[3])
-    log(f"Wrote {os.path.basename(OUT)}: {len(rows)} videos ({with_dur} with duration), {len(ch_list)} channels, "
-        f"{len(hn_list)} with Hacker News notes, {len(playlists)} playlists, {len(topics)} topics.")
+    log(f"Wrote {os.path.basename(OUT)}: {total} videos ({len(core)} in the core file, {len(rest)} in {nparts} catalog parts; "
+        f"{with_dur} with duration), {len(ch_list)} channels, {len(hn_list)} with Hacker News notes, {len(playlists)} playlists, "
+        f"{len(topics)} topics.")
 
 if __name__ == '__main__':
     main()
