@@ -560,12 +560,14 @@
  {
   "name": "Quanta Magazine",
   "handle": "@QuantaScienceChannel",
+  "id": "UCTpmmkp1E4nmZqWPS-dl5bg",
   "expect": "Quanta",
   "subject_filter": true
  },
  {
   "name": "The Royal Institution",
   "handle": "@TheRoyalInstitution",
+  "id": "UCYeF244yNGuFefuFKqxIAXw",
   "expect": "Royal Institution",
   "subject_filter": true,
   "min_dur": 600
@@ -573,6 +575,7 @@
  {
   "name": "Simons Foundation",
   "handle": "@SimonsFoundation",
+  "id": "UCZVjCmJOQRpAQ_EruAIPqXg",
   "expect": "Simons Foundation",
   "subject_filter": true,
   "min_dur": 600
@@ -580,21 +583,25 @@
  {
   "name": "Veritasium",
   "handle": "@veritasium",
+  "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
   "expect": "^Veritasium$",
   "subject_filter": true
  },
  {
   "name": "Up and Atom",
   "handle": "@UpandAtom",
+  "id": "UCSIvk78tK2TiviLQn4fSHaw",
   "expect": "Up and Atom",
   "subject_filter": true
  },
  {
   "name": "Michel van Biezen",
   "handle": "@MichelvanBiezen",
+  "id": "UCiGxYawhEp4QyFcX0R60YdQ",
   "expect": "van Biezen",
   "subject_filter": true,
-  "top": 600
+  "top": 600,
+  "exclude_title": "^(Physics|Astronomy|Chemistry|Mechanical Engineering|Electrical Engineering|Thermodynamics|Fluid)\\b"
  },
  {
   "name": "Simons Institute",
@@ -642,7 +649,7 @@
  {
   "name": "IMPA",
   "handle": "@impabr",
-  "expect": "IMPA",
+  "expect": "^IMPA\\b|Instituto de Matem.tica Pura e Aplicada",
   "min_dur": 600
  },
  {
@@ -659,6 +666,6 @@
  {
   "name": "EpicMathTime",
   "handle": "@EpicMathTime",
-  "expect": "EpicMathTime"
+  "expect": "Epic ?Math ?Time"
  }
 ]

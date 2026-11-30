@@ -332,6 +332,8 @@ def _fetch_fresh(ytdlp, ch):
         log(f"   (retrying without approximate dates: {e})")
         out = run_json(base + [url])
     data = json.loads(out)
+    if not isinstance(data, dict):
+        raise RuntimeError("YouTube returned nothing for this channel (wrong id or handle?)")
     vids = []
     for e in data.get('entries') or []:
         if not e or not e.get('id'): continue
@@ -573,6 +575,7 @@ def quality_filter(entry, vids, already, site=None):
     if entry.get('no_filter'):
         return {v['id'] for v in vids}
     subj = SUBJECT.get(site) if entry.get('subject_filter') else None
+    drop_t = re.compile(entry['exclude_title'], re.I) if entry.get('exclude_title') else None
     is_list = bool(entry.get('playlist'))
     min_dur = entry.get('min_dur', 0 if is_list and entry.get('kind', 'course') in ('course', 'series') else 120)
     min_views = entry.get('min_views', 0)
@@ -580,6 +583,7 @@ def quality_filter(entry, vids, already, site=None):
     for v in vids:
         if NOT_CONTENT.search(v['title'] or ''): continue
         if subj and not subj.search(v['title'] or ''): continue
+        if drop_t and drop_t.search(v['title'] or ''): continue
         if v.get('dur') is not None and v['dur'] < min_dur: continue
         if min_views and v.get('views') is not None and v['views'] < min_views: continue
         out.append(v)

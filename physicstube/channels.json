@@ -456,12 +456,14 @@
  {
   "name": "Quanta Magazine",
   "handle": "@QuantaScienceChannel",
+  "id": "UCTpmmkp1E4nmZqWPS-dl5bg",
   "expect": "Quanta",
   "subject_filter": true
  },
  {
   "name": "The Royal Institution",
   "handle": "@TheRoyalInstitution",
+  "id": "UCYeF244yNGuFefuFKqxIAXw",
   "expect": "Royal Institution",
   "subject_filter": true,
   "min_dur": 600
@@ -469,6 +471,7 @@
  {
   "name": "Simons Foundation",
   "handle": "@SimonsFoundation",
+  "id": "UCZVjCmJOQRpAQ_EruAIPqXg",
   "expect": "Simons Foundation",
   "subject_filter": true,
   "min_dur": 600
@@ -476,27 +479,34 @@
  {
   "name": "Veritasium",
   "handle": "@veritasium",
+  "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
   "expect": "^Veritasium$",
   "subject_filter": true
  },
  {
   "name": "Up and Atom",
   "handle": "@UpandAtom",
+  "id": "UCSIvk78tK2TiviLQn4fSHaw",
   "expect": "Up and Atom",
   "subject_filter": true
  },
  {
   "name": "Michel van Biezen",
   "handle": "@MichelvanBiezen",
+  "id": "UCiGxYawhEp4QyFcX0R60YdQ",
   "expect": "van Biezen",
   "subject_filter": true,
-  "top": 600
+  "top": 600,
+  "exclude_title": "^(Calculus|Linear Algebra|Statistics|Differential Equations|Algebra|Precalculus|Trigonometry|Chemistry|Mechanical Engineering|Electrical Engineering|Finance|Business|Special Topics - (The Kalman|Gamma|Fourier))"
  },
  {
   "name": "APS Physics",
   "handle": "@APSPhysics",
-  "expect": "\\bAPS\\b|American Physical Society",
-  "min_dur": 300
+  "id": "UC471PiF0kKzg5pb_HoT2xHA",
+  "expect": "^APS\\b|American Physical Society",
+  "subject_filter": true,
+  "min_dur": 600,
+  "exclude_title": "career|honors|recipient|award|tutorial for authors|webinar|advocacy|policy|highlights"
  },
  {
   "name": "SLAC National Accelerator Laboratory",
@@ -508,28 +518,27 @@
  {
   "name": "Berkeley Lab",
   "handle": "@BerkeleyLab",
+  "id": "UCCgnbEL97epv-RhIZWHEhuA",
   "expect": "Berkeley Lab|Lawrence Berkeley",
   "subject_filter": true,
   "min_dur": 300
  },
  {
-  "name": "LIGO",
-  "handle": "@LIGOLab",
-  "expect": "LIGO"
- },
- {
   "name": "Zap Physics",
   "handle": "@ZapPhysics",
+  "id": "UCGTW2EYuaDEthocEP30xQtg",
   "expect": "Zap Physics"
  },
  {
   "name": "Dr Ben Yelverton",
   "handle": "@DrBenYelverton",
+  "id": "UC12xUvcXjHxEU_2YrXreGeQ",
   "expect": "Yelverton"
  },
  {
   "name": "Doc Schuster",
   "handle": "@DocSchuster",
+  "id": "UCQnKBRdXfNgxhn_XDrFdHjA",
   "expect": "Schuster",
   "top": 300
  }
