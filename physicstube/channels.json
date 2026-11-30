@@ -500,15 +500,6 @@
   "exclude_title": "^(Calculus|Linear Algebra|Statistics|Differential Equations|Algebra|Precalculus|Trigonometry|Chemistry|Mechanical Engineering|Electrical Engineering|Finance|Business|Special Topics - (The Kalman|Gamma|Fourier))"
  },
  {
-  "name": "APS Physics",
-  "handle": "@APSPhysics",
-  "id": "UC471PiF0kKzg5pb_HoT2xHA",
-  "expect": "^APS\\b|American Physical Society",
-  "subject_filter": true,
-  "min_dur": 600,
-  "exclude_title": "career|honors|recipient|award|tutorial for authors|webinar|advocacy|policy|highlights"
- },
- {
   "name": "SLAC National Accelerator Laboratory",
   "handle": "@SLACLab",
   "expect": "SLAC",

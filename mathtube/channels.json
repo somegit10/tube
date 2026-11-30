@@ -647,12 +647,6 @@
   "min_dur": 600
  },
  {
-  "name": "IMPA",
-  "handle": "@impabr",
-  "expect": "^IMPA\\b|Instituto de Matem.tica Pura e Aplicada",
-  "min_dur": 600
- },
- {
   "name": "CRM Montreal",
   "handle": "@CRMMontreal",
   "expect": "CRM|Centre de recherches math",
@@ -666,6 +660,7 @@
  {
   "name": "EpicMathTime",
   "handle": "@EpicMathTime",
+  "id": "UCisjF-Un7hf9lsMhoStF3OQ",
   "expect": "Epic ?Math ?Time"
  }
 ]
