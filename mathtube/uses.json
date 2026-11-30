@@ -1,0 +1,520 @@
+{
+ "intro": "Where the mathematics on this site earns its keep: products, industries and services that run on it. Each entry names the idea it rests on and links to Wikipedia for the details. Written by hand, so it covers the clearest cases rather than everything.",
+ "none": "Puzzles, big numbers, history and the lecture-course topics aren't listed: their value is in learning and enjoyment rather than a direct product.",
+ "topics": {
+  "logic-proof": [
+   {
+    "n": "Formal verification of chips and software",
+    "s": "Computing",
+    "h": "Proof checkers and model checkers prove that processor designs, operating-system kernels and cloud access policies behave as specified, instead of only testing them.",
+    "w": "Formal verification",
+    "q": "formal verification"
+   },
+   {
+    "n": "Type systems in programming languages",
+    "s": "Computing",
+    "h": "Type theory, a branch of logic, is how compilers catch whole classes of bugs before a program runs.",
+    "w": "Type system",
+    "q": "type theory"
+   },
+   {
+    "n": "Relational databases and SQL",
+    "s": "Computing",
+    "h": "SQL queries are built on first-order logic and set operations (the relational model).",
+    "w": "Relational model"
+   }
+  ],
+  "infinity-sets": [
+   {
+    "n": "Relational databases and SQL",
+    "s": "Computing",
+    "h": "Tables are sets of rows; joins, unions and intersections are set operations.",
+    "w": "Relational algebra"
+   }
+  ],
+  "category-theory": [
+   {
+    "n": "Functional programming",
+    "s": "Computing",
+    "h": "Ideas such as monads and functors from category theory structure code in Haskell, Scala and other languages.",
+    "w": "Monad (functional programming)"
+   }
+  ],
+  "number-theory": [
+   {
+    "n": "RSA encryption",
+    "s": "Security",
+    "h": "Secure websites and digital signatures long relied on RSA, whose security rests on how hard it is to factor the product of two large primes.",
+    "w": "RSA (cryptosystem)",
+    "q": "RSA"
+   },
+   {
+    "n": "Elliptic-curve cryptography",
+    "s": "Security",
+    "h": "Most HTTPS connections and Bitcoin signatures use arithmetic on elliptic curves over finite fields.",
+    "w": "Elliptic-curve cryptography",
+    "q": "elliptic curves"
+   },
+   {
+    "n": "Check digits on cards and books",
+    "s": "Finance",
+    "h": "Credit-card numbers (Luhn algorithm) and ISBNs end in a digit computed with modular arithmetic, catching most typing errors.",
+    "w": "Luhn algorithm"
+   },
+   {
+    "n": "Hash tables and random-number generators",
+    "s": "Computing",
+    "h": "Modular arithmetic spreads data evenly across memory and drives simple pseudo-random generators.",
+    "w": "Linear congruential generator"
+   }
+  ],
+  "linear-algebra": [
+   {
+    "n": "Google's PageRank",
+    "s": "Internet",
+    "h": "Ranking web pages was framed as finding the leading eigenvector of a huge link matrix.",
+    "w": "PageRank",
+    "q": "eigenvectors"
+   },
+   {
+    "n": "3D graphics and games",
+    "s": "Media",
+    "h": "Every rotation, scaling and camera projection on screen is a matrix multiplication, run in bulk on GPUs.",
+    "w": "Transformation matrix",
+    "q": "matrix transformations"
+   },
+   {
+    "n": "Recommendation engines",
+    "s": "Retail & media",
+    "h": "Matrix factorisation (made famous by the Netflix Prize) predicts what a user will like from a sparse ratings matrix.",
+    "w": "Matrix factorization (recommender systems)"
+   },
+   {
+    "n": "Engineering simulation",
+    "s": "Manufacturing",
+    "h": "The finite element method turns stress, heat and flow problems into very large systems of linear equations.",
+    "w": "Finite element method",
+    "q": "finite element"
+   }
+  ],
+  "abstract-algebra": [
+   {
+    "n": "QR codes, CDs and deep-space links",
+    "s": "Telecom",
+    "h": "Reed–Solomon error-correcting codes, built on finite fields, recover data from scratches, smudges and noise.",
+    "w": "Reed–Solomon error correction",
+    "q": "error correcting"
+   },
+   {
+    "n": "AES encryption",
+    "s": "Security",
+    "h": "The encryption standard that protects Wi-Fi, disks and HTTPS does its arithmetic in the finite field GF(2⁸).",
+    "w": "Advanced Encryption Standard",
+    "q": "finite fields"
+   },
+   {
+    "n": "Crystallography and materials",
+    "s": "Science & materials",
+    "h": "Symmetry groups classify every possible crystal structure, which is how X-ray diffraction identifies materials.",
+    "w": "Space group",
+    "q": "symmetry groups"
+   }
+  ],
+  "complex-numbers": [
+   {
+    "n": "AC power and circuit design",
+    "s": "Energy",
+    "h": "Engineers analyse alternating currents with phasors: complex numbers that carry both size and phase.",
+    "w": "Phasor"
+   },
+   {
+    "n": "Control systems",
+    "s": "Manufacturing",
+    "h": "Whether an autopilot or a factory controller is stable is read off from where its poles sit in the complex plane.",
+    "w": "Control theory",
+    "q": "control theory"
+   },
+   {
+    "n": "Radio and signal processing",
+    "s": "Telecom",
+    "h": "Radios represent signals as complex numbers (I/Q samples) to separate amplitude and phase.",
+    "w": "In-phase and quadrature components"
+   }
+  ],
+  "numbers-arithmetic": [
+   {
+    "n": "Floating-point arithmetic",
+    "s": "Computing",
+    "h": "Almost every computer calculation uses the IEEE 754 binary floating-point format, with its rounding rules.",
+    "w": "IEEE 754",
+    "q": "floating point"
+   },
+   {
+    "n": "Compound interest and loans",
+    "s": "Finance",
+    "h": "Mortgages, savings and bonds are priced with exponential growth and logarithms.",
+    "w": "Compound interest",
+    "q": "compound interest"
+   },
+   {
+    "n": "Decibels and earthquake magnitudes",
+    "s": "Science & materials",
+    "h": "Sound levels, signal strength and earthquake magnitudes are measured on logarithmic scales.",
+    "w": "Decibel",
+    "q": "logarithms"
+   }
+  ],
+  "calculus": [
+   {
+    "n": "Training neural networks",
+    "s": "AI",
+    "h": "Backpropagation is the chain rule applied to millions of parameters at once.",
+    "w": "Backpropagation",
+    "q": "backpropagation"
+   },
+   {
+    "n": "Drug dosing",
+    "s": "Healthcare",
+    "h": "Pharmacokinetics uses rates of change to model how a drug's concentration rises and falls in the body.",
+    "w": "Pharmacokinetics"
+   },
+   {
+    "n": "Marginal cost and pricing",
+    "s": "Finance",
+    "h": "Economists and businesses set output and prices where marginal (derivative) cost meets marginal revenue.",
+    "w": "Marginal cost"
+   }
+  ],
+  "differential-equations": [
+   {
+    "n": "Weather forecasting",
+    "s": "Energy",
+    "h": "Forecasts solve the equations of fluid flow and heat for the atmosphere on supercomputers.",
+    "w": "Numerical weather prediction",
+    "q": "weather"
+   },
+   {
+    "n": "Epidemic modelling",
+    "s": "Healthcare",
+    "h": "SIR-type models guide vaccination and public-health planning.",
+    "w": "Compartmental models in epidemiology",
+    "q": "epidemic"
+   },
+   {
+    "n": "Option pricing",
+    "s": "Finance",
+    "h": "The Black–Scholes equation, a partial differential equation, underlies how options are priced and hedged.",
+    "w": "Black–Scholes equation",
+    "q": "stochastic calculus"
+   },
+   {
+    "n": "Car and aircraft design",
+    "s": "Transport",
+    "h": "Computational fluid dynamics replaces much wind-tunnel testing.",
+    "w": "Computational fluid dynamics",
+    "q": "fluid dynamics"
+   },
+   {
+    "n": "PID controllers",
+    "s": "Manufacturing",
+    "h": "Thermostats, cruise control and industrial processes use feedback rules analysed with differential equations.",
+    "w": "PID controller",
+    "q": "PID"
+   }
+  ],
+  "fourier": [
+   {
+    "n": "JPEG photos",
+    "s": "Media",
+    "h": "JPEG splits images into blocks and stores them with the discrete cosine transform, a Fourier-type transform.",
+    "w": "JPEG"
+   },
+   {
+    "n": "MP3 and streaming audio",
+    "s": "Media",
+    "h": "Audio codecs use a modified discrete cosine transform to drop sounds the ear won't miss.",
+    "w": "MP3"
+   },
+   {
+    "n": "MRI scans",
+    "s": "Healthcare",
+    "h": "An MRI scanner measures the Fourier transform of the image; the computer inverts it.",
+    "w": "Magnetic resonance imaging",
+    "q": "MRI"
+   },
+   {
+    "n": "Wi-Fi and 4G/5G",
+    "s": "Telecom",
+    "h": "OFDM sends data on many frequencies at once, made practical by the fast Fourier transform.",
+    "w": "Orthogonal frequency-division multiplexing",
+    "q": "fast Fourier transform"
+   }
+  ],
+  "real-analysis": [
+   {
+    "n": "Reliable numerical software",
+    "s": "Computing",
+    "h": "Convergence and error bounds from analysis tell simulation and finance software when an answer can be trusted.",
+    "w": "Numerical analysis",
+    "q": "numerical analysis"
+   }
+  ],
+  "geometry": [
+   {
+    "n": "Car bodies, fonts and CAD",
+    "s": "Manufacturing",
+    "h": "Bézier curves and NURBS describe the smooth shapes of car panels, aircraft parts and every scalable font.",
+    "w": "Non-uniform rational B-spline",
+    "q": "Bezier curves"
+   },
+   {
+    "n": "GPS positioning",
+    "s": "Transport",
+    "h": "A receiver finds its position by intersecting spheres around satellites (trilateration).",
+    "w": "Trilateration",
+    "q": "GPS"
+   },
+   {
+    "n": "Maps and navigation",
+    "s": "Transport",
+    "h": "Map projections trade off distortions of area, shape and distance when flattening the Earth.",
+    "w": "Map projection"
+   },
+   {
+    "n": "Robot arms",
+    "s": "Manufacturing",
+    "h": "Kinematics turns joint angles into positions and back again.",
+    "w": "Robot kinematics"
+   }
+  ],
+  "topology": [
+   {
+    "n": "Topological data analysis",
+    "s": "AI",
+    "h": "Persistent homology finds the shape of complex data, used in materials science and medicine research.",
+    "w": "Topological data analysis",
+    "q": "persistent homology"
+   },
+   {
+    "n": "Robot motion planning",
+    "s": "Manufacturing",
+    "h": "Planners search the robot's configuration space, a topological space of all its possible poses.",
+    "w": "Motion planning"
+   }
+  ],
+  "dimensions": [
+   {
+    "n": "Search and recommendation by embeddings",
+    "s": "AI",
+    "h": "Text, images and products become points in spaces with hundreds of dimensions; similar items are nearby.",
+    "w": "Nearest neighbor search",
+    "q": "embeddings"
+   },
+   {
+    "n": "Dimensionality reduction",
+    "s": "AI",
+    "h": "Principal component analysis compresses many measurements into a few informative directions.",
+    "w": "Principal component analysis",
+    "q": "principal component analysis"
+   }
+  ],
+  "fractals": [
+   {
+    "n": "Fractal antennas",
+    "s": "Telecom",
+    "h": "Fractal shapes pack long antennas into small spaces and receive several frequency bands.",
+    "w": "Fractal antenna"
+   },
+   {
+    "n": "Landscapes in films and games",
+    "s": "Media",
+    "h": "Procedural terrain and textures are generated with fractal noise.",
+    "w": "Fractal landscape"
+   }
+  ],
+  "probability": [
+   {
+    "n": "Insurance pricing",
+    "s": "Insurance",
+    "h": "Actuaries price policies and set reserves from probability models of claims.",
+    "w": "Actuarial science"
+   },
+   {
+    "n": "Monte Carlo simulation",
+    "s": "Finance",
+    "h": "Banks, engineers and physicists estimate risk and design by simulating millions of random scenarios.",
+    "w": "Monte Carlo method",
+    "q": "Monte Carlo"
+   },
+   {
+    "n": "Spam filters",
+    "s": "Internet",
+    "h": "Naive Bayes classifiers score messages by how likely their words are in spam.",
+    "w": "Naive Bayes spam filtering",
+    "q": "Bayes"
+   },
+   {
+    "n": "Call centres and networks",
+    "s": "Telecom",
+    "h": "Queueing theory sizes staff, servers and network links to keep waiting times down.",
+    "w": "Queueing theory",
+    "q": "queueing"
+   },
+   {
+    "n": "Speech recognition (classic)",
+    "s": "AI",
+    "h": "Hidden Markov models powered speech recognisers for decades.",
+    "w": "Hidden Markov model",
+    "q": "Markov chains"
+   }
+  ],
+  "statistics": [
+   {
+    "n": "Clinical trials",
+    "s": "Healthcare",
+    "h": "Randomised trials and significance tests decide which drugs are approved.",
+    "w": "Clinical trial",
+    "q": "clinical trials"
+   },
+   {
+    "n": "A/B testing",
+    "s": "Internet",
+    "h": "Websites compare two versions on real users and test whether the difference is real.",
+    "w": "A/B testing",
+    "q": "hypothesis testing"
+   },
+   {
+    "n": "Manufacturing quality control",
+    "s": "Manufacturing",
+    "h": "Control charts flag when a production line drifts out of tolerance.",
+    "w": "Statistical process control"
+   },
+   {
+    "n": "Opinion polls",
+    "s": "Media",
+    "h": "Sampling theory explains how ~1,000 people can estimate a nation's view within a few points.",
+    "w": "Opinion poll",
+    "q": "sampling"
+   }
+  ],
+  "information": [
+   {
+    "n": "ZIP files and PNG images",
+    "s": "Computing",
+    "h": "Lossless compression uses entropy coding such as Huffman codes.",
+    "w": "Huffman coding",
+    "q": "Huffman"
+   },
+   {
+    "n": "5G and Wi-Fi error correction",
+    "s": "Telecom",
+    "h": "LDPC codes approach Shannon's limit on how much data a noisy channel can carry.",
+    "w": "Low-density parity-check code",
+    "q": "error correcting codes"
+   },
+   {
+    "n": "HTTPS",
+    "s": "Security",
+    "h": "TLS combines key exchange, encryption and hashing to secure web traffic.",
+    "w": "Transport Layer Security",
+    "q": "cryptography"
+   },
+   {
+    "n": "Bitcoin and blockchains",
+    "s": "Finance",
+    "h": "Hash functions and digital signatures let strangers agree on a shared ledger.",
+    "w": "Bitcoin",
+    "q": "Bitcoin"
+   }
+  ],
+  "game-theory-voting": [
+   {
+    "n": "Spectrum auctions",
+    "s": "Telecom",
+    "h": "Governments sell radio frequencies in auctions designed with game theory, raising hundreds of billions of dollars.",
+    "w": "Spectrum auction",
+    "q": "auctions"
+   },
+   {
+    "n": "Online ad auctions",
+    "s": "Internet",
+    "h": "Search ads are sold in real-time auctions (generalised second-price and its successors).",
+    "w": "Generalized second-price auction"
+   },
+   {
+    "n": "Kidney exchange and school choice",
+    "s": "Healthcare",
+    "h": "Stable-matching algorithms (Gale–Shapley) pair donors with patients and students with schools.",
+    "w": "Stable marriage problem",
+    "q": "stable marriage"
+   }
+  ],
+  "machine-learning": [
+   {
+    "n": "Chatbots and language models",
+    "s": "AI",
+    "h": "Large language models are trained by gradient descent on transformer networks.",
+    "w": "Large language model",
+    "q": "transformers"
+   },
+   {
+    "n": "Image recognition",
+    "s": "AI",
+    "h": "Convolutional networks read medical scans, sort photos and guide driver assistance.",
+    "w": "Convolutional neural network",
+    "q": "convolutional neural network"
+   },
+   {
+    "n": "Recommendation feeds",
+    "s": "Retail & media",
+    "h": "Shops and streaming services rank items with learned models of each user's taste.",
+    "w": "Recommender system"
+   }
+  ],
+  "algorithms": [
+   {
+    "n": "Route planning in maps",
+    "s": "Transport",
+    "h": "Shortest-path algorithms such as Dijkstra's and A* power navigation apps.",
+    "w": "Dijkstra's algorithm",
+    "q": "shortest path"
+   },
+   {
+    "n": "Airline and delivery scheduling",
+    "s": "Transport",
+    "h": "Integer programming and vehicle-routing algorithms assign crews, planes and trucks.",
+    "w": "Vehicle routing problem",
+    "q": "traveling salesman"
+   },
+   {
+    "n": "Search engines",
+    "s": "Internet",
+    "h": "Inverted indexes and ranking algorithms answer queries over billions of pages in milliseconds.",
+    "w": "Inverted index"
+   }
+  ],
+  "applied-math": [
+   {
+    "n": "Kalman filters in navigation",
+    "s": "Transport",
+    "h": "From Apollo to phones and drones, Kalman filters fuse noisy sensor readings into a best estimate.",
+    "w": "Kalman filter",
+    "q": "Kalman filter"
+   },
+   {
+    "n": "Linear programming in operations",
+    "s": "Manufacturing",
+    "h": "Refineries, airlines and supply chains optimise plans subject to thousands of constraints.",
+    "w": "Linear programming",
+    "q": "linear programming"
+   },
+   {
+    "n": "Climate models",
+    "s": "Energy",
+    "h": "Climate projections couple models of atmosphere, ocean and ice.",
+    "w": "Climate model",
+    "q": "climate"
+   }
+  ]
+ }
+}

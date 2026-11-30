@@ -348,11 +348,14 @@ const ICON = {
   categories: '<path d="M4 4h7v7H4zm2 2v3h3V6zm7-2h7v7h-7zm2 2v3h3V6zM4 13h7v7H4zm2 2v3h3v-3zm7-2h7v7h-7zm2 2v3h3v-3z"/>',
   playlists: '<path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm12 0v6l5-3z"/>',
   channels: '<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/>',
+  uses: '<path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>',
+  research: '<path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 12h10v1.5H8zm0 3h10v1.5H8zm0 3h7v1.5H8z"/>',
   hn: '<path d="M4 4h16v16H4zm2 2v12h12V6zm3.2 2h1.8l1 2.3L13 8h1.8l-2 4v3.5h-1.6V12z"/>',
   settings: '<path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>',
 };
 const NAV = [["#/", "home", "Home"], ["#/longs", "longs", "Longs"], ["#/liked", "liked", "Liked"], ["#/history", "history", "History"],
   ["#/later", "later", "Watch later"], ["#/categories", "categories", "Categories"], ["#/playlists", "playlists", "Playlists"],
+  ["#/uses", "uses", "Real-world uses"], ["#/researchers", "research", "Researchers"],
   ["#/hn", "hn", "HN picks"], ["#/channels", "channels", "Channels"], ["#/settings", "settings", "Settings"]];
 function renderSide() {
   const full = CH.filter(c => c.full).sort((a, b) => b.n - a.n);
@@ -488,9 +491,157 @@ function topicPage(id) {
     const a = AREAS.find(x => x.id === t.area); list = V.filter(v => v.tp.includes(t.i)); name = t.name; crumb = [`#/a/${a.id}`, a.name]; }
   document.title = `${name} - ${SITE.name}`;
   view.innerHTML = `<div class="pagehead"><a class="crumb" href="${crumb[0]}">${esc(crumb[1])}</a><h2>${esc(name)}</h2>
-    <p class="sub">${list.length} videos, best first.</p></div>${filterBar("t/" + id, p)}<div class="grid" id="grid"></div>`;
+    <p class="sub">${list.length} videos, best first.</p></div><div id="usesBox"></div>${filterBar("t/" + id, p)}<div class="grid" id="grid"></div>`;
   wireFilterBar();
+  if (id !== "other") fillUses("#usesBox", [id], 6);
   infinite($("#grid"), pageOf(applyFilters(list, p)), { emptyText: emptyFor(p) });
+}
+
+// ---------- real-world uses (uses.json, written by hand and checked) ----------
+let USES = null, usesPromise = null;
+function loadUses() {
+  if (USES) return Promise.resolve(USES);
+  if (!usesPromise) usesPromise = fetch("uses.json", { credentials: "same-origin" })
+    .then(r => { if (!r.ok) throw new Error(`uses.json: ${r.status}`); return r.json(); })
+    .then(j => (USES = j)).catch(e => { usesPromise = null; throw e; });
+  return usesPromise;
+}
+const wikiURL = w => `https://en.wikipedia.org/wiki/${encodeURIComponent(w.replace(/ /g, "_")).replace(/%2F/g, "/")}`;
+function useItemHTML(u, onUsesPage) {
+  const ts = onUsesPage ? (u.topics || []).map(id => TOP.find(x => x.id === id)).filter(Boolean) : [];
+  return `<li><b>${esc(u.n)}</b>${onUsesPage ? "" : ` <span class="sector">${esc(u.s)}</span>`}
+    <div class="how">${esc(u.h)}</div>
+    <div class="links"><a href="${wikiURL(u.w)}" target="_blank" rel="noopener">Wikipedia ↗</a>
+      ${u.q ? `<a href="#/search/${encodeURIComponent(u.q)}">Videos on “${esc(u.q)}”</a>` : ""}
+      ${ts.map(t => `<a href="#/t/${t.id}">${esc(t.name)}</a>`).join("")}</div></li>`;
+}
+function usesBox(topicIds, max = 4) {   // "Where this is used" for a video or topic page
+  if (!USES) return "";
+  const seen = new Set(), items = [];
+  for (const id of topicIds) for (const u of (USES.topics[id] || [])) if (!seen.has(u.n)) { seen.add(u.n); items.push(u); }
+  if (!items.length) return "";
+  return `<div class="usebox"><h3>Where this is used</h3><ul class="uselist">${items.slice(0, max).map(u => useItemHTML(u, false)).join("")}</ul>
+    ${items.length > max ? `<a class="more" href="#/uses">More real-world uses →</a>` : ""}</div>`;
+}
+function fillUses(sel, topicIds, max) {
+  loadUses().then(() => { const el = $(sel); if (el) el.innerHTML = usesBox(topicIds, max); }).catch(() => {});
+}
+function usesPage() {
+  document.title = `Real-world uses - ${SITE.name}`;
+  view.innerHTML = `<div class="status">Loading…</div>`;
+  const hash = location.hash;
+  loadUses().then(() => {
+    if (location.hash !== hash) return;
+    const all = [], byName = new Map();   // the same use can serve several topics: list it once, with each topic
+    for (const [topic, list] of Object.entries(USES.topics)) if (TOP.some(t => t.id === topic)) for (const u of list) {
+      if (byName.has(u.n)) { byName.get(u.n).topics.push(topic); continue; }
+      const x = { ...u, topics: [topic] }; byName.set(u.n, x); all.push(x); }
+    const sectors = [...new Set(all.map(u => u.s))].sort();
+    const [, qs] = hashParts(); const pick = qs.get("s") || "";
+    const shown = pick ? all.filter(u => u.s === pick) : all;
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Real-world uses</h2>
+      <p class="sub">${esc(USES.intro)}</p></div>
+      <div class="chips"><a class="chip${pick ? "" : " on"}" href="#/uses">All (${all.length})</a>${sectors.map(s =>
+        `<a class="chip${s === pick ? " on" : ""}" href="#/uses?s=${encodeURIComponent(s)}">${esc(s)} (${all.filter(u => u.s === s).length})</a>`).join("")}</div>
+      ${(pick ? [pick] : sectors).map(s => `<h3 class="sechead">${esc(s)}</h3>
+        <ul class="uselist wide">${shown.filter(u => u.s === s).map(u => useItemHTML(u, true)).join("")}</ul>`).join("")}
+      ${USES.none ? `<p class="sub" style="margin-top:28px">${esc(USES.none)}</p>` : ""}</div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the list of uses (${esc(e.message)}).</div>`; });
+}
+
+// ---------- researchers and their papers (research/*.json, from OpenAlex) ----------
+let RES = null, resPromise = null;
+const worksCache = new Map();
+function loadResearch() {
+  if (RES) return Promise.resolve(RES);
+  if (!resPromise) resPromise = fetch("research/index.json", { credentials: "same-origin" })
+    .then(r => { if (!r.ok) throw new Error(`research/index.json: ${r.status}`); return r.json(); })
+    .then(j => {
+      j.byId = new Map(j.A.map((a, i) => [a[0], i]));
+      j.talks = j.A.map(() => []);
+      for (const [vid, list] of Object.entries(j.v)) for (const ai of list) j.talks[ai].push(vid);
+      return (RES = j);
+    }).catch(e => { resPromise = null; throw e; });
+  return resPromise;
+}
+function crc32(str) {
+  let c, crc = 0xFFFFFFFF;
+  for (let n = 0; n < str.length; n++) { c = (crc ^ str.charCodeAt(n)) & 0xFF;
+    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function worksOf(aid) {
+  const shard = crc32(aid) % (RES.shards || 8);
+  if (!worksCache.has(shard)) worksCache.set(shard, fetch(`research/works-${shard}.json`, { credentials: "same-origin" })
+    .then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  return worksCache.get(shard).then(m => m[aid] || []);
+}
+const HOW = { paper: "matched in OpenAlex by name and by a paper with the same title as one of the talks",
+              unique: "matched in OpenAlex by exact name: the only researcher with this name in the field" };
+const fmtN = n => (n ?? 0).toLocaleString("en-US");
+function paperHTML(p) {   // [title, year, citations, url, venue]
+  return `<li><a href="${esc(p[3])}" target="_blank" rel="noopener">${esc(p[0])}</a>
+    <span class="sub">${[p[1], p[4], `${fmtN(p[2])} citation${p[2] === 1 ? "" : "s"}`].filter(Boolean).map(esc).join(" · ")}</span></li>`;
+}
+function researcherHead(a, big) {   // a = [id, name, institution, h, citations, works, how]
+  return `<div class="rhead">${big ? `<h1>${esc(a[1])}</h1>` : `<a class="rname" href="#/r/${esc(a[0])}">${esc(a[1])}</a>`}
+    <div class="sub">${[a[2], a[3] != null ? `h-index ${a[3]}` : "", `${fmtN(a[4])} citations`, `${fmtN(a[5])} works`].filter(Boolean).map(esc).join(" · ")}
+      · <a href="https://openalex.org/${esc(a[0])}" target="_blank" rel="noopener">OpenAlex profile ↗</a></div></div>`;
+}
+function fillResearch(v) {
+  loadResearch().then(R => {
+    const el = $("#researchBox"); if (!el || !location.hash.startsWith(`#/watch/${v.id}`)) return;
+    const who = R.v[v.id] || [], m = R.m[v.id];
+    if (!who.length) return;
+    el.innerHTML = `<div class="resbox"><h3>The research behind this talk</h3>
+      ${m ? `<div class="match"><div class="sub">Paper with this talk's title</div><ul class="papers">${paperHTML(m)}</ul></div>` : ""}
+      ${who.map(ai => `<div class="rblock" data-aid="${esc(R.A[ai][0])}">${researcherHead(R.A[ai])}
+        <div class="sub">Most-cited papers</div><ul class="papers"><li class="sub">Loading…</li></ul>
+        <div class="fineprint">Speaker ${esc(HOW[R.A[ai][6]] || "matched in OpenAlex")}. Citation counts from OpenAlex (${esc(R.built)}).</div></div>`).join("")}</div>`;
+    for (const b of el.querySelectorAll(".rblock")) worksOf(b.dataset.aid).then(ws => {
+      b.querySelector(".papers").innerHTML = ws.length ? ws.map(paperHTML).join("") : `<li class="sub">None listed.</li>`; });
+  }).catch(() => {});
+}
+function researchersPage() {
+  document.title = `Researchers - ${SITE.name}`;
+  view.innerHTML = `<div class="status">Loading…</div>`;
+  const hash = location.hash;
+  loadResearch().then(R => {
+    if (location.hash !== hash) return;
+    const [, qs] = hashParts(); const sort = qs.get("o") || "cited";
+    const live = R.A.map((a, i) => ({ a, n: R.talks[i].filter(id => byId.has(id)).length })).filter(x => x.n);
+    const key = { cited: x => -x.a[4], h: x => -(x.a[3] || 0), talks: x => -x.n, name: x => x.a[1] }[sort] || (x => -x.a[4]);
+    live.sort((x, y) => { const p = key(x), q = key(y); return typeof p === "string" ? p.localeCompare(q) : p - q; });
+    const talks = live.reduce((s, x) => s + x.n, 0);
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Researchers</h2>
+      <p class="sub">${fmtN(live.length)} researchers giving ${fmtN(talks)} talks here, with their citation records from
+        <a href="https://openalex.org/" target="_blank" rel="noopener" style="text-decoration:underline">OpenAlex</a> (${esc(R.built)}).
+        A speaker is listed only when OpenAlex has exactly one researcher in the field with that name, or one whose paper matches the talk's title;
+        names we can't pin down are left out rather than guessed. Still being filled in: a few hundred names are looked up each day.</p></div>
+      <div class="chips">${[["cited", "Most cited"], ["h", "Highest h-index"], ["talks", "Most talks"], ["name", "A–Z"]].map(([o, l]) =>
+        `<a class="chip${o === sort ? " on" : ""}" href="#/researchers${o === "cited" ? "" : "?o=" + o}">${l}</a>`).join("")}</div>
+      <div class="rlist" id="rlist"></div></div>`;
+    $("#rlist").innerHTML = live.map(x => `<a class="ritem" href="#/r/${esc(x.a[0])}">
+      <b>${esc(x.a[1])}</b><span class="sub">${[x.a[2], `${fmtN(x.a[4])} citations`, x.a[3] != null ? `h ${x.a[3]}` : "", `${x.n} talk${x.n === 1 ? "" : "s"}`].filter(Boolean).map(esc).join(" · ")}</span></a>`).join("")
+      || `<div class="status">No researchers linked yet.</div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">The researcher links aren't available yet (${esc(e.message)}).</div>`; });
+}
+function researcherPage(aid) {
+  view.innerHTML = `<div class="status">Loading…</div>`;
+  const hash = location.hash;
+  loadResearch().then(R => {
+    if (location.hash !== hash) return;
+    const ai = R.byId.get(aid); if (ai == null) return notFound();
+    const a = R.A[ai], list = R.talks[ai].map(id => byId.get(id)).filter(Boolean).sort((x, y) => (y.views || 0) - (x.views || 0));
+    document.title = `${a[1]} - ${SITE.name}`;
+    view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/researchers">Researchers</a></div>
+      ${researcherHead(a, true)}
+      <h3 class="sechead">Most-cited papers</h3><ul class="papers" id="rpapers"><li class="sub">Loading…</li></ul>
+      <p class="fineprint">Speaker ${esc(HOW[a[6]] || "matched in OpenAlex")}. Figures from OpenAlex (${esc(R.built)}).</p>
+      <h3 class="sechead">Talks here (${list.length})</h3><div class="grid" id="grid"></div></div>`;
+    worksOf(aid).then(ws => { const el = $("#rpapers"); if (el) el.innerHTML = ws.length ? ws.map(paperHTML).join("") : `<li class="sub">None listed.</li>`; });
+    infinite($("#grid"), pageOf(list), { emptyText: "No talks." });
+  }).catch(e => { view.innerHTML = `<div class="status">The researcher links aren't available yet (${esc(e.message)}).</div>`; });
 }
 
 function channelsPage() {
@@ -726,6 +877,8 @@ function watch(id) {
              Open it on YouTube for the uploader's description.</p>`}
         <div class="tags">${tpLinks}${tags}</div>
       </div>
+      <div id="researchBox"></div>
+      <div id="usesBox"></div>
       ${h && h.cm && h.cm.length ? `<div class="comments"><h2>${h.cm.length} comment${h.cm.length === 1 ? "" : "s"} from Hacker News</h2>
         ${h.cm.map(m => `<div class="cmt"><div class="body" style="min-width:0">
           <div class="meta"><b>@${esc(m.author)}</b>${esc(String(m.ym).slice(0, 4))} · in “${esc(m.story)}”</div>
@@ -764,6 +917,8 @@ function watch(id) {
       });
     }).catch(err => { $("#player").innerHTML = `<div class="perr"><div>${esc(err.message)}<br><br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>`; });
   };
+  fillResearch(v);
+  fillUses("#usesBox", v.tp.map(t => TOP[t].id), 3);
   if (poster) { poster.onclick = start; if (autoplayOpen || autoStartNext) start(); }
   autoStartNext = false;
   window.scrollTo(0, 0);
@@ -894,6 +1049,11 @@ function about() {
       <li><b>Whole channels (${full.map(c => esc(c.name)).join(", ")}).</b> Every regular upload of these channels, taken from the
         <a href="https://karpathy.ai/tristan-tube/videos.json" target="_blank" rel="noopener">video list TristanTube publishes</a> (listed
         with yt-dlp, no Shorts or livestreams), with the few clearly off-topic videos removed by hand.</li>
+      <li><b>Researchers and their papers.</b> When a talk's title names its speaker, a daily job looks the name up in
+        <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>, the open catalogue of research papers, and links the
+        speaker's profile and most-cited papers, plus the paper behind the talk when one has the same title. A name is linked only when
+        OpenAlex has exactly one researcher in the field with it, or one whose paper matches the talk; otherwise it's left unlinked.</li>
+      <li><b>Real-world uses.</b> A hand-written list of products and industries that rely on each topic, with Wikipedia links.</li>
       <li><b>More channels, research institutes and course libraries.</b> <code>channels.json</code> lists ${esc(SITE.subject)}
         channels, research-institute talk archives (${SID === "physics" ? "KITP, Stanford ITP, IAS, IHES, ICTP, ICTS and more" : "IAS, IHES, Isaac Newton Institute, IPAM, CIRM, Hausdorff Center, Fields and more"}) and whole course
         libraries (MIT OpenCourseWare, NPTEL and the IITs, Stanford, Yale), each checked by its permanent YouTube channel id. A weekly job
@@ -975,7 +1135,7 @@ function route() {
   markSide(page === "c" ? path : page);
   $("#aboutBtn").classList.toggle("on", page === "about");
   if (page !== "search") $("#q").value = "";
-  const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about"].includes(page)
+  const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about", "uses", "researchers", "r"].includes(page)
     || (page === "watch" && !byId.has(arg)) || (["liked", "history", "later"].includes(page));
   if (needsFull && !FULL) {
     const hash = location.hash;
@@ -1006,6 +1166,9 @@ function route() {
     else if (page === "liked") liked();
     else if (page === "history") historyPage();
     else if (page === "later") later();
+    else if (page === "uses") usesPage();
+    else if (page === "researchers") researchersPage();
+    else if (page === "r") researcherPage(arg);
     else if (page === "settings") settings();
     else if (page === "about") about();
     else notFound();

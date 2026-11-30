@@ -1,0 +1,397 @@
+{
+ "intro": "Where the physics on this site turns into products, medicine and industry. Each entry names the physics it rests on and links to Wikipedia for the details. Written by hand, so it covers the clearest cases rather than everything.",
+ "none": "History, lecture courses, philosophy and the big-picture questions aren't listed: their value is in understanding rather than a direct product.",
+ "topics": {
+  "quantum-mechanics": [
+   {
+    "n": "Transistors and computer chips",
+    "s": "Computing",
+    "h": "Band theory, a quantum-mechanical result, explains semiconductors; every chip is built on it.",
+    "w": "Transistor",
+    "q": "transistor"
+   },
+   {
+    "n": "Lasers",
+    "s": "Manufacturing",
+    "h": "Stimulated emission between quantum energy levels makes lasers for cutting, surgery, scanners and fibre links.",
+    "w": "Laser",
+    "q": "laser"
+   },
+   {
+    "n": "LEDs and solar panels",
+    "s": "Energy",
+    "h": "Electrons dropping across a semiconductor's band gap emit light; absorbed light does the reverse.",
+    "w": "Light-emitting diode",
+    "q": "LED"
+   },
+   {
+    "n": "Atomic clocks and GPS",
+    "s": "Transport",
+    "h": "GPS satellites carry atomic clocks that tick by a quantum transition frequency.",
+    "w": "Atomic clock",
+    "q": "atomic clock"
+   },
+   {
+    "n": "MRI scanners",
+    "s": "Healthcare",
+    "h": "MRI reads signals from the quantum spin of hydrogen nuclei in a strong magnetic field.",
+    "w": "Magnetic resonance imaging",
+    "q": "MRI"
+   }
+  ],
+  "particles-fields": [
+   {
+    "n": "PET scans",
+    "s": "Healthcare",
+    "h": "Positron emission tomography detects the gamma-ray pairs made when positrons annihilate with electrons.",
+    "w": "Positron emission tomography",
+    "q": "antimatter"
+   },
+   {
+    "n": "Proton and radiation therapy",
+    "s": "Healthcare",
+    "h": "Accelerated particle beams deposit their energy in tumours.",
+    "w": "Proton therapy",
+    "q": "particle accelerator"
+   },
+   {
+    "n": "Ion implantation in chip-making",
+    "s": "Computing",
+    "h": "Accelerators fire ions into silicon to set its electrical properties.",
+    "w": "Ion implantation"
+   },
+   {
+    "n": "The World Wide Web",
+    "s": "Internet",
+    "h": "The Web was invented at CERN in 1989 so particle physicists could share documents.",
+    "w": "World Wide Web",
+    "q": "CERN"
+   }
+  ],
+  "quantum-information": [
+   {
+    "n": "Quantum key distribution",
+    "s": "Security",
+    "h": "Commercial systems use the quantum properties of photons to reveal any eavesdropper.",
+    "w": "Quantum key distribution",
+    "q": "quantum cryptography"
+   },
+   {
+    "n": "Post-quantum cryptography",
+    "s": "Security",
+    "h": "Because large quantum computers could break RSA and elliptic curves, governments and companies are moving to new standards now.",
+    "w": "Post-quantum cryptography",
+    "q": "Shor's algorithm"
+   },
+   {
+    "n": "Quantum computing (early stage)",
+    "s": "Computing",
+    "h": "Companies are building quantum computers aimed at chemistry, materials and optimisation; practical advantage is still being established.",
+    "w": "Quantum computing",
+    "q": "quantum computing"
+   }
+  ],
+  "special-relativity": [
+   {
+    "n": "GPS timing corrections",
+    "s": "Transport",
+    "h": "Satellite clocks run slow by about 7 microseconds a day from their speed (special relativity); GPS corrects for it.",
+    "w": "Error analysis for the Global Positioning System",
+    "q": "GPS"
+   },
+   {
+    "n": "Nuclear power",
+    "s": "Energy",
+    "h": "Reactors turn a small loss of mass into energy, E = mc².",
+    "w": "Nuclear power",
+    "q": "E=mc2"
+   },
+   {
+    "n": "Particle accelerators",
+    "s": "Healthcare",
+    "h": "Hospital and industrial accelerators are designed with relativistic mechanics.",
+    "w": "Particle accelerator"
+   }
+  ],
+  "general-relativity": [
+   {
+    "n": "GPS timing corrections",
+    "s": "Transport",
+    "h": "Weaker gravity makes satellite clocks run fast by about 45 microseconds a day; uncorrected, positions would drift by kilometres a day.",
+    "w": "Error analysis for the Global Positioning System",
+    "q": "GPS"
+   },
+   {
+    "n": "Gravitational-wave detectors",
+    "s": "Science & materials",
+    "h": "LIGO-type detectors pushed laser, mirror and vibration-isolation technology to new precision.",
+    "w": "Gravitational-wave observatory",
+    "q": "gravitational waves"
+   }
+  ],
+  "black-holes": [
+   {
+    "n": "Very-long-baseline interferometry",
+    "s": "Science & materials",
+    "h": "The radio technique behind black-hole images also measures Earth's rotation and continental drift for navigation and timekeeping.",
+    "w": "Very-long-baseline interferometry"
+   }
+  ],
+  "cosmology": [
+   {
+    "n": "Wi-Fi",
+    "s": "Telecom",
+    "h": "CSIRO's Wi-Fi patent grew out of radio-astronomy signal-processing work by John O'Sullivan and colleagues.",
+    "w": "John O'Sullivan (engineer)"
+   },
+   {
+    "n": "Digital camera sensors",
+    "s": "Media",
+    "h": "Astronomy was one of the first big users of CCD image sensors and helped push their sensitivity, which later benefited cameras and phones.",
+    "w": "Charge-coupled device"
+   }
+  ],
+  "astrophysics": [
+   {
+    "n": "Space-weather forecasting",
+    "s": "Energy",
+    "h": "Forecasts of solar storms protect power grids, satellites and aviation.",
+    "w": "Space weather",
+    "q": "solar"
+   },
+   {
+    "n": "Digital imaging",
+    "s": "Media",
+    "h": "Image-processing methods developed for telescopes, such as deblurring and image stacking, are also used in medical and phone imaging.",
+    "w": "Charge-coupled device"
+   }
+  ],
+  "planets-orbits": [
+   {
+    "n": "Communications satellites",
+    "s": "Telecom",
+    "h": "Geostationary orbits keep a satellite fixed over one spot for TV and data links.",
+    "w": "Geostationary orbit",
+    "q": "orbits"
+   },
+   {
+    "n": "Satellite navigation",
+    "s": "Transport",
+    "h": "GPS, Galileo and BeiDou satellites follow precisely modelled orbits.",
+    "w": "Global Positioning System",
+    "q": "satellites"
+   },
+   {
+    "n": "Gravity assists",
+    "s": "Aerospace",
+    "h": "Spacecraft steal momentum from planets to reach the outer Solar System with less fuel.",
+    "w": "Gravity assist",
+    "q": "orbits"
+   }
+  ],
+  "mechanics": [
+   {
+    "n": "Structural engineering",
+    "s": "Manufacturing",
+    "h": "Buildings and bridges are designed with statics and the mechanics of materials.",
+    "w": "Structural engineering"
+   },
+   {
+    "n": "Vehicle crash safety",
+    "s": "Transport",
+    "h": "Crumple zones spread a collision over more time, lowering the forces on occupants.",
+    "w": "Crumple zone",
+    "q": "momentum"
+   },
+   {
+    "n": "Phone motion sensors",
+    "s": "Computing",
+    "h": "Tiny MEMS accelerometers and gyroscopes measure forces and rotation.",
+    "w": "Accelerometer",
+    "q": "gyroscope"
+   },
+   {
+    "n": "Inertial navigation",
+    "s": "Aerospace",
+    "h": "Aircraft, submarines and missiles track position from accelerations alone.",
+    "w": "Inertial navigation system"
+   }
+  ],
+  "electromagnetism": [
+   {
+    "n": "Electric motors and generators",
+    "s": "Energy",
+    "h": "Faraday's law of induction turns motion into electricity and back.",
+    "w": "Electric motor",
+    "q": "electric motor"
+   },
+   {
+    "n": "Power grids and transformers",
+    "s": "Energy",
+    "h": "Transformers step voltage up for transmission and down for homes using mutual induction.",
+    "w": "Transformer",
+    "q": "transformer"
+   },
+   {
+    "n": "Radio, mobile and radar",
+    "s": "Telecom",
+    "h": "Antennas launch and catch electromagnetic waves, as Maxwell's equations describe.",
+    "w": "Antenna (radio)",
+    "q": "Maxwell's equations"
+   },
+   {
+    "n": "Wireless charging",
+    "s": "Computing",
+    "h": "Phone chargers and electric toothbrushes transfer power by inductive coupling.",
+    "w": "Inductive charging",
+    "q": "induction"
+   }
+  ],
+  "waves-sound": [
+   {
+    "n": "Ultrasound imaging",
+    "s": "Healthcare",
+    "h": "Echoes of high-frequency sound map organs and unborn babies without radiation.",
+    "w": "Medical ultrasound",
+    "q": "ultrasound"
+   },
+   {
+    "n": "Noise-cancelling headphones",
+    "s": "Media",
+    "h": "Microphones pick up noise and speakers play the inverted wave so the two interfere destructively.",
+    "w": "Active noise control",
+    "q": "interference"
+   },
+   {
+    "n": "Seismic surveying",
+    "s": "Energy",
+    "h": "Reflected sound waves map rock layers for oil, gas, geothermal energy and carbon storage.",
+    "w": "Reflection seismology"
+   },
+   {
+    "n": "Sonar",
+    "s": "Transport",
+    "h": "Ships and submarines find objects underwater by timing sound echoes.",
+    "w": "Sonar"
+   }
+  ],
+  "fluids": [
+   {
+    "n": "Aircraft wings",
+    "s": "Aerospace",
+    "h": "Airflow around a wing produces lift; aerodynamics sets wing shape and fuel use.",
+    "w": "Lift (force)",
+    "q": "lift"
+   },
+   {
+    "n": "Wind turbines",
+    "s": "Energy",
+    "h": "Blade design and the Betz limit set how much power a turbine can extract from wind.",
+    "w": "Wind turbine",
+    "q": "wind turbine"
+   },
+   {
+    "n": "Inkjet printing",
+    "s": "Manufacturing",
+    "h": "Printers control droplet formation with fluid dynamics and surface tension.",
+    "w": "Inkjet printing"
+   },
+   {
+    "n": "Car and race-car design",
+    "s": "Transport",
+    "h": "Computational fluid dynamics shapes cars for low drag and, in racing, downforce.",
+    "w": "Computational fluid dynamics",
+    "q": "turbulence"
+   }
+  ],
+  "optics": [
+   {
+    "n": "Fibre-optic internet",
+    "s": "Telecom",
+    "h": "Total internal reflection guides light pulses through glass across oceans.",
+    "w": "Optical fiber",
+    "q": "total internal reflection"
+   },
+   {
+    "n": "Chip-making lithography",
+    "s": "Computing",
+    "h": "Extreme-ultraviolet lithography prints transistor patterns only a few tens of nanometres across.",
+    "w": "Extreme ultraviolet lithography",
+    "q": "diffraction"
+   },
+   {
+    "n": "Lidar",
+    "s": "Transport",
+    "h": "Laser pulses measure distances for self-driving cars, surveying and mapping.",
+    "w": "Lidar"
+   },
+   {
+    "n": "Eye surgery and glasses",
+    "s": "Healthcare",
+    "h": "Lenses and laser reshaping of the cornea correct vision.",
+    "w": "LASIK",
+    "q": "lenses"
+   }
+  ],
+  "thermo": [
+   {
+    "n": "Heat pumps and refrigerators",
+    "s": "Energy",
+    "h": "Thermodynamic cycles move heat from cold to warm places using work.",
+    "w": "Heat pump",
+    "q": "heat engines"
+   },
+   {
+    "n": "Power stations",
+    "s": "Energy",
+    "h": "Most electricity comes from steam turbines running the Rankine cycle, limited by Carnot efficiency.",
+    "w": "Rankine cycle",
+    "q": "Carnot"
+   },
+   {
+    "n": "Car and jet engines",
+    "s": "Transport",
+    "h": "Engines are heat engines; thermodynamics sets their best possible efficiency.",
+    "w": "Heat engine",
+    "q": "heat engine"
+   }
+  ],
+  "matter": [
+   {
+    "n": "Nuclear reactors",
+    "s": "Energy",
+    "h": "Controlled fission of uranium supplies about a tenth of the world's electricity.",
+    "w": "Nuclear reactor",
+    "q": "nuclear fission"
+   },
+   {
+    "n": "Superconducting magnets",
+    "s": "Healthcare",
+    "h": "MRI scanners and particle accelerators use superconducting coils carrying large currents with no resistance.",
+    "w": "Superconducting magnet",
+    "q": "superconductivity"
+   },
+   {
+    "n": "Lithium-ion batteries",
+    "s": "Energy",
+    "h": "Materials physics and chemistry of how lithium moves through electrodes set battery capacity and life.",
+    "w": "Lithium-ion battery",
+    "q": "batteries"
+   },
+   {
+    "n": "Radiocarbon dating",
+    "s": "Science & materials",
+    "h": "The steady decay of carbon-14 dates archaeological finds up to about 50,000 years old.",
+    "w": "Radiocarbon dating",
+    "q": "half life"
+   },
+   {
+    "n": "Solar cells",
+    "s": "Energy",
+    "h": "Semiconductor junctions turn sunlight into electricity.",
+    "w": "Solar cell",
+    "q": "semiconductors"
+   }
+  ]
+ }
+}

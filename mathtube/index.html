@@ -237,6 +237,28 @@
   .tag.cat { font-weight: 500; }
   .tag:hover { text-decoration: underline; }
   .comments h2 { font-size: 20px; margin: 24px 0 16px; }
+  .usebox, .resbox { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+  .usebox h3, .resbox h3 { font-size: 16px; margin: 0 0 8px; }
+  .uselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .uselist.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 20px; margin-top: 10px; }
+  .uselist li { line-height: 1.45; }
+  .uselist .sector { font-size: 11px; padding: 1px 7px; border-radius: 6px; background: var(--bg2); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+  .uselist .how { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .uselist .links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 3px; }
+  .uselist .links a, .usebox .more, .resbox a, .papers a, .rhead .sub a { color: var(--accent); }
+  .uselist .links a:hover, .papers a:hover, .usebox .more:hover, .rname:hover { text-decoration: underline; }
+  .usebox .more { display: inline-block; margin-top: 8px; font-size: 14px; }
+  .rblock + .rblock, .match + .rblock { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .rname { font-weight: 600; font-size: 15px; color: var(--text) !important; }
+  .rhead h1 { font-size: 26px; margin: 8px 0 4px; }
+  .papers { margin: 4px 0 6px; padding-left: 18px; line-height: 1.45; }
+  .papers li { margin: 4px 0; }
+  .papers .sub { display: block; font-size: 13px; line-height: 18px; }
+  .fineprint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 6px; }
+  .rlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 16px; margin-top: 12px; }
+  .ritem { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; min-width: 0; }
+  .ritem:hover { background: var(--hover); }
+  .ritem .sub { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmt { display: flex; gap: 16px; margin-bottom: 20px; }
   .cmt .meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
   .cmt .meta b { color: var(--text); font-weight: 500; margin-right: 4px; }

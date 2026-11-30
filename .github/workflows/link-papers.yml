@@ -1,0 +1,71 @@
+# Links research talks to their speakers' papers using OpenAlex (research/link_papers.py), a few hundred new
+# names a day, and checks the Wikipedia links in each site's uses.json. Commits research/ and <site>/research/.
+# Set the OPENALEX_API_KEY repository secret (a free key from openalex.org/settings/api) for about 700 names a day;
+# without it, OpenAlex's small keyless allowance covers about 60.
+name: Link talks to papers
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Look names up and print the results, but don't commit"
+        type: boolean
+        default: false
+      max_names:
+        description: "Stop after this many names (blank = until the daily budget is used)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "41 3 * * *"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-catalog     # never at the same time as the catalog refresh, so pushes don't collide
+  cancel-in-progress: false
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Wikipedia links in uses.json
+        continue-on-error: true
+        run: python research/check_links.py
+
+      - name: Look up speakers in OpenAlex
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: |
+          args=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          if [ -n "${{ inputs.max_names }}" ]; then args="$args --max-names=${{ inputs.max_names }}"; fi
+          python research/link_papers.py $args
+
+      - name: Commit
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/openalex.json mathtube/research physicstube/research
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Link more talks to papers (OpenAlex)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Push attempt $i failed; retrying in 15s"; sleep 15
+          done
+          exit 1
+
+      - name: Ask GitHub Pages to republish
+        if: ${{ inputs.dry_run != true }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

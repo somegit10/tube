@@ -49,6 +49,16 @@ Summer of Math Exposition entries are limited to the 120 most-watched per year, 
 every course and each channel's top videos), so the home page opens at once; the rest sits in `catalog/part-N.json`
 and loads in the background. Search, Browse and channel pages wait for it with a progress note.
 
+**Researchers and papers:** `research/link_papers.py` (daily, workflow "Link talks to papers") finds the speaker named
+in a talk's title, looks the name up in [OpenAlex](https://openalex.org), and links the speaker's most-cited papers and
+the paper behind the talk. It links a name only when OpenAlex has exactly one researcher in the site's field with it, or
+one whose paper has the talk's title; everything else stays unlinked. Results are kept in `research/openalex.json`, so
+each name is looked up once (re-checked after 180 days). Add a free key from openalex.org/settings/api as the
+`OPENALEX_API_KEY` repository secret for about 700 names a day; without it, about 60.
+
+**Real-world uses:** `uses.json` in each site lists, per topic, products and industries that rely on it, with a
+Wikipedia link (checked on each run by `research/check_links.py`) and a search for related videos.
+
 **New channels by handle:** an entry with a `handle` and no `id` is looked up on the next run and used only if the
 channel's name matches its `expect` pattern; the run log prints the permanent channel id to pin in `channels.json`.
 
