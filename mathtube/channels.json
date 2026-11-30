@@ -47,12 +47,14 @@
  {
   "name": "Michael Penn",
   "handle": "@MichaelPennMath",
-  "id": "UC6jM0RFkr4eSkzT5Gx0HOAw"
+  "id": "UC6jM0RFkr4eSkzT5Gx0HOAw",
+  "top": 500
  },
  {
   "name": "blackpenredpen",
   "handle": "@blackpenredpen",
-  "id": "UC_SvYP0k05UKiJ_2ndB02IA"
+  "id": "UC_SvYP0k05UKiJ_2ndB02IA",
+  "top": 400
  },
  {
   "name": "Mathemaniac",
@@ -102,7 +104,8 @@
  {
   "name": "Eddie Woo",
   "handle": "@misterwootube",
-  "id": "UCq0EGvLTyy-LLT1oUSO_0FQ"
+  "id": "UCq0EGvLTyy-LLT1oUSO_0FQ",
+  "top": 400
  },
  {
   "name": "Think Twice",
@@ -122,12 +125,14 @@
  {
   "name": "Dr Peyam",
   "handle": "@drpeyam",
-  "id": "UCoOjTxz-u5zU0W38zMkQIFw"
+  "id": "UCoOjTxz-u5zU0W38zMkQIFw",
+  "top": 250
  },
  {
   "name": "Wrath of Math",
   "handle": "@WrathofMath",
-  "id": "UCyEKvaxi8mt9FMc62MHcliw"
+  "id": "UCyEKvaxi8mt9FMc62MHcliw",
+  "top": 300
  },
  {
   "name": "Eric Rowland",
@@ -137,7 +142,8 @@
  {
   "name": "The Math Sorcerer",
   "handle": "@TheMathSorcerer",
-  "id": "UCr7lmzIk63PZnBw3bezl-Mg"
+  "id": "UCr7lmzIk63PZnBw3bezl-Mg",
+  "top": 200
  },
  {
   "name": "polymathematic",
@@ -162,42 +168,50 @@
  {
   "name": "Mathispower4u",
   "handle": "@Mathispower4u",
-  "id": "UCNVMxRMEwvo9AS-Jfh6fQFg"
+  "id": "UCNVMxRMEwvo9AS-Jfh6fQFg",
+  "top": 400
  },
  {
   "name": "SyberMath",
   "handle": "@SyberMath",
-  "id": "UCW4czokv40JYR-w7u6aXZ3g"
+  "id": "UCW4czokv40JYR-w7u6aXZ3g",
+  "top": 150
  },
  {
   "name": "Prime Newtons",
   "handle": "@PrimeNewtons",
-  "id": "UCQ3jbVA0UCuBJfqTWxOb1aQ"
+  "id": "UCQ3jbVA0UCuBJfqTWxOb1aQ",
+  "top": 200
  },
  {
   "name": "MathDoctorBob",
   "handle": "@MathDoctorBob",
-  "id": "UCOUbzLwquaQgKACIc2vJYdw"
+  "id": "UCOUbzLwquaQgKACIc2vJYdw",
+  "top": 250
  },
  {
   "name": "Dr Barker",
   "handle": "@DrBarker",
-  "id": "UCU8Nm_HV-GouPa-WmujPltQ"
+  "id": "UCU8Nm_HV-GouPa-WmujPltQ",
+  "top": 200
  },
  {
   "name": "Mu Prime Math",
   "handle": "@MuPrimeMath",
-  "id": "UCo8T0D8my1Hz5KoHCRYOAnQ"
+  "id": "UCo8T0D8my1Hz5KoHCRYOAnQ",
+  "top": 200
  },
  {
   "name": "MathMajor",
   "handle": "@MathMajor",
-  "id": "UCC6Wl-xnWVS9FP0k-Hj5aiw"
+  "id": "UCC6Wl-xnWVS9FP0k-Hj5aiw",
+  "top": 300
  },
  {
   "name": "Fields Institute",
   "handle": "@fieldsinstitute",
-  "id": "UCSzx-qTK2639JBWgrb6mTmw"
+  "id": "UCSzx-qTK2639JBWgrb6mTmw",
+  "top": 300
  },
  {
   "name": "Sheafification of G",
@@ -212,7 +226,8 @@
  {
   "name": "Patrick J",
   "handle": "@patrickjmt",
-  "id": "UCFe6jenM1Bc54qtBsIJGRZQ"
+  "id": "UCFe6jenM1Bc54qtBsIJGRZQ",
+  "top": 300
  },
  {
   "name": "NancyPi",
@@ -227,7 +242,8 @@
  {
   "name": "Krista King",
   "handle": "@kristakingmath",
-  "id": "UCUDlvPp1MlnegYXOXzj7DEQ"
+  "id": "UCUDlvPp1MlnegYXOXzj7DEQ",
+  "top": 250
  },
  {
   "name": "mathematicalmonk",
@@ -292,17 +308,90 @@
  {
   "name": "Papa Flammy (Flammable Maths)",
   "handle": "@papaflammy69",
-  "id": "UCtAIs1VCQrymlAnw3mGonhw"
+  "id": "UCtAIs1VCQrymlAnw3mGonhw",
+  "top": 250
  },
  {
   "name": "bprp calculus basics",
   "handle": "@bprpcalcbasics",
-  "id": "UCMUu2lQ_ilNsb26oWrc5ENw"
+  "id": "UCMUu2lQ_ilNsb26oWrc5ENw",
+  "top": 150
  },
  {
   "name": "Welch Labs",
   "course": "Imaginary Numbers are Real (Welch Labs)",
   "playlist": "PLiaHhY2iBX9g6KIvZ_703G3KJXapKkNaF",
   "kind": "series"
+ },
+ {
+  "name": "Oxford Mathematics",
+  "handle": "@OxfordMathematics",
+  "id": "UCLnGGRG__uGSPLBLzyhg8dQ",
+  "top": 400
+ },
+ {
+  "name": "eigenchris",
+  "handle": "@eigenchris",
+  "id": "UCN8wTUlSAroLslWyf87E2pw"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 18.217 Graph Theory and Additive Combinatorics (Fall 2019)",
+  "playlist": "PLUl4u3cNGP62qauV_CpT1zKaGG_Vj5igX"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 18.650 Statistics for Applications (Fall 2016)",
+  "playlist": "PLUl4u3cNGP60uVBMaoNERc6knT_MgPKS0"
+ },
+ {
+  "name": "Summer of Math Exposition",
+  "course": "Summer of Math Exposition 1: most-watched entries",
+  "playlist": "PLnQX-jgAF5pTkwtUuVpqS5tuWmJ-6ZM-Z",
+  "kind": "collection",
+  "per_video_channel": true,
+  "top": 120,
+  "min_dur": 240,
+  "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 1 contest, from a fan-made playlist of all entries (by Leios). Each video is by its own creator."
+ },
+ {
+  "name": "Summer of Math Exposition",
+  "course": "Summer of Math Exposition 2: most-watched entries",
+  "playlist": "PLnQX-jgAF5pTZXPiD8ciEARRylD9brJXU",
+  "kind": "collection",
+  "per_video_channel": true,
+  "top": 120,
+  "min_dur": 240,
+  "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 2 contest, from a fan-made playlist of all entries (by Leios). Each video is by its own creator."
+ },
+ {
+  "name": "Summer of Math Exposition",
+  "course": "Summer of Math Exposition 3: most-watched entries",
+  "playlist": "PLnQX-jgAF5pQS2GUFCsatSyZkSH7e8UM8",
+  "kind": "collection",
+  "per_video_channel": true,
+  "top": 120,
+  "min_dur": 240,
+  "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 3 contest, from a fan-made playlist of all entries (by Leios). Each video is by its own creator."
+ },
+ {
+  "name": "Summer of Math Exposition",
+  "course": "Summer of Math Exposition 4: most-watched entries",
+  "playlist": "PLgP0nLDq0I5RcB78ALM0-eI68I1cHgd47",
+  "kind": "collection",
+  "per_video_channel": true,
+  "top": 120,
+  "min_dur": 240,
+  "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 4 contest, from a fan-made playlist of all entries (by Z - score). Each video is by its own creator."
+ },
+ {
+  "name": "Summer of Math Exposition",
+  "course": "Summer of Math Exposition 5: most-watched entries",
+  "playlist": "PLQRltqX-f7SY",
+  "kind": "collection",
+  "per_video_channel": true,
+  "top": 120,
+  "min_dur": 240,
+  "note": "The 120 most-watched entries to 3Blue1Brown's Summer of Math Exposition 5 contest, from a fan-made playlist of all entries (by Z - score). Each video is by its own creator."
  }
 ]

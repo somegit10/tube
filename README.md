@@ -19,7 +19,24 @@ Both are static sites (HTML, CSS and JavaScript, no server code, no build step t
 
 ## Growing the catalog
 
-In `mathtube/` or `physicstube/`:
+**Automatically:** the *Refresh video catalog* workflow (`.github/workflows/refresh-catalog.yml`) runs every Monday,
+and any time from the **Actions** tab → *Refresh video catalog* → **Run workflow**. It lists every upload of the
+channels and courses in each `channels.json`, applies the quality rules below, commits the new `data.js`, and GitHub
+Pages republishes the site.
+
+**Reliable fetching:** add a free YouTube Data API key as the repository secret `YOUTUBE_API_KEY`
+(Settings → Secrets and variables → Actions → New repository secret). The workflow then uses YouTube's official
+API, which isn't blocked on GitHub's servers the way yt-dlp can be. Without the secret it falls back to yt-dlp.
+Either way, a channel that fails keeps its last good list, and a run that would shrink the catalog by more than
+20% is refused, so a bad run can't empty the site. The key lives only in GitHub's encrypted secrets; it is never
+written to any file.
+
+**Quality rules** (in `build.py`, applied only to fetched videos, never to the hand-checked starting set): no Shorts,
+livestreams, trailers, announcements or merch videos; nothing under 2 minutes except inside complete courses; and for
+high-volume homework or research-talk channels, only their most-watched videos (the `top` value in `channels.json`).
+Summer of Math Exposition entries are limited to the 120 most-watched per year, each over 4 minutes.
+
+**By hand**, in `mathtube/` or `physicstube/`:
 
 ```
 python3 -m pip install -U yt-dlp

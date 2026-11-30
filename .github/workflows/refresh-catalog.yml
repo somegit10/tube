@@ -1,0 +1,80 @@
+# Lists every upload of the channels and courses in each site's channels.json with yt-dlp, applies the
+# quality rules in build.py, and commits the new data.js. GitHub Pages then republishes the site.
+# Runs every Monday, and any time from the Actions tab ("Run workflow").
+name: Refresh video catalog
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Which site to refresh"
+        type: choice
+        options: [both, mathtube, physicstube]
+        default: both
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: write   # to commit the new data.js
+  pages: write      # to ask GitHub Pages to rebuild
+
+concurrency:
+  group: refresh-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp
+        run: python -m pip install --upgrade yt-dlp
+
+      # Keep fetched lists between runs so a run only re-asks YouTube for lists older than 6 days.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            mathtube/cache
+            physicstube/cache
+          key: yt-cache-${{ github.run_id }}
+          restore-keys: yt-cache-
+
+      # With the YOUTUBE_API_KEY repository secret set, build.py uses YouTube's official Data API (not blocked on
+      # GitHub's servers). Without it, it falls back to yt-dlp. A failed channel keeps its last good list, and a run
+      # that would shrink the catalog by more than 20% leaves data.js untouched, so a bad run can't empty the site.
+      - name: Refresh MathTube
+        if: github.event_name == 'schedule' || inputs.site == 'both' || inputs.site == 'mathtube'
+        continue-on-error: true
+        working-directory: mathtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python build.py --fetch --max-age=6
+
+      - name: Refresh PhysicsTube
+        if: github.event_name == 'schedule' || inputs.site == 'both' || inputs.site == 'physicstube'
+        continue-on-error: true
+        working-directory: physicstube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python build.py --fetch --max-age=6
+
+      - name: Commit the new catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mathtube/data.js physicstube/data.js
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Refresh video catalog"
+          git push
+
+      - name: Ask GitHub Pages to republish
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

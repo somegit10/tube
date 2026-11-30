@@ -7,8 +7,10 @@ build.py: turns seed.json (+ optionally whole YouTube channels) into data.js for
                                    every lecture of each course playlist in it, with yt-dlp; and fill in
                                    missing durations/views/dates
   python3 build.py --fetch --refresh   same, but ignore the cache and ask YouTube again
+  python3 build.py --fetch --max-age=6 re-list channels whose cached list is older than 6 days
 
-Run it from inside the site folder (mathtube/ or physicstube/). --fetch needs yt-dlp:
+Run it from inside the site folder (mathtube/ or physicstube/). --fetch uses YouTube's official Data API when
+the environment variable YOUTUBE_API_KEY is set, and yt-dlp otherwise:
   python3 -m pip install -U yt-dlp
 Results are cached in ./cache so a second run is fast and an interrupted run can resume.
 """
@@ -260,16 +262,37 @@ def run_json(cmd, timeout=900):
         raise RuntimeError((p.stderr or '').strip().splitlines()[-1] if p.stderr.strip() else f'exit {p.returncode}')
     return p.stdout
 
-def fetch_channel(ytdlp, ch, refresh):
+def fetch_channel(ytdlp, ch, refresh, max_age=None):
     """Every regular upload of a channel, or every video of a course playlist, newest/first-listed first."""
     os.makedirs(CACHE, exist_ok=True)
     key = f"playlist-{ch['playlist']}" if ch.get('playlist') else f"channel-{ch['id']}"
     path = os.path.join(CACHE, key + '.json')
     if os.path.exists(path) and not refresh:
-        return json.load(open(path))
+        cached = json.load(open(path))
+        age = (datetime.date.today() - datetime.date.fromisoformat(cached.get('fetched', '1970-01-01'))).days
+        if max_age is None or age <= max_age:
+            return cached
+    try:
+        res = _fetch_fresh(ytdlp, ch)
+    except Exception as e:
+        if os.path.exists(path):   # never lose a channel because YouTube refused one request
+            log(f"   fetch failed ({e}); keeping the list from {json.load(open(path)).get('fetched')}")
+            return json.load(open(path))
+        raise
+    json.dump(res, open(path, 'w'))
+    return res
+
+def _fetch_fresh(ytdlp, ch):
+    key = api_key()
+    if key:
+        vids = api_list(ch, key)
+        return dict(name=ch['name'], id=ch.get('id') or ch.get('playlist'), videos=vids,
+                    fetched=datetime.date.today().isoformat(), via='api')
+    if not ytdlp:
+        raise RuntimeError("no YOUTUBE_API_KEY and yt-dlp is not installed")
     url = (f"https://www.youtube.com/playlist?list={ch['playlist']}" if ch.get('playlist')
            else f"https://www.youtube.com/channel/{ch['id']}/videos")
-    base = ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors']
+    base = ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors', '--extractor-retries', '3']
     try:
         out = run_json(base + ['--extractor-args', 'youtubetab:approximate_date', url])
     except Exception as e:
@@ -286,11 +309,12 @@ def fetch_channel(ytdlp, ch, refresh):
             d = str(e['upload_date']); up = f"{d[:4]}-{d[4:6]}-{d[6:8]}"
         elif e.get('timestamp'):
             up = datetime.datetime.fromtimestamp(e['timestamp'], datetime.timezone.utc).strftime('%Y-%m-%d')
-        vids.append(dict(id=e['id'], title=norm_title(title), dur=e.get('duration'), views=e.get('view_count'), up=up))
-    res = dict(name=data.get('channel') or data.get('uploader') or ch['name'], id=ch.get('id') or ch.get('playlist'), videos=vids,
-               fetched=datetime.date.today().isoformat())
-    json.dump(res, open(path, 'w'))
-    return res
+        vids.append(dict(id=e['id'], title=norm_title(title), dur=e.get('duration'), views=e.get('view_count'), up=up,
+                         ch=e.get('channel') or e.get('uploader')))
+    if not vids:
+        raise RuntimeError("YouTube returned an empty list")
+    return dict(name=data.get('channel') or data.get('uploader') or ch['name'], id=ch.get('id') or ch.get('playlist'), videos=vids,
+                fetched=datetime.date.today().isoformat(), via='yt-dlp')
 
 def fetch_details(ytdlp, ids, refresh):
     """Duration / views / upload date for single videos (used for Hacker News picks from other channels)."""
@@ -298,6 +322,19 @@ def fetch_details(ytdlp, ids, refresh):
     path = os.path.join(CACHE, 'videos.json')
     cache = {} if refresh or not os.path.exists(path) else json.load(open(path))
     todo = [i for i in ids if i not in cache]
+    key = api_key()
+    if key and todo:
+        try:
+            det = api_videos(todo, key)
+            for i in todo:
+                d = det.get(i)
+                cache[i] = dict(dur=d['dur'], views=d['views'], up=d['up']) if d else None
+            json.dump(cache, open(path, 'w'))
+            return cache
+        except Exception as e:
+            log(f"   API details failed ({e}); trying yt-dlp")
+    if not ytdlp:
+        return cache
     for k in range(0, len(todo), 20):
         batch = todo[k:k + 20]
         log(f"   details {k + len(batch)}/{len(todo)}")
@@ -318,6 +355,110 @@ def fetch_details(ytdlp, ids, refresh):
         json.dump(cache, open(path, 'w'))
     return cache
 
+# ---------------------------------------------------------------- YouTube Data API (preferred when a key is set)
+# With YOUTUBE_API_KEY in the environment, lists come from YouTube's official Data API v3 instead of yt-dlp. That is
+# the route YouTube supports for automated access, so it isn't hit by "confirm you're not a bot" blocks on servers
+# such as GitHub Actions. A full refresh of both sites costs roughly 1-2 thousand of the 10,000 free daily units.
+# The key is only ever read from the environment: it is never written to data.js, the cache or the log.
+import urllib.request, urllib.parse, urllib.error
+
+API = 'https://www.googleapis.com/youtube/v3/'
+
+def api_key():
+    k = os.environ.get('YOUTUBE_API_KEY', '').strip()
+    return k or None
+
+def api_get(endpoint, params, key):
+    q = urllib.parse.urlencode({**params, 'key': key})
+    req = urllib.request.Request(API + endpoint + '?' + q, headers={'Accept': 'application/json'})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode('utf-8', 'replace')
+            if e.code in (500, 503) and attempt < 3:
+                time.sleep(2 ** attempt); continue
+            try: reason = json.loads(body)['error']['errors'][0].get('reason', '')
+            except Exception: reason = ''
+            raise RuntimeError(f"YouTube API {e.code} {reason}".strip()) from None
+        except urllib.error.URLError as e:
+            if attempt < 3: time.sleep(2 ** attempt); continue
+            raise RuntimeError(f"YouTube API unreachable: {e.reason}") from None
+
+ISO_DUR = re.compile(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
+def iso_seconds(s):
+    m = ISO_DUR.match(s or '')
+    if not m: return None
+    d, h, mi, se = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + se
+
+def api_videos(ids, key):
+    """Details for up to any number of video ids, 50 per request. Unavailable videos are simply absent."""
+    out = {}
+    for k in range(0, len(ids), 50):
+        j = api_get('videos', {'part': 'snippet,contentDetails,statistics,liveStreamingDetails', 'id': ','.join(ids[k:k + 50]),
+                               'maxResults': 50}, key)
+        for it in j.get('items', []):
+            sn, cd, st = it.get('snippet', {}), it.get('contentDetails', {}), it.get('statistics', {})
+            out[it['id']] = dict(
+                id=it['id'], title=norm_title(sn.get('title')), ch=sn.get('channelTitle'),
+                dur=iso_seconds(cd.get('duration')), views=int(st['viewCount']) if 'viewCount' in st else None,
+                up=(sn.get('publishedAt') or '')[:10] or None,
+                live=bool(it.get('liveStreamingDetails')) or sn.get('liveBroadcastContent') in ('live', 'upcoming'))
+    return out
+
+def api_playlist_ids(playlist_id, key):
+    ids, token = [], None
+    while True:
+        p = {'part': 'contentDetails', 'playlistId': playlist_id, 'maxResults': 50}
+        if token: p['pageToken'] = token
+        j = api_get('playlistItems', p, key)
+        ids += [it['contentDetails']['videoId'] for it in j.get('items', []) if it.get('contentDetails', {}).get('videoId')]
+        token = j.get('nextPageToken')
+        if not token: return ids
+
+def api_list(entry, key):
+    """Same shape as the yt-dlp listing: regular uploads (no Shorts, no livestreams) or a playlist, in order."""
+    if entry.get('playlist'):
+        ids = api_playlist_ids(entry['playlist'], key)
+    else:
+        # "UULF…" is YouTube's long-form-videos-only uploads playlist (no Shorts, no livestreams).
+        # If a channel doesn't have one, use the full uploads list "UU…" and drop streams below.
+        tail = entry['id'][2:]
+        try:
+            ids = api_playlist_ids('UULF' + tail, key)
+        except RuntimeError as e:
+            log(f"   (no long-form list, using all uploads: {e})")
+            ids = api_playlist_ids('UU' + tail, key)
+    det = api_videos(ids, key)
+    vids = [dict(det[i], ch=det[i]['ch']) for i in ids if i in det and not det[i]['live']]
+    return vids
+
+# ---------------------------------------------------------------- quality rules
+# Applied to videos that come in through --fetch (never to the hand-checked seed). Per entry in channels.json:
+#   "min_dur": seconds (default 120; courses and series default 0)   "top": keep only the N most-viewed
+#   "min_views": drop videos with fewer views                         "no_filter": true to keep everything
+NOT_CONTENT = re.compile(r"\b(live ?stream\w*|streamed live|premiere|channel (update|trailer|announcement)|trailer|teaser|"
+                         r"announc\w+|merch\w*|giveaway|sponsor\w*|patreon|#shorts?|q ?& ?a stream|unboxing)\b", re.I)
+
+def quality_filter(entry, vids, already):
+    """Return the set of video ids to keep from one channel/playlist listing."""
+    if entry.get('no_filter'):
+        return {v['id'] for v in vids}
+    is_list = bool(entry.get('playlist'))
+    min_dur = entry.get('min_dur', 0 if is_list and entry.get('kind', 'course') in ('course', 'series') else 120)
+    min_views = entry.get('min_views', 0)
+    out = []
+    for v in vids:
+        if NOT_CONTENT.search(v['title'] or ''): continue
+        if v.get('dur') is not None and v['dur'] < min_dur: continue
+        if min_views and v.get('views') is not None and v['views'] < min_views: continue
+        out.append(v)
+    if entry.get('top'):
+        out = sorted(out, key=lambda v: -(v.get('views') or 0))[:entry['top']]
+    return {v['id'] for v in out} | ({v['id'] for v in vids} & already)
+
 # ---------------------------------------------------------------- assemble
 def main():
     args = set(sys.argv[1:])
@@ -330,26 +471,33 @@ def main():
 
     if '--fetch' in args:
         ytdlp = ytdlp_cmd()
-        if not ytdlp:
-            sys.exit("yt-dlp is not installed. Run:  python3 -m pip install -U yt-dlp   and try again.")
+        if api_key():
+            log("Using the YouTube Data API (YOUTUBE_API_KEY is set).")
+        elif not ytdlp:
+            sys.exit("yt-dlp is not installed. Run:  python3 -m pip install -U yt-dlp   and try again\n"
+                     "(or set YOUTUBE_API_KEY to use YouTube's official API instead).")
         clist = json.load(open(CHANNELS))
+        max_age = None
+        for a in sys.argv[1:]:
+            if a.startswith('--max-age='): max_age = int(a.split('=', 1)[1])
         for n, ch in enumerate(clist, 1):
             log(f"[{n}/{len(clist)}] {ch.get('course') or ch['name']}")
             try:
-                res = fetch_channel(ytdlp, ch, '--refresh' in args)
+                res = fetch_channel(ytdlp, ch, '--refresh' in args, max_age)
             except Exception as e:
                 log(f"   skipped: {e}"); continue
             name = ch['name']
             c = chans.setdefault(name, dict(name=name, url=None, full=False))
             if ch.get('playlist'):
-                courses.append(dict(title=ch['course'], channel=name, playlist=ch['playlist'], kind=ch.get('kind', 'course'),
-                                    ids=[v['id'] for v in res['videos'] if v['id'] not in set(ch.get('exclude') or [])]))
+                pass   # recorded below, once the quality rules have picked the videos
             else:
                 c['url'] = f"https://www.youtube.com/channel/{ch['id']}"
                 c['full'] = True
             exclude = set(ch.get('exclude') or [])
+            keep = quality_filter(ch, res['videos'], set(videos))
             for o, v in enumerate(res['videos']):
                 if v['id'] in exclude: continue
+                if v['id'] not in keep and v['id'] not in videos: continue
                 if v['id'] in videos:
                     old = videos[v['id']]
                     for k in ('dur', 'views', 'up'):
@@ -357,10 +505,16 @@ def main():
                     if old.get('ord') is None and old['channel'] == name and not ch.get('playlist'): old['ord'] = o
                     if 'yt' not in old['src']: old['src'].append('yt')
                 else:
-                    videos[v['id']] = dict(id=v['id'], title=v['title'], channel=name, dur=v['dur'],
+                    vch = (v.get('ch') or name) if ch.get('per_video_channel') else name
+                    if vch not in chans: chans[vch] = dict(name=vch, url=None, full=False)
+                    videos[v['id']] = dict(id=v['id'], title=v['title'], channel=vch, dur=v['dur'],
                                            views=v['views'], up=v['up'], ord=None if ch.get('playlist') else o, src=['yt'])
-            fetched.append(dict(name=ch.get('course') or name, count=len(res['videos']), date=res['fetched']))
-            log(f"   {len(res['videos'])} videos")
+            if ch.get('playlist'):
+                order = res['videos'] if not ch.get('top') else sorted(res['videos'], key=lambda v: -(v.get('views') or 0))
+                courses.append(dict(title=ch['course'], channel=name, playlist=ch['playlist'], kind=ch.get('kind', 'course'),
+                                    note=ch.get('note'), ids=[v['id'] for v in order if v['id'] in keep and v['id'] not in exclude]))
+            fetched.append(dict(name=ch.get('course') or name, count=len(keep), date=res['fetched']))
+            log(f"   {len(res['videos'])} listed, {len(keep)} kept")
         # Single-video details for seed videos still missing a duration (the HN picks from other channels).
         # Whole-channel videos are left as listed: looking each one up would take hours.
         missing = [i for i, v in videos.items() if not v.get('dur') and (v.get('hn') or 'yt' not in v['src'])]
@@ -401,7 +555,7 @@ def main():
         ids = [x for x in c['ids'] if x in title_of]
         if len(ids) >= 2:
             playlists.append(dict(slug=f"course-{c['playlist']}", title=c['title'], kind=c['kind'], ids=ids,
-                intro=(f"The full course as {c['channel']} published it on YouTube, lecture by lecture." if c['kind'] == 'course'
+                intro=c.get('note') or (f"The full course as {c['channel']} published it on YouTube, lecture by lecture." if c['kind'] == 'course'
                        else f"The whole playlist as {c['channel']} published it on YouTube, in its order."),
                 yt=f"https://www.youtube.com/playlist?list={c['playlist']}"))
     for s in SERIES[site]:
@@ -430,6 +584,17 @@ def main():
         channels=[dict(name=c['name'], url=c.get('url'), full=bool(c.get('full')), n=c['n']) for c in ch_list],
         videos=rows, hn=hn_list, areas=areas, topics=topics, playlists=playlists, fetched=fetched,
     )
+    # Shrink guard: a run that would lose more than 20% of the catalog (e.g. YouTube blocked most requests and there
+    # was no cached list to fall back on) leaves the current data.js alone.
+    if os.path.exists(OUT) and '--allow-shrink' not in args:
+        try:
+            old = open(OUT, encoding='utf-8').read()
+            old_n = len(json.loads(old[old.index('=') + 1:].rstrip().rstrip(';'))['videos'])
+        except Exception:
+            old_n = 0
+        if old_n and len(rows) < old_n * 0.8:
+            sys.exit(f"Not writing data.js: it would shrink from {old_n} to {len(rows)} videos. Something went wrong with "
+                     f"the fetch; the current catalog is kept. (Use --allow-shrink if this is intended.)")
     js = "// Generated by build.py. Do not edit by hand.\nwindow.TUBE = " + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ";\n"
     open(OUT, 'w', encoding='utf-8').write(js)
     with_dur = sum(1 for r in rows if r[3])
