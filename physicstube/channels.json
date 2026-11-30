@@ -1,0 +1,328 @@
+[
+ {
+  "name": "minutephysics",
+  "handle": "@MinutePhysics",
+  "id": "UCUHW94eEFW7hkUMVaZz4eDg",
+  "exclude": [
+   "-gWHh1a5FOA",
+   "1TZAmpJ0Jts",
+   "2qegAzbrI1U",
+   "3Om9ssTm194",
+   "4dvQDNgYmKU",
+   "54XLXg4fYsc",
+   "5zBg9pH_6bE",
+   "6ERXfZTFbFQ",
+   "6MhD2xZVypo",
+   "7pL5vzIMAhs",
+   "7rMgpExA4kM",
+   "8k-JK-QgAgg",
+   "9jbu8nhaL84",
+   "A-QoutHCu4o",
+   "AdPqWv-eVIc",
+   "B4UGZEjG02s",
+   "C5-I0bAuEUE",
+   "CemrH5y1zCs",
+   "E_ME4P9fQbo",
+   "FE9ko2wtyeQ",
+   "GhZ3naSgJg4",
+   "Ghn_Na43FQE",
+   "HUti6vGctQM",
+   "HxTnqKuNygE",
+   "IZ_8b_Ydsv0",
+   "KRGca_Ya6OM",
+   "KW5G72a4e9U",
+   "LKnqECcg6Gw",
+   "PS5p9caXS4U",
+   "PVVTk7yy4kU",
+   "QNP8wy3S_kY",
+   "S1t5_iGN0xE",
+   "SD9yVca6hHI",
+   "TWBEi4ZcLu4",
+   "TwmSFwQ0tx4",
+   "V7C318DGB38",
+   "VJhlejbx5kY",
+   "VSrEIdhrXB4",
+   "VT0floYMpDc",
+   "Y47t9qLc9I4",
+   "Z3IPVWN-1ks",
+   "Z5aLeB17tmc",
+   "ZWSvHBG7X0w",
+   "_Cv5ldhxpLA",
+   "_OwGZR-EltI",
+   "a0RFp1zib8g",
+   "aNReoaONJdg",
+   "adJFT6_j9Uk",
+   "eCD6ahMihoc",
+   "ebEkn-BiW5k",
+   "eivGlBKlK6M",
+   "i8t53Ak_yrQ",
+   "iMbcMMe0D_Y",
+   "k3eEk-__E2U",
+   "kIq5CZlg8Rg",
+   "kmvAdRntWH8",
+   "kwkSAnLHm1Y",
+   "lHaX9asEXIo",
+   "oJGFei3wKs4",
+   "oYsp7OIMFAs",
+   "pQiKBM9rDoM",
+   "pT19VwBAqKA",
+   "qRnU0bqsyq0",
+   "rFZ6J2sY2eU",
+   "s5w7NxRP87w",
+   "wJiQqphICfQ",
+   "wN39H1Eb-6I",
+   "whYqhpc6S6g",
+   "y9h1oqv21Vs"
+  ]
+ },
+ {
+  "name": "Huygens Optics",
+  "handle": "@HuygensOptics",
+  "id": "UC26YLK0OEbLB3TCYxGh8xVQ",
+  "exclude": [
+   "6KjrUAG2ctc",
+   "9oOR7t36HT4",
+   "9ufTxp_iGAw",
+   "EcuTsifSgBs",
+   "MdRwiI6VLmk",
+   "_HBESttEj-4",
+   "bkmVmsMUsJU",
+   "dHFGmbpV8YM",
+   "ebv_9cmLNqo",
+   "k6todwbGV7s",
+   "yujTFgh1zH0",
+   "zyrgNlwIQRA"
+  ]
+ },
+ {
+  "name": "PBS Space Time",
+  "handle": "@pbsspacetime",
+  "id": "UC7_gcs09iThXybpVgjHZ_7g"
+ },
+ {
+  "name": "Sixty Symbols",
+  "handle": "@sixtysymbols",
+  "id": "UCvBqzzvUBLCs8Y7Axb-jZew"
+ },
+ {
+  "name": "Fermilab",
+  "handle": "@fermilab",
+  "id": "UCD5B6VoXv41fJ-IW8Wrhz9A"
+ },
+ {
+  "name": "ScienceClic English",
+  "handle": "@ScienceClicEN",
+  "id": "UCWvq4kcdNI1r1jZKFw9TiUA"
+ },
+ {
+  "name": "Physics Explained",
+  "handle": "@PhysicsExplainedVideos",
+  "id": "UCIZ5ZOeiXYbmKTl_85ghNPw"
+ },
+ {
+  "name": "Looking Glass Universe",
+  "handle": "@LookingGlassUniverse",
+  "id": "UCFk__1iexL3T5gvGcMpeHNA"
+ },
+ {
+  "name": "The Science Asylum",
+  "handle": "@ScienceAsylum",
+  "id": "UCXgNowiGxwwnLeQ7DXTwXPg"
+ },
+ {
+  "name": "Parth G",
+  "handle": "@ParthGChannel",
+  "id": "UC9lztld5qPi-6WZ9_QIVR6g"
+ },
+ {
+  "name": "Physics Girl",
+  "handle": "@physicsgirl",
+  "id": "UC7DdEm33SyaTDtWYGO2CwdA"
+ },
+ {
+  "name": "Angela Collier",
+  "handle": "@acollierastro",
+  "id": "UCtscFf8VayggrDYjOwDke_Q"
+ },
+ {
+  "name": "Dr. Becky",
+  "handle": "@DrBecky",
+  "id": "UCYNbYGl89UUowy8oXkipC-Q"
+ },
+ {
+  "name": "Physics with Elliot",
+  "handle": "@PhysicswithElliot",
+  "id": "UCP3alkHEJhoxTpy3iVON-lg"
+ },
+ {
+  "name": "Andrew Dotson",
+  "handle": "@AndrewDotson",
+  "id": "UCv7HsKl2xEWMlh01JkDMRVA"
+ },
+ {
+  "name": "Perimeter Institute for Theoretical Physics",
+  "handle": "@PIOutreach",
+  "id": "UCpHvNclapYpq8b0ZnGRoMeg"
+ },
+ {
+  "name": "CERN",
+  "handle": "@CERN",
+  "id": "UCrHXK2A9JtiexqwHuWGeSMg"
+ },
+ {
+  "name": "Physics Videos by Eugene Khutoryansky",
+  "handle": "@EugeneKhutoryansky",
+  "id": "UCJ0yBou72Lz9fqeMXh9mkog"
+ },
+ {
+  "name": "Dot Physics",
+  "handle": "@DotPhysics",
+  "id": "UCVxIDFY01y4n_c2lK1TB-KA"
+ },
+ {
+  "name": "Flipping Physics",
+  "handle": "@FlippingPhysics",
+  "id": "UCYqACVYl0c0BhlVN6X2HIMg"
+ },
+ {
+  "name": "Higgsino physics",
+  "handle": "@higgsinophysics",
+  "id": "UC02-e6K7o5_bPw0weXh3W3g"
+ },
+ {
+  "name": "Arvin Ash",
+  "handle": "@ArvinAsh",
+  "id": "UCpMcsdZf2KkAnfmxiq2MfMQ"
+ },
+ {
+  "name": "Cool Worlds",
+  "handle": "@CoolWorldsLab",
+  "id": "UCGHZpIpAWJQ-Jy_CeCdXhMA"
+ },
+ {
+  "name": "Dialect",
+  "handle": "@DialectPhilosophy",
+  "id": "UC3KV2kFy2YhjYvverIy2WnA"
+ },
+ {
+  "name": "Lectures by Walter Lewin. They will make you \u2665 Physics.",
+  "handle": "@lecturesbywalterlewin.they9259",
+  "id": "UCiEHVhv0SBMpP75JbzJShqw"
+ },
+ {
+  "name": "AlphaPhoenix",
+  "handle": "@AlphaPhoenixChannel",
+  "id": "UCCWeRTgd79JL0ilH0ZywSJA"
+ },
+ {
+  "name": "DeepSkyVideos",
+  "handle": "@DeepSkyVideos",
+  "id": "UCo-3ThNQmPmQSQL_L6Lx1_w"
+ },
+ {
+  "name": "DrPhysicsA",
+  "handle": "@DrPhysicsA",
+  "id": "UCIVaddFslWk1TFoKNrvh99Q"
+ },
+ {
+  "name": "PhysicsHigh",
+  "handle": "@PhysicsHigh",
+  "id": "UCFtAsDXpzJVpvgTxnlhHbQA"
+ },
+ {
+  "name": "Elucyda",
+  "handle": "@Elucyda",
+  "id": "UCWY7x4Pr-n4AUck8Kh0zOtA"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 8.04 Quantum Physics I (Spring 2013)",
+  "playlist": "PLUl4u3cNGP61-9PEhRognw5vryrSEVLPr"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 8.04 Quantum Physics I (Spring 2016)",
+  "playlist": "PLUl4u3cNGP60cspQn3N9dYRPiyVWDd80G"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 8.286 The Early Universe (Fall 2013)",
+  "playlist": "PLUl4u3cNGP61Bf9I0WDDriuDqEnywoxra"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 8.333 Statistical Mechanics I (Fall 2013)",
+  "playlist": "PLUl4u3cNGP60gl3fdUTKRrt5t_GPx2sRg"
+ },
+ {
+  "name": "MIT OpenCourseWare",
+  "course": "MIT 8.962 General Relativity (Spring 2020)",
+  "playlist": "PLUl4u3cNGP629n_3fX7HmKKgin_rqGzbx"
+ },
+ {
+  "name": "YaleCourses",
+  "course": "Yale PHYS 200: Fundamentals of Physics I (Shankar)",
+  "playlist": "PLFE3074A4CB751B2B"
+ },
+ {
+  "name": "YaleCourses",
+  "course": "Yale PHYS 201: Fundamentals of Physics II (Shankar)",
+  "playlist": "PLD07B2225BB40E582"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: Classical Mechanics (Susskind, Fall 2011)",
+  "playlist": "PL47F408D36D4CF129"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: The Theoretical Minimum, Quantum Mechanics (Susskind)",
+  "playlist": "PL701CD168D02FF56F"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: Special Relativity (Susskind)",
+  "playlist": "PLD9DDFBDC338226CA"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: General Relativity (Susskind)",
+  "playlist": "PLpGHT1n4-mAvcXwzOIz3dHnGZaQP1LEib"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: Cosmology (Susskind)",
+  "playlist": "PLpGHT1n4-mAuVGJ2E1uF9GSwLsx7p1xtm"
+ },
+ {
+  "name": "Stanford",
+  "course": "Stanford: Statistical Mechanics (Susskind)",
+  "playlist": "PLB72416C707D85AB0"
+ },
+ {
+  "name": "caltech",
+  "course": "Caltech: The Mechanical Universe",
+  "playlist": "PL8_xPU5epJddRABXqJ5h5G0dk-XGtA5cZ"
+ },
+ {
+  "name": "Kathy Loves Physics",
+  "handle": "@Kathy_Loves_Physics",
+  "id": "UCYrX5FiWjiPd0JytMh6NX1Q"
+ },
+ {
+  "name": "FloatHeadPhysics",
+  "handle": "@Mahesh_Shenoy",
+  "id": "UCGfFUc6eWxfbtjYeun6r9xg"
+ },
+ {
+  "name": "Kavli Institute for Theoretical Physics",
+  "handle": "@KITP_UCSB",
+  "id": "UC6S-TJHOZnwXRhvBd8Ol_1A"
+ },
+ {
+  "name": "Fermilab",
+  "course": "Videos by Don Lincoln",
+  "playlist": "PLCfRa7MXBEsoJuAM8s6D8oKDPyBepBosS",
+  "kind": "series"
+ }
+]
