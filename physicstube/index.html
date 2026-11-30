@@ -187,6 +187,8 @@
   .pill.primary { background: var(--text); color: var(--bg); }
   .pill svg { width: 20px; height: 20px; }
   .pill input { accent-color: var(--accent); margin: 0; }
+  .pill select { font: inherit; font-weight: 500; color: inherit; background: transparent; border: 0; padding: 0 2px; cursor: pointer; }
+  .pill select option { color: #0f0f0f; }
   .filters { display: flex; gap: 16px 40px; flex-wrap: wrap; padding: 16px 0 8px; max-width: 1100px;
              border-bottom: 1px solid var(--bg3); }
   .filters[hidden] { display: none; }
@@ -424,7 +426,7 @@
     <div class="chn" id="tvChan"></div>
     <div class="barrow"><span id="tvCur">0:00</span><div class="bar" id="tvBar"><i></i></div><span id="tvDur">0:00</span></div>
     <div class="keys"><kbd>1</kbd>–<kbd>9</kbd> jump to 10–90% · <kbd>0</kbd> restart · <kbd>N</kbd> next · <kbd>P</kbd> previous ·
-      <kbd>Space</kbd> pause · <kbd>←</kbd><kbd>→</kbd> ±10s · <kbd>M</kbd> mute · <kbd>Esc</kbd> exit</div>
+      <kbd>Space</kbd> pause · <kbd>←</kbd><kbd>→</kbd> ±10s · <kbd>&lt;</kbd><kbd>&gt;</kbd> speed · <kbd>M</kbd> mute · <kbd>Esc</kbd> exit</div>
   </div>
   <div class="toast2" id="tvToast"></div>
 </div>

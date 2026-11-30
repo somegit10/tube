@@ -18,6 +18,37 @@ let watchLater = store.get("later", []);       // saved for later, newest last
 let useFrames = store.get("frames", true);     // a mid-video frame instead of the uploader's thumbnail
 let autoplayNext = store.get("autoplayNext", true);
 let autoplayOpen = store.get("autoplayOpen", false);
+// Playback speed: one remembered setting for the video page and TV mode alike.
+const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+let speed = RATES.includes(store.get("speed", 1)) ? store.get("speed", 1) : 1;
+const fmtRate = r => (r === 1 ? "Normal" : r + "×");
+function rateList(p) {   // the rates YouTube offers for this video, falling back to the usual list
+  try { const a = p && p.getAvailablePlaybackRates(); if (a && a.length) return a.slice().sort((x, y) => x - y); } catch {}
+  return RATES;
+}
+function applySpeed(p) {   // set the remembered speed, or the nearest one this video allows
+  if (!p) return speed;
+  const list = rateList(p);
+  const r = list.reduce((best, x) => Math.abs(x - speed) < Math.abs(best - speed) ? x : best, list[0]);
+  try { if (p.getPlaybackRate() !== r) p.setPlaybackRate(r); } catch {}
+  return r;
+}
+function setSpeed(r, p) {
+  speed = r; store.set("speed", r);
+  const got = applySpeed(p);
+  document.querySelectorAll(".speed-sel").forEach(sel => { sel.value = String(r); });
+  return got;
+}
+function stepSpeed(dir, p) {   // dir = +1 faster, -1 slower
+  const list = rateList(p);
+  let i = list.findIndex(x => x >= speed - 1e-9);
+  if (i < 0) i = list.length - 1;
+  if (list[i] !== speed && dir < 0) i++;   // speed sat between two steps
+  const next = list[Math.max(0, Math.min(list.length - 1, i + dir))];
+  return setSpeed(next, p);
+}
+const speedSelect = () => `<label class="pill" title="Playback speed (Shift+&lt; / Shift+&gt;)">Speed
+  <select class="speed-sel" aria-label="Playback speed">${RATES.map(r => `<option value="${r}"${r === speed ? " selected" : ""}>${fmtRate(r)}</option>`).join("")}</select></label>`;
 
 // ---------- data ----------
 const CH = D.channels.map((c, i) => ({ ...c, i }));
@@ -629,6 +660,7 @@ function watch(id) {
           <button class="pill" id="save-later" title="Watch later (W)">${watchLater.includes(v.id) ? CHECK + "Saved" : CLOCK + "Watch later"}</button>
           <button class="pill" id="nextBtn" title="Shift+N">Next ⏭</button>
           <label class="pill" title="Play the next video when this one ends"><input type="checkbox" id="autoNext" ${autoplayNext ? "checked" : ""}> Autoplay</label>
+          ${speedSelect()}
           <a class="pill" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>YouTube</a>
         </div>
       </div>
@@ -659,6 +691,7 @@ function watch(id) {
   $("#save-later").onclick = () => { $("#save-later").innerHTML = toggleLater(v.id) ? CHECK + "Saved" : CLOCK + "Watch later"; };
   $("#nextBtn").onclick = playNext;
   $("#autoNext").onchange = e => { autoplayNext = e.target.checked; store.set("autoplayNext", autoplayNext); };
+  view.querySelector(".speed-sel").onchange = e => { const got = setSpeed(+e.target.value, player); if (player && got !== +e.target.value) toast(`This video goes up to ${fmtRate(got)}`); };
   const poster = $("#poster");
   const start = () => {
     $("#player").innerHTML = `<div id="ytplayer"></div>`;
@@ -667,7 +700,11 @@ function watch(id) {
       player = new YT.Player("ytplayer", {
         host: "https://www.youtube-nocookie.com", videoId: id, playerVars: ytVars({ autoplay: 1 }),
         events: {
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED && autoplayNext) playNext(); },
+          onReady: e => applySpeed(e.target),
+          onPlaybackRateChange: e => {   // the speed was changed in YouTube's own menu: remember it here too
+            if (e.data && e.data !== speed) { speed = e.data; store.set("speed", speed); document.querySelectorAll(".speed-sel").forEach(s => { s.value = String(speed); }); } },
+          onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) applySpeed(e.target);
+            if (e.data === YT.PlayerState.ENDED && autoplayNext) playNext(); },
           onError: e => { $("#player").insertAdjacentHTML("beforeend", `<div class="perr" style="background:#000"><div>${esc(YT_ERR[e.data] || "YouTube couldn't play this video here.")}<br><br>
             <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>`); },
         },
@@ -722,6 +759,8 @@ function settings() {
     <label class="setting"><div><b>Autoplay the next video</b>
         <p>When a video ends, play the next one: the next part of a series or playlist, otherwise the first video in Up next.</p></div>
       <span class="switch"><input type="checkbox" id="autonext-toggle" ${autoplayNext ? "checked" : ""}><span class="knob"></span></span></label>
+    <div class="setting plain"><b>Playback speed</b><p>Used for every video, here and in TV mode. Also changeable while watching with
+        <kbd>&lt;</kbd> and <kbd>&gt;</kbd>.</p><div class="row">${speedSelect()}</div></div>
     <div class="setting plain"><b>Theme</b><p>Follow your system, or pick one.</p>
       <div class="row"><select class="sel" id="theme-sel"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
     <div class="setting plain"><b>Your data</b>
@@ -732,6 +771,7 @@ function settings() {
         <button class="pill" id="wipe">Clear everything</button></div></div>
   </div>`;
   $("#theme-sel").value = theme;
+  view.querySelector(".speed-sel").onchange = e => { setSpeed(+e.target.value); toast("Speed: " + fmtRate(speed)); };
   $("#frames-toggle").onchange = e => { useFrames = e.target.checked; store.set("frames", useFrames); homeState = null; };
   $("#autoopen-toggle").onchange = e => { autoplayOpen = e.target.checked; store.set("autoplayOpen", autoplayOpen); };
   $("#autonext-toggle").onchange = e => { autoplayNext = e.target.checked; store.set("autoplayNext", autoplayNext); };
@@ -830,7 +870,9 @@ function about() {
       <li><kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> move through videos · <kbd>Enter</kbd> open · <kbd>l</kbd> like · <kbd>w</kbd> watch later
         · <kbd>p</kbd> play · <kbd>h</kbd> home · <kbd>?</kbd> all shortcuts</li>
       <li>TV mode: <kbd>1</kbd>–<kbd>9</kbd> jump to 10–90%, <kbd>0</kbd> restart, <kbd>N</kbd>/<kbd>P</kbd> next/previous,
-        <kbd>Space</kbd> pause, <kbd>←</kbd>/<kbd>→</kbd> ±10 s, <kbd>M</kbd> mute, <kbd>Esc</kbd> exit</li>
+        <kbd>Space</kbd> pause, <kbd>←</kbd>/<kbd>→</kbd> ±10 s, <kbd>&lt;</kbd>/<kbd>&gt;</kbd> slower/faster, <kbd>M</kbd> mute, <kbd>Esc</kbd> exit</li>
+      <li>Playback speed (0.25× to 2×) is remembered: set it with <kbd>&lt;</kbd>/<kbd>&gt;</kbd>, the Speed menu on a video page, YouTube's own
+        settings menu, or Settings.</li>
     </ul>
 
     <h2>Make it bigger</h2>
@@ -969,14 +1011,15 @@ function keyLater(id) {
 }
 const SHORTCUTS = [["/", "Search"], ["j / k", "Next / previous video"], ["Enter", "Open the selected video"],
   ["l", "Like the selected or current video"], ["w", "Watch later for the selected or current video"],
-  ["p", "Play (on a video page)"], ["Shift+N", "Random video, or the next one while watching"], ["t", "TV mode"],
+  ["p", "Play (on a video page)"], ["< / >", "Slower / faster playback (Shift+, and Shift+.)"],
+  ["Shift+N", "Random video, or the next one while watching"], ["t", "TV mode"],
   ["h", "Home"], ["?", "Show these shortcuts"], ["Esc", "Close / leave the search box"]];
 function toggleHelp(force) {
   const h = $("#help");
   const show = force ?? !h.classList.contains("on");
   h.innerHTML = `<div class="help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard shortcuts</h3>
     <table>${SHORTCUTS.map(([k, d]) => `<tr><td>${k.split(" / ").map(x => `<kbd>${esc(x)}</kbd>`).join(" / ")}</td><td>${esc(d)}</td></tr>`).join("")}</table>
-    <p class="sub" style="margin:12px 0 0">In TV mode: 1–9 jump to 10–90%, 0 restart, N/P next/previous, Space pause, ←/→ ±10s, M mute, Esc exit.</p></div>`;
+    <p class="sub" style="margin:12px 0 0">In TV mode: 1–9 jump to 10–90%, 0 restart, N/P next/previous, Space pause, ←/→ ±10s, &lt;/&gt; speed, M mute, Esc exit.</p></div>`;
   h.classList.toggle("on", show);
 }
 $("#help").onclick = e => { if (e.target.id === "help") toggleHelp(false); };
@@ -1002,6 +1045,8 @@ document.addEventListener("keydown", e => {
     case "h": location.hash = "#/"; break;
     case "t": case "T": e.preventDefault(); tvOpen(); break;
     case "N": if (e.shiftKey) { e.preventDefault(); watching ? playNext() : $("#luckyBtn").click(); } break;
+    case ">": e.preventDefault(); toast("Speed: " + fmtRate(stepSpeed(+1, player))); break;
+    case "<": e.preventDefault(); toast("Speed: " + fmtRate(stepSpeed(-1, player))); break;
     case "?": toggleHelp(); break;
     default: return;
   }
@@ -1043,8 +1088,8 @@ function tvOpen(list) {
       host: "https://www.youtube-nocookie.com", videoId: first.id,
       playerVars: ytVars({ autoplay: 1, controls: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start: startAt }),
       events: {
-        onReady: e => { tv.ready = true; e.target.playVideo(); },
-        onStateChange: e => { if (e.data === YT.PlayerState.ENDED) tvNext(); },
+        onReady: e => { tv.ready = true; applySpeed(e.target); e.target.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) applySpeed(e.target); if (e.data === YT.PlayerState.ENDED) tvNext(); },
         onError: () => { tvToast("Can't play this one, skipping…"); setTimeout(() => tv.open && tvNext(), 1500); },
       },
     });
@@ -1071,10 +1116,12 @@ function tvNext() {
   tvLoad();
 }
 function tvPrev() { if (tv.pos > 0) { tv.pos--; tvLoad(); } else tvToast("That's the first one"); }
-function tvRenderInfo() {
+function tvRenderInfo(speedOnly) {
   const v = tvCurrent(), c = CH[v.ch];
+  $("#tvChan").textContent = [c.name, views(v.views), v.hn ? "★ HN pick" : "", tv.queue ? `${tv.queue.length} more in this list` : "",
+    speed !== 1 ? `Speed ${fmtRate(speed)}` : ""].filter(Boolean).join(" · ");
+  if (speedOnly) { tvShowUI(2500); return; }
   $("#tvTitle").textContent = v.title;
-  $("#tvChan").textContent = [c.name, views(v.views), v.hn ? "★ HN pick" : "", tv.queue ? `${tv.queue.length} more in this list` : ""].filter(Boolean).join(" · ");
   $("#tvDur").textContent = dur(v.dur) || "0:00";
   $("#tvCur").textContent = "0:00";
   $("#tvBar i").style.width = "0";
@@ -1118,6 +1165,8 @@ function tvKey(e) {
   else if (k === " " || k === "k" || k === "K" || k === "MediaPlayPause") tvTogglePause();
   else if (k === "ArrowRight" || k === "l") tv.ready && tvSeek(tv.player.getCurrentTime() + 10, "+10s");
   else if (k === "ArrowLeft" || k === "j") tv.ready && tvSeek(tv.player.getCurrentTime() - 10, "−10s");
+  else if (k === ">" || k === "." && e.shiftKey || k === "]") { if (tv.ready) { tvToast(fmtRate(stepSpeed(+1, tv.player))); tvRenderInfo(true); } }
+  else if (k === "<" || k === "," && e.shiftKey || k === "[") { if (tv.ready) { tvToast(fmtRate(stepSpeed(-1, tv.player))); tvRenderInfo(true); } }
   else if (k === "m" || k === "M") { if (tv.ready) { const was = tv.player.isMuted(); was ? tv.player.unMute() : tv.player.mute(); tvToast(was ? "🔊" : "🔇"); } }
   else if (k === "Escape" || k === "t" || k === "T") tvClose();
   else { handled = false; tvShowUI(); }
