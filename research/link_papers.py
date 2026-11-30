@@ -122,6 +122,23 @@ def load_site(folder):
         rows += json.load(open(os.path.join(d, p["f"].split("?")[0]), encoding="utf-8"))
     return D, rows
 
+DF = {}   # site -> (number of titles, {token: number of titles containing it})
+def build_df(site, rows):
+    df = {}
+    for r in rows:
+        for w in tokens(r[1]): df[w] = df.get(w, 0) + 1
+    DF[site] = (len(rows), df)
+
+def distinctive(site, text_tokens):
+    n, df = DF[site]
+    return {w for w in text_tokens if len(w) >= 4 and df.get(w, 0) < 0.02 * n}
+
+def shared_subjects(site, talks, speaker, works):
+    """Distinctive words that the talks' titles and the researcher's paper titles have in common."""
+    t = set().union(*[distinctive(site, tokens(talk_topic(title, speaker))) for _, title, _ in talks]) if talks else set()
+    p = set().union(*[tokens(w[0]) for w in works]) if works else set()
+    return sorted(t & p)
+
 def talks_by_speaker(site, D, rows):
     """{normalized name: {'name': as written, 'talks': [(video id, title, views)]}} from channels that title talks by speaker."""
     vocab = Vocab([r[1] for r in rows])
@@ -159,16 +176,23 @@ def lookup(name, site, talks):
         for a in infield[:4]:
             aid = short(a["id"]); m = title_match(topic, works[aid][1] + works[aid][0])
             if m: matches.setdefault(aid, {})[vid] = m; break
-    chosen, how = None, None
+    # Without a paper that matches a talk, a single name match isn't enough: the speaker may not be in OpenAlex at all
+    # while a namesake is. Also require that the researcher's papers and the talks share at least two uncommon words.
+    chosen, how, common = None, None, []
     if len(matches) == 1:
         chosen, how = next(iter(matches)), "paper"
-    elif len(infield) == 1:
-        chosen, how = short(infield[0]["id"]), "unique"
     else:
-        big, rest = infield[0], infield[1:]
-        if (big.get("works_count") or 0) >= 20 and all((a.get("works_count") or 0) <= 3 for a in rest) and \
-           sum(a.get("cited_by_count") or 0 for a in rest) <= 0.05 * max(1, big.get("cited_by_count") or 0):
-            chosen, how = short(big["id"]), "unique"      # one person plus fragments of the same profile
+        cand = None
+        if len(infield) == 1: cand = infield[0]
+        else:
+            big, rest = infield[0], infield[1:]
+            if (big.get("works_count") or 0) >= 20 and all((a.get("works_count") or 0) <= 3 for a in rest) and \
+               sum(a.get("cited_by_count") or 0 for a in rest) <= 0.05 * max(1, big.get("cited_by_count") or 0):
+                cand = big                                   # one person plus fragments of the same profile
+        if cand:
+            aid = short(cand["id"]); common = shared_subjects(site, talks, name, works[aid][0] + works[aid][1])
+            if len(common) >= 2: chosen, how = aid, "unique"
+            else: return {"r": "unconfirmed", "n": len(infield), "why": f"papers and talks share {common or 'no'} uncommon words"}
     if not chosen: return {"r": "ambiguous", "n": len(infield)}
     a = next(x for x in infield if short(x["id"]) == chosen)
     inst = ((a.get("last_known_institutions") or [{}])[0] or {}).get("display_name") or ""
@@ -177,7 +201,7 @@ def lookup(name, site, talks):
         "h": (a.get("summary_stats") or {}).get("h_index"), "cited": a.get("cited_by_count") or 0,
         "wc": a.get("works_count") or 0, "top": works[chosen][0][:3],
         "fields": sorted({(t.get("field") or {}).get("display_name") for t in (a.get("topics") or [])[:5]} - {None}),
-    }, "matches": matches.get(chosen, {})}
+    }, "matches": matches.get(chosen, {}), "common": common}
 
 # ---------------------------------------------------------------- main
 def main():
@@ -194,6 +218,7 @@ def main():
     sites = {}
     for site, folder in SITES:
         D, rows = load_site(folder)
+        build_df(site, rows)
         sp = talks_by_speaker(site, D, rows)
         sites[site] = (folder, D, rows, sp)
         log(f"{folder}: {sum(len(e['talks']) for e in sp.values())} talks name their speaker; {len(sp)} speakers")
@@ -228,7 +253,8 @@ def main():
         for vid, *_ in e["talks"]:
             cache["matches"][vid] = res.get("matches", {}).get(vid) or 0
         if done <= 40 or res["r"] == "ok" and done % 25 == 0:
-            extra = f"-> {res['author']['name']} ({res['author']['inst']}; {res['how']}; h={res['author']['h']}; {len(res.get('matches', {}))} talk papers)" if res["r"] == "ok" else ""
+            extra = (f"-> {res['author']['name']} ({res['author']['inst']}; {res['how']}; h={res['author']['h']}; {len(res.get('matches', {}))} talk papers; shared: {', '.join(res.get('common', [])[:6])})"
+                     if res["r"] == "ok" else res.get("why", ""))
             log(f"  {e['name']} [{site}, {len(e['talks'])} talks]: {res['r']} {extra}")
     log(f"looked up {done} names; spent about ${spent:.3f} ({calls['search']} searches, {calls['list']} lists)")
     tally = {}
