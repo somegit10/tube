@@ -279,7 +279,8 @@ def out_of_time():
 def fetch_channel(ytdlp, ch, refresh, max_age=None):
     """Every regular upload of a channel, or every video of a course playlist, newest/first-listed first."""
     os.makedirs(CACHE, exist_ok=True)
-    key = f"playlist-{ch['playlist']}" if ch.get('playlist') else f"channel-{ch['id']}"
+    key = (f"playlist-{ch['playlist']}" if ch.get('playlist') else
+           f"channel-{ch['id']}" if ch.get('id') else f"handle-{ch['handle'].lstrip('@').lower()}")
     path = os.path.join(CACHE, key + '.json')
     if os.path.exists(path) and not refresh:
         cached = json.load(open(path))
@@ -295,19 +296,35 @@ def fetch_channel(ytdlp, ch, refresh, max_age=None):
             log(f"   fetch failed ({e}); keeping the list from {json.load(open(path)).get('fetched')}")
             return json.load(open(path))
         raise
+    check_identity(ch, res)
     json.dump(res, open(path, 'w'))
     return res
+
+def check_identity(ch, res):
+    """Entries found by handle (not yet pinned to a channel id) must turn out to be the channel we meant."""
+    if ch.get('expect') and not re.search(ch['expect'], res.get('name') or '', re.I):
+        raise RuntimeError(f"found \"{res.get('name')}\", which doesn't match \"{ch['expect']}\"; not using it")
+    if not ch.get('id') and not ch.get('playlist'):
+        if not str(res.get('id') or '').startswith('UC'):
+            raise RuntimeError("couldn't read the channel id")
+        log(f"   RESOLVED {ch['handle']} -> {res['id']} ({res.get('name')}); pin this id in channels.json")
 
 def _fetch_fresh(ytdlp, ch):
     key = api_key()
     if key:
+        name = ch['name']
+        if not ch.get('id') and not ch.get('playlist'):
+            j = api_get('channels', {'part': 'id,snippet', 'forHandle': ch['handle']}, key)
+            if not j.get('items'): raise RuntimeError(f"no channel has the handle {ch['handle']}")
+            ch = dict(ch, id=j['items'][0]['id']); name = j['items'][0]['snippet']['title']
         vids = api_list(ch, key)
-        return dict(name=ch['name'], id=ch.get('id') or ch.get('playlist'), videos=vids,
+        return dict(name=name, id=ch.get('id') or ch.get('playlist'), videos=vids,
                     fetched=datetime.date.today().isoformat(), via='api')
     if not ytdlp:
         raise RuntimeError("no YOUTUBE_API_KEY and yt-dlp is not installed")
     url = (f"https://www.youtube.com/playlist?list={ch['playlist']}" if ch.get('playlist')
-           else f"https://www.youtube.com/channel/{ch['id']}/videos")
+           else f"https://www.youtube.com/channel/{ch['id']}/videos" if ch.get('id')
+           else f"https://www.youtube.com/@{ch['handle'].lstrip('@')}/videos")
     base = ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors', '--extractor-retries', '3']
     try:
         out = run_json(base + ['--extractor-args', 'youtubetab:approximate_date', url])
@@ -329,7 +346,8 @@ def _fetch_fresh(ytdlp, ch):
                          ch=e.get('channel') or e.get('uploader')))
     if not vids:
         raise RuntimeError("YouTube returned an empty list")
-    return dict(name=data.get('channel') or data.get('uploader') or ch['name'], id=ch.get('id') or ch.get('playlist'), videos=vids,
+    return dict(name=data.get('channel') or data.get('uploader') or ch['name'],
+                id=ch.get('id') or ch.get('playlist') or data.get('channel_id') or data.get('uploader_id'), videos=vids,
                 fetched=datetime.date.today().isoformat(), via='yt-dlp')
 
 def fetch_details(ytdlp, ids, refresh):
@@ -474,7 +492,7 @@ SUBJECT = {
 def list_channel_playlists(ytdlp, cid, refresh, max_age):
     """All playlists a channel publishes (id + title), cached like channel lists."""
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"playlists-of-{cid}.json")
+    path = os.path.join(CACHE, f"playlists2-of-{cid}.json")
     if os.path.exists(path) and not refresh:
         cached = json.load(open(path))
         age = (datetime.date.today() - datetime.date.fromisoformat(cached.get('fetched', '1970-01-01'))).days
@@ -496,11 +514,21 @@ def list_channel_playlists(ytdlp, cid, refresh, max_age):
                 token = j.get('nextPageToken')
                 if not token: break
         else:
-            data = json.loads(run_json(ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors',
-                                                f"https://www.youtube.com/channel/{cid}/playlists"]))
-            for e in data.get('entries') or []:
-                if e and e.get('id') and e.get('title'):
-                    out.append(dict(id=e['id'], title=norm_title(e['title']), n=e.get('playlist_count')))
+            # The default Playlists tab can show only some of a channel's playlists; the "Created playlists" view in two
+            # sort orders usually reaches the rest. Take the union of all three.
+            seen = set()
+            for q in ('', '?view=1&sort=dd&shelf_id=0', '?view=1&sort=lad&shelf_id=0'):
+                try:
+                    data = json.loads(run_json(ytdlp + ['--flat-playlist', '--dump-single-json', '--no-warnings', '--ignore-errors',
+                                                        f"https://www.youtube.com/channel/{cid}/playlists{q}"]))
+                except Exception as err:
+                    log(f"   (playlist view {q or 'default'} failed: {err})"); continue
+                got = 0
+                for e in data.get('entries') or []:
+                    if e and e.get('id') and e.get('title') and e['id'] not in seen:
+                        seen.add(e['id']); got += 1
+                        out.append(dict(id=e['id'], title=norm_title(e['title']), n=e.get('playlist_count')))
+                log(f"   playlist view {q or 'default'}: {got} new")
         if not out:
             raise RuntimeError("no playlists returned")
     except Exception as e:
@@ -595,7 +623,7 @@ def main():
             if ch.get('playlist'):
                 pass   # recorded below, once the quality rules have picked the videos
             else:
-                c['url'] = f"https://www.youtube.com/channel/{ch['id']}"
+                c['url'] = f"https://www.youtube.com/channel/{ch.get('id') or res['id']}"
                 c['full'] = True
             exclude = set(ch.get('exclude') or [])
             keep = quality_filter(ch, res['videos'], set(videos), site)

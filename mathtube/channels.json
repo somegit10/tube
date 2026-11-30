@@ -211,7 +211,7 @@
   "name": "Fields Institute",
   "handle": "@fieldsinstitute",
   "id": "UCSzx-qTK2639JBWgrb6mTmw",
-  "top": 300
+  "min_dur": 600
  },
  {
   "name": "Sheafification of G",
@@ -556,5 +556,109 @@
   "playlists_from": "UCwCunw0e4YQmmuwPEF7-VsA",
   "match": "\\b(mathematic\\w*|calculus|linear algebra|algebra|real analysis|complex analysis|functional analysis|measure theory|topology|differential equations?|ordinary differential|partial differential|number theory|probability|statistic\\w*|stochastic|graph theory|combinatori\\w*|geometry|numerical (analysis|methods?)|matrix|optimi[sz]ation|discrete math\\w*|abstract algebra|group theory|rings? and fields|galois|fourier|integral equations?|calculus of variations|tensor|dynamical systems|transform techniques|advanced engineering mathematics|mathematical (methods|logic|modelling|modeling))\\b",
   "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|marketing|literature|design thinking|health|agricultur\\w*)\\b"
+ },
+ {
+  "name": "Quanta Magazine",
+  "handle": "@QuantaScienceChannel",
+  "expect": "Quanta",
+  "subject_filter": true
+ },
+ {
+  "name": "The Royal Institution",
+  "handle": "@TheRoyalInstitution",
+  "expect": "Royal Institution",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Simons Foundation",
+  "handle": "@SimonsFoundation",
+  "expect": "Simons Foundation",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Veritasium",
+  "handle": "@veritasium",
+  "expect": "^Veritasium$",
+  "subject_filter": true
+ },
+ {
+  "name": "Up and Atom",
+  "handle": "@UpandAtom",
+  "expect": "Up and Atom",
+  "subject_filter": true
+ },
+ {
+  "name": "Michel van Biezen",
+  "handle": "@MichelvanBiezen",
+  "expect": "van Biezen",
+  "subject_filter": true,
+  "top": 600
+ },
+ {
+  "name": "Simons Institute",
+  "handle": "@SimonsInstituteTOC",
+  "expect": "Simons Institute",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "ICERM",
+  "handle": "@ICERM",
+  "expect": "ICERM|Computational and Experimental Research",
+  "min_dur": 600
+ },
+ {
+  "name": "PIMS",
+  "handle": "@PIMSmath",
+  "expect": "PIMS|Pacific Institute",
+  "min_dur": 600
+ },
+ {
+  "name": "International Mathematical Union",
+  "handle": "@mathunion",
+  "expect": "Mathematical Union|^ICM",
+  "min_dur": 600
+ },
+ {
+  "name": "Max Planck Institute for Mathematics",
+  "handle": "@MPIMBonn",
+  "expect": "Max Planck Institute for Mathematics$|MPIM",
+  "min_dur": 600
+ },
+ {
+  "name": "American Mathematical Society",
+  "handle": "@amermathsoc",
+  "expect": "American Mathematical Society",
+  "min_dur": 300
+ },
+ {
+  "name": "BIRS",
+  "handle": "@BIRS",
+  "expect": "Banff|BIRS",
+  "min_dur": 600
+ },
+ {
+  "name": "IMPA",
+  "handle": "@impabr",
+  "expect": "IMPA",
+  "min_dur": 600
+ },
+ {
+  "name": "CRM Montreal",
+  "handle": "@CRMMontreal",
+  "expect": "CRM|Centre de recherches math",
+  "min_dur": 600
+ },
+ {
+  "name": "Polylog",
+  "handle": "@polylog",
+  "expect": "Polylog"
+ },
+ {
+  "name": "EpicMathTime",
+  "handle": "@EpicMathTime",
+  "expect": "EpicMathTime"
  }
 ]

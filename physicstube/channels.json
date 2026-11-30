@@ -452,5 +452,85 @@
   "playlists_from": "UCwCunw0e4YQmmuwPEF7-VsA",
   "match": "\\b(physics|quantum|classical mechanics|electrodynamics|electromagnetic theory|electromagnetism|statistical mechanics|thermal physics|optics|photonics|relativity|cosmology|astrophysics|astronomy|particle physics|nuclear physics|condensed matter|solid state physics|semiconductor physics|plasma|lasers?|spectroscopy|oscillations|waves and oscillations|gravitation|string theory|field theory|superconductivity)\\b",
   "exclude_titles": "\\b(chemical|civil|biolog\\w*|pharma\\w*|management|business|economics|soil|structural|engineering thermodynamics|biomedical|health|agricultur\\w*|materials? (science|engineering)|metallurg\\w*)\\b"
+ },
+ {
+  "name": "Quanta Magazine",
+  "handle": "@QuantaScienceChannel",
+  "expect": "Quanta",
+  "subject_filter": true
+ },
+ {
+  "name": "The Royal Institution",
+  "handle": "@TheRoyalInstitution",
+  "expect": "Royal Institution",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Simons Foundation",
+  "handle": "@SimonsFoundation",
+  "expect": "Simons Foundation",
+  "subject_filter": true,
+  "min_dur": 600
+ },
+ {
+  "name": "Veritasium",
+  "handle": "@veritasium",
+  "expect": "^Veritasium$",
+  "subject_filter": true
+ },
+ {
+  "name": "Up and Atom",
+  "handle": "@UpandAtom",
+  "expect": "Up and Atom",
+  "subject_filter": true
+ },
+ {
+  "name": "Michel van Biezen",
+  "handle": "@MichelvanBiezen",
+  "expect": "van Biezen",
+  "subject_filter": true,
+  "top": 600
+ },
+ {
+  "name": "APS Physics",
+  "handle": "@APSPhysics",
+  "expect": "\\bAPS\\b|American Physical Society",
+  "min_dur": 300
+ },
+ {
+  "name": "SLAC National Accelerator Laboratory",
+  "handle": "@SLACLab",
+  "expect": "SLAC",
+  "subject_filter": true,
+  "min_dur": 300
+ },
+ {
+  "name": "Berkeley Lab",
+  "handle": "@BerkeleyLab",
+  "expect": "Berkeley Lab|Lawrence Berkeley",
+  "subject_filter": true,
+  "min_dur": 300
+ },
+ {
+  "name": "LIGO",
+  "handle": "@LIGOLab",
+  "expect": "LIGO"
+ },
+ {
+  "name": "Zap Physics",
+  "handle": "@ZapPhysics",
+  "expect": "Zap Physics"
+ },
+ {
+  "name": "Dr Ben Yelverton",
+  "handle": "@DrBenYelverton",
+  "expect": "Yelverton"
+ },
+ {
+  "name": "Doc Schuster",
+  "handle": "@DocSchuster",
+  "expect": "Schuster",
+  "top": 300
  }
 ]

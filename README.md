@@ -49,6 +49,9 @@ Summer of Math Exposition entries are limited to the 120 most-watched per year, 
 every course and each channel's top videos), so the home page opens at once; the rest sits in `catalog/part-N.json`
 and loads in the background. Search, Browse and channel pages wait for it with a progress note.
 
+**New channels by handle:** an entry with a `handle` and no `id` is looked up on the next run and used only if the
+channel's name matches its `expect` pattern; the run log prints the permanent channel id to pin in `channels.json`.
+
 **Long first runs:** each site gets a 140-minute budget per run (`--time-budget`). Lists it doesn't reach in time are
 fetched on the next run, so a run that adds many new sources can take a run or two to fill in completely.
 
