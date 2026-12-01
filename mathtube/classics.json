@@ -1,0 +1,308 @@
+{
+ "intro": "Landmark results of mathematics: what was proved and when, the original papers, the best explainers here, and the research talks that build on them. Where Lean's Mathlib tracks a result, its machine-checked status is shown.",
+ "items": [
+  {
+   "slug": "fermats-last-theorem",
+   "title": "Fermat's Last Theorem",
+   "when": "Stated 1637 · proved 1994–95",
+   "status": "Proved",
+   "summary": "No three positive whole numbers satisfy aⁿ + bⁿ = cⁿ for any n greater than 2. Fermat claimed a proof in a margin; it took 358 years. Andrew Wiles proved it by establishing enough of the modularity conjecture for elliptic curves, completing the argument with Richard Taylor after a gap was found in his 1993 announcement.",
+   "people": "Pierre de Fermat; Andrew Wiles; Richard Taylor",
+   "papers": [
+    {
+     "label": "Wiles, Modular elliptic curves and Fermat's Last Theorem, Annals of Mathematics (1995)",
+     "url": "https://doi.org/10.2307/2118559",
+     "expect": [
+      "modular elliptic curves"
+     ]
+    },
+    {
+     "label": "Taylor & Wiles, Ring-theoretic properties of certain Hecke algebras, Annals of Mathematics (1995)",
+     "url": "https://doi.org/10.2307/2118560",
+     "expect": [
+      "hecke"
+     ]
+    }
+   ],
+   "explainers": [
+    "qiNcEguuFSA",
+    "nUN4NDVIfVI",
+    "ua1K3Eo2PQc",
+    "ulFWFhWujx4"
+   ],
+   "re": "fermat'?s last theorem|\\bwiles\\b|taylor.wiles|modularity (theorem|lifting)",
+   "kw": "Fermat's Last Theorem, Wiles, modularity",
+   "topics": [
+    "number-theory"
+   ],
+   "mathlib": "100:33"
+  },
+  {
+   "slug": "poincare-conjecture",
+   "title": "The Poincaré conjecture",
+   "when": "Posed 1904 · proved 2002–03",
+   "status": "Proved",
+   "summary": "Every closed three-dimensional shape in which any loop can be shrunk to a point is a (deformed) three-dimensional sphere. Grigori Perelman proved it, and Thurston's broader geometrization conjecture, using Richard Hamilton's Ricci flow with surgery. He declined both the 2006 Fields Medal and the Clay Millennium Prize.",
+   "people": "Henri Poincaré; Richard Hamilton; Grigori Perelman",
+   "papers": [
+    {
+     "label": "Hamilton, Three-manifolds with positive Ricci curvature, J. Differential Geometry (1982)",
+     "url": "https://doi.org/10.4310/jdg/1214436922",
+     "expect": [
+      "ricci curvature"
+     ]
+    },
+    {
+     "label": "Perelman, The entropy formula for the Ricci flow and its geometric applications (2002)",
+     "url": "https://arxiv.org/abs/math/0211159",
+     "expect": [
+      "entropy formula"
+     ]
+    },
+    {
+     "label": "Perelman, Ricci flow with surgery on three-manifolds (2003)",
+     "url": "https://arxiv.org/abs/math/0303109",
+     "expect": [
+      "surgery"
+     ]
+    },
+    {
+     "label": "Perelman, Finite extinction time for the solutions to the Ricci flow on certain three-manifolds (2003)",
+     "url": "https://arxiv.org/abs/math/0307245",
+     "expect": [
+      "extinction"
+     ]
+    }
+   ],
+   "explainers": [
+    "GItmC9lxeco",
+    "PwRl5W-whTs",
+    "VGHY1bGBz_c",
+    "60X5M1FhmUc"
+   ],
+   "re": "poincar[eé] conjecture|perelman|ricci flow|geometri[sz]ation",
+   "kw": "Poincaré conjecture, Perelman, Ricci flow",
+   "topics": [
+    "topology"
+   ]
+  },
+  {
+   "slug": "four-color-theorem",
+   "title": "The four color theorem",
+   "when": "Posed 1852 · proved 1976",
+   "status": "Proved (computer-assisted)",
+   "summary": "Any map can be colored with four colors so that no two neighboring regions share a color. Kenneth Appel and Wolfgang Haken proved it in 1976 with a large computer check, the first major theorem proved that way; Robertson, Sanders, Seymour and Thomas gave a simpler proof in 1997, and Georges Gonthier checked one completely in the Coq proof assistant in 2005.",
+   "people": "Francis Guthrie; Kenneth Appel; Wolfgang Haken; Georges Gonthier",
+   "papers": [
+    {
+     "label": "Appel & Haken, Every planar map is four colorable. Part I: Discharging, Illinois J. Math. (1977)",
+     "url": "https://doi.org/10.1215/ijm/1256049011",
+     "expect": [
+      "four colorable"
+     ]
+    },
+    {
+     "label": "Robertson, Sanders, Seymour & Thomas, The four-colour theorem, J. Combinatorial Theory B (1997)",
+     "url": "https://doi.org/10.1006/jctb.1997.1750",
+     "expect": [
+      "four-colour"
+     ]
+    },
+    {
+     "label": "Gonthier, Formal proof — the four-color theorem, Notices of the AMS (2008)",
+     "url": "https://www.ams.org/notices/200811/tx081101382p.pdf",
+     "expect": []
+    }
+   ],
+   "explainers": [
+    "NgbK43jB4rQ",
+    "42-ws3bkrKM",
+    "fPVXBurxfU8"
+   ],
+   "re": "four.colou?r|graph colou?ring",
+   "kw": "four color theorem, graph coloring",
+   "topics": [
+    "topology",
+    "puzzles"
+   ],
+   "mathlib": "100:32"
+  },
+  {
+   "slug": "godel-incompleteness",
+   "title": "Gödel's incompleteness theorems",
+   "when": "1931",
+   "status": "Proved",
+   "summary": "Any consistent formal system strong enough to do basic arithmetic contains true statements it cannot prove, and cannot prove its own consistency. Gödel's result ended Hilbert's hope of a complete, provably consistent foundation for all of mathematics.",
+   "people": "Kurt Gödel",
+   "papers": [
+    {
+     "label": "Gödel, Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I, Monatshefte (1931)",
+     "url": "https://doi.org/10.1007/BF01700692",
+     "expect": [
+      "unentscheidbare"
+     ]
+    }
+   ],
+   "explainers": [
+    "O4ndIDcDSGc",
+    "9GjCIU_ZHIo",
+    "mccoBBf0VDM"
+   ],
+   "re": "g[oö]del|incompleteness",
+   "kw": "Gödel, incompleteness",
+   "topics": [
+    "logic-proof"
+   ],
+   "mathlib": "100:6"
+  },
+  {
+   "slug": "prime-number-theorem",
+   "title": "The prime number theorem",
+   "when": "Conjectured c. 1800 · proved 1896",
+   "status": "Proved",
+   "summary": "Among numbers up to x, about 1 in ln x is prime. Gauss and Legendre guessed it from tables; Jacques Hadamard and Charles de la Vallée Poussin independently proved it in 1896 using Riemann's zeta function.",
+   "people": "Carl Friedrich Gauss; Adrien-Marie Legendre; Jacques Hadamard; Charles de la Vallée Poussin",
+   "papers": [
+    {
+     "label": "Hadamard, Sur la distribution des zéros de la fonction ζ(s) et ses conséquences arithmétiques, Bull. SMF (1896)",
+     "url": "http://www.numdam.org/item/BSMF_1896__24__199_1/",
+     "expect": []
+    }
+   ],
+   "explainers": [
+    "TxuIK_Rg0lI",
+    "Mn2LeGAolAw",
+    "AqUpIO8MGQU"
+   ],
+   "re": "(?<!a )prime number theorem|zero.free region|distribution of primes",
+   "kw": "prime number theorem",
+   "topics": [
+    "number-theory"
+   ],
+   "mathlib": "100:5"
+  },
+  {
+   "slug": "riemann-hypothesis",
+   "title": "The Riemann hypothesis",
+   "when": "Posed 1859",
+   "status": "Open (a Clay Millennium Prize problem)",
+   "summary": "All non-trivial zeros of the Riemann zeta function lie on the line with real part 1/2. If true, it pins down how regularly the primes are spread out. It is still unproved; weaker results keep improving, including a 'quasi-Riemann hypothesis' proved with AI help in 2026 (see the Quanta link below).",
+   "people": "Bernhard Riemann",
+   "papers": [
+    {
+     "label": "Riemann's 1859 paper, On the Number of Primes Less Than a Given Magnitude (Wikipedia, with links to the original and translations)",
+     "url": "https://en.wikipedia.org/wiki/On_the_Number_of_Primes_Less_Than_a_Given_Magnitude",
+     "expect": []
+    },
+    {
+     "label": "Quanta Magazine, AI Proved the Quasi-Riemann Hypothesis. What Happens Now? (October 2026)",
+     "url": "https://www.quantamagazine.org/ai-proved-the-quasi-riemann-hypothesis-what-happens-now-20261019/",
+     "expect": []
+    }
+   ],
+   "explainers": [
+    "zlm1aajH6gY",
+    "d6c6uIyieoo",
+    "rGo2hsoJSbo",
+    "VTveQ1ndH1c"
+   ],
+   "re": "riemann hypothesis|zeros? of (the )?(riemann )?zeta|critical line",
+   "kw": "Riemann hypothesis, zeta zeros",
+   "topics": [
+    "number-theory",
+    "complex-numbers"
+   ]
+  },
+  {
+   "slug": "bounded-gaps-between-primes",
+   "title": "Bounded gaps between primes",
+   "when": "2013–14",
+   "status": "Proved (twin prime conjecture still open)",
+   "summary": "Yitang Zhang proved in 2013 that infinitely many pairs of primes differ by at most 70 million, the first finite bound ever. James Maynard (and independently Terence Tao) found a simpler method, and the online Polymath project brought the bound down to 246. The twin prime conjecture, a gap of 2, remains open.",
+   "people": "Yitang Zhang; James Maynard; Terence Tao; Polymath8",
+   "papers": [
+    {
+     "label": "Zhang, Bounded gaps between primes, Annals of Mathematics (2014)",
+     "url": "https://doi.org/10.4007/annals.2014.179.3.7",
+     "expect": [
+      "bounded gaps"
+     ]
+    },
+    {
+     "label": "Maynard, Small gaps between primes, Annals of Mathematics (2015)",
+     "url": "https://doi.org/10.4007/annals.2015.181.1.7",
+     "expect": [
+      "small gaps"
+     ]
+    },
+    {
+     "label": "D.H.J. Polymath, Variants of the Selberg sieve, and bounded intervals containing many primes (2014)",
+     "url": "https://doi.org/10.1186/s40687-014-0012-7",
+     "expect": [
+      "selberg sieve"
+     ]
+    }
+   ],
+   "explainers": [
+    "QA4PJ1TfO2s",
+    "QKHKD8bRAro",
+    "n4gmYjyI3vo",
+    "d68TJ4CsIKU",
+    "HUiSkxCGhCk"
+   ],
+   "re": "(bounded|small) gaps between primes|twin primes?|prime gaps?|selberg sieve",
+   "kw": "prime gaps, twin primes",
+   "topics": [
+    "number-theory"
+   ]
+  },
+  {
+   "slug": "sphere-packing",
+   "title": "Sphere packing: Kepler, and dimensions 8 and 24",
+   "when": "Kepler 1611 · proved 1998–2005 · dimensions 8 and 24 in 2016",
+   "status": "Proved in dimensions 3, 8 and 24",
+   "summary": "Kepler guessed that stacking oranges the grocer's way is the densest packing of equal balls. Thomas Hales proved it with a huge computer search, later checked completely by computer (Flyspeck). In 2016 Maryna Viazovska found the densest packing in 8 dimensions, and with colleagues in 24, using modular forms; she received the Fields Medal in 2022.",
+   "people": "Johannes Kepler; Thomas Hales; Maryna Viazovska; Henry Cohn; Abhinav Kumar; Stephen D. Miller; Danylo Radchenko",
+   "papers": [
+    {
+     "label": "Hales, A proof of the Kepler conjecture, Annals of Mathematics (2005)",
+     "url": "https://doi.org/10.4007/annals.2005.162.1065",
+     "expect": [
+      "kepler"
+     ]
+    },
+    {
+     "label": "Hales et al., A formal proof of the Kepler conjecture, Forum of Mathematics, Pi (2017)",
+     "url": "https://doi.org/10.1017/fmp.2017.1",
+     "expect": [
+      "formal proof"
+     ]
+    },
+    {
+     "label": "Viazovska, The sphere packing problem in dimension 8, Annals of Mathematics (2017)",
+     "url": "https://doi.org/10.4007/annals.2017.185.3.7",
+     "expect": [
+      "dimension 8"
+     ]
+    },
+    {
+     "label": "Cohn, Kumar, Miller, Radchenko, Viazovska, The sphere packing problem in dimension 24, Annals of Mathematics (2017)",
+     "url": "https://doi.org/10.4007/annals.2017.185.3.8",
+     "expect": [
+      "dimension 24"
+     ]
+    }
+   ],
+   "explainers": [
+    "3inLMXcetUA",
+    "UKwHX3XFfcc",
+    "xALXm2XHDWc"
+   ],
+   "re": "sphere.packing|kepler conjecture|viazovska|\\be8 lattice|leech lattice",
+   "kw": "sphere packing, Kepler, Viazovska",
+   "topics": [
+    "geometry"
+   ]
+  }
+ ]
+}

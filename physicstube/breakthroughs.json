@@ -1,0 +1,300 @@
+{
+ "intro": "Each December Quanta Magazine picks the year's biggest breakthroughs in physics and explains them in a video. Here they are, year by year, with the papers behind them and the talks and explainers on PhysicsTube about the same results.",
+ "years": [
+  {
+   "year": 2025,
+   "video": "CPoQkE9KaAY",
+   "review": "https://www.quantamagazine.org/the-year-in-physics-20251217/",
+   "items": [
+    {
+     "slug": "little-red-dots",
+     "title": "A 'naked' black hole in the early universe",
+     "summary": "The James Webb Space Telescope found a lone black hole about 50 million times the Sun's mass in the very early universe, apparently without a galaxy around it, a challenge to the idea that black holes grow only inside galaxies.",
+     "who": "",
+     "quanta": "https://www.quantamagazine.org/a-single-naked-black-hole-rewrites-the-history-of-the-universe-20250912/",
+     "papers": [
+      {
+       "label": "Associated paper (2025)",
+       "url": "https://arxiv.org/abs/2508.21748",
+       "expect": []
+      }
+     ],
+     "re": "little red dots?|direct.collapse black holes?|naked black hole",
+     "kw": "little red dots, early black holes"
+    },
+    {
+     "slug": "dark-energy-2025",
+     "title": "Dark energy looks weaker than before",
+     "summary": "A second, larger map from the Dark Energy Spectroscopic Instrument strengthened the hint that dark energy, which drives the universe's accelerating expansion, has weakened over billions of years; not yet a discovery.",
+     "who": "DESI collaboration",
+     "quanta": "https://www.quantamagazine.org/is-dark-energy-getting-weaker-new-evidence-strengthens-the-case-20250319/",
+     "papers": [
+      {
+       "label": "DESI DR2 results (2025)",
+       "url": "https://arxiv.org/abs/2503.14738",
+       "expect": [
+        "desi"
+       ]
+      }
+     ],
+     "re": "\\bdesi\\b|dark energy spectroscopic|evolving dark energy|dynamical dark energy|dark energy .{0,20}(weaken|chang)",
+     "kw": "DESI, evolving dark energy"
+    },
+    {
+     "slug": "earth-core-leak",
+     "title": "Earth's core may be leaking upward",
+     "summary": "Traces in volcanic rocks suggest material from Earth's metal core reaches the surface, so the deep interior may be more connected than geophysicists thought.",
+     "who": "",
+     "quanta": "https://www.quantamagazine.org/earths-core-appears-to-be-leaking-up-and-out-of-earths-surface-20250804/",
+     "papers": [
+      {
+       "label": "Nature (2024)",
+       "url": "https://www.nature.com/articles/s41586-024-08322-y",
+       "expect": []
+      },
+      {
+       "label": "Nature (2025)",
+       "url": "https://www.nature.com/articles/s41586-025-09003-0",
+       "expect": []
+      }
+     ],
+     "re": "earth'?s (inner )?core|core.mantle|inner core",
+     "kw": "Earth's core"
+    }
+   ]
+  },
+  {
+   "year": 2024,
+   "video": "UhG56kltfP4",
+   "review": "https://www.quantamagazine.org/the-year-in-physics-20241217/",
+   "items": [
+    {
+     "slug": "dark-energy-2024",
+     "title": "A hint that dark energy is weakening",
+     "summary": "The largest 3D map of the cosmos so far, from DESI, hinted that dark energy may be changing over time rather than being a cosmological constant.",
+     "who": "DESI collaboration",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20241217/",
+     "papers": [
+      {
+       "label": "DESI 2024 VI: cosmological constraints from BAO",
+       "url": "https://arxiv.org/abs/2404.03002",
+       "expect": [
+        "desi"
+       ]
+      }
+     ],
+     "re": "\\bdesi\\b|dark energy spectroscopic|evolving dark energy|dynamical dark energy|dark energy .{0,20}(weaken|chang)",
+     "kw": "DESI, evolving dark energy"
+    },
+    {
+     "slug": "supersolid-vortices",
+     "title": "Quantum tornadoes in a supersolid",
+     "summary": "Physicists in Innsbruck stirred a supersolid, a paradoxical phase that is both crystal and frictionless fluid, and imaged the tiny vortices that confirm its superfluid side. The phase may also exist inside neutron stars.",
+     "who": "Francesca Ferlaino's group",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20241217/",
+     "papers": [
+      {
+       "label": "Observation of vortices in a dipolar supersolid (2024)",
+       "url": "https://arxiv.org/abs/2403.18510",
+       "expect": [
+        "supersolid"
+       ]
+      }
+     ],
+     "re": "supersolids?",
+     "kw": "supersolids"
+    },
+    {
+     "slug": "surfaceology",
+     "title": "A geometry for particle collisions: 'surfaceology'",
+     "summary": "A decade after the amplituhedron, physicists found a new geometric way to compute how particles scatter, by counting curves on surfaces, which reproduces the results of Feynman diagrams more directly.",
+     "who": "Nima Arkani-Hamed, Carolina Figueiredo and collaborators",
+     "quanta": "https://www.quantamagazine.org/physicists-reveal-a-quantum-geometry-that-exists-outside-of-space-and-time-20240925/",
+     "papers": [
+      {
+       "label": "All loop scattering as a counting problem (2023)",
+       "url": "https://arxiv.org/abs/2309.15913",
+       "expect": [
+        "counting"
+       ]
+      }
+     ],
+     "re": "surfaceology|amplituhedron|positive geometr|all.loop scattering|curve integral",
+     "kw": "surfaceology, amplituhedron"
+    }
+   ]
+  },
+  {
+   "year": 2023,
+   "video": "580V0wRl1Lo",
+   "review": "https://www.quantamagazine.org/the-biggest-discoveries-in-physics-in-2023-20231221/",
+   "items": [
+    {
+     "slug": "gw-background",
+     "title": "The gravitational-wave background",
+     "summary": "Timing the clockwork pulses of dozens of pulsars for 15 years, astronomers found evidence for a background hum of low-frequency gravitational waves, likely from pairs of supermassive black holes.",
+     "who": "NANOGrav and other pulsar-timing arrays",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-physics-in-2023-20231221/",
+     "papers": [
+      {
+       "label": "NANOGrav 15-year data set (2023)",
+       "url": "https://arxiv.org/abs/2306.16213",
+       "expect": [
+        "nanograv"
+       ]
+      }
+     ],
+     "re": "nanograv|pulsar timing|gravitational.wave background|nanohertz",
+     "kw": "pulsar timing, gravitational-wave background"
+    },
+    {
+     "slug": "energy-teleportation",
+     "title": "Teleporting energy in the lab",
+     "summary": "Using a quantum computer, a physicist demonstrated 'quantum energy teleportation': using entanglement and a classical message to let energy be extracted at a distant spot.",
+     "who": "Kazuki Ikeda",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-physics-in-2023-20231221/",
+     "papers": [
+      {
+       "label": "Ikeda (2023)",
+       "url": "https://arxiv.org/abs/2301.02666",
+       "expect": [
+        "energy teleportation"
+       ]
+      }
+     ],
+     "re": "energy teleportation",
+     "kw": "quantum energy teleportation"
+    },
+    {
+     "slug": "jwst-early-galaxies",
+     "title": "Surprisingly early, bright galaxies",
+     "summary": "The James Webb Space Telescope saw galaxies that look too bright and mature for so soon after the Big Bang, puzzling cosmologists.",
+     "who": "",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-physics-in-2023-20231221/",
+     "papers": [
+      {
+       "label": "Labbé et al. (2022–23)",
+       "url": "https://arxiv.org/abs/2207.12446",
+       "expect": [
+        "massive galaxies"
+       ]
+      }
+     ],
+     "re": "(jwst|james webb|webb telescope).{0,60}galax|galax.{0,60}(jwst|james webb)|early galaxies",
+     "kw": "JWST, early galaxies"
+    }
+   ]
+  },
+  {
+   "year": 2021,
+   "video": "FMM7GWnAv0A",
+   "review": "https://www.quantamagazine.org/the-year-in-physics-20211222/",
+   "items": [
+    {
+     "slug": "muon-g-2",
+     "title": "The muon's magnetism defies the Standard Model?",
+     "summary": "Fermilab's Muon g−2 experiment measured the muon's magnetic moment and confirmed an earlier mismatch with the Standard Model prediction, a possible sign of new physics; later theory work has since narrowed the gap.",
+     "who": "Muon g−2 collaboration",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20211222/",
+     "papers": [
+      {
+       "label": "Muon g−2 collaboration (2021)",
+       "url": "https://arxiv.org/abs/2104.03281",
+       "expect": [
+        "muon"
+       ]
+      }
+     ],
+     "re": "muon g.?2|muon'?s magnetic|anomalous magnetic moment",
+     "kw": "muon g−2"
+    },
+    {
+     "slug": "time-crystal",
+     "title": "A time crystal on a quantum computer",
+     "summary": "Physicists used Google's quantum processor to create a time crystal: a phase of matter that keeps changing in a repeating pattern forever without absorbing energy.",
+     "who": "Google Quantum AI and collaborators",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20211222/",
+     "papers": [
+      {
+       "label": "Time-crystalline eigenstate order on a quantum processor",
+       "url": "https://arxiv.org/abs/2107.13571",
+       "expect": [
+        "time-crystalline"
+       ]
+      }
+     ],
+     "re": "time crystals?",
+     "kw": "time crystals"
+    },
+    {
+     "slug": "erosita-bubbles",
+     "title": "Giant bubbles above and below the Milky Way",
+     "summary": "An X-ray survey revealed enormous bubbles of hot gas towering tens of thousands of light-years above and below the galaxy's disk.",
+     "who": "eROSITA team",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20211222/",
+     "papers": [
+      {
+       "label": "Predehl et al. (2020)",
+       "url": "https://arxiv.org/abs/2012.05840",
+       "expect": [
+        "bubbles"
+       ]
+      }
+     ],
+     "re": "erosita|fermi bubbles",
+     "kw": "eROSITA bubbles, Fermi bubbles"
+    }
+   ]
+  },
+  {
+   "year": 2020,
+   "video": "D0-JbxX209g",
+   "review": "https://www.quantamagazine.org/the-year-in-physics-20201223/",
+   "items": [
+    {
+     "slug": "information-paradox",
+     "title": "Progress on the black hole information paradox",
+     "summary": "Two teams calculated that information must escape an evaporating black hole, reproducing the 'Page curve' with new ideas (islands, replica wormholes), even though how it escapes is still unknown.",
+     "who": "Geoff Penington; Ahmed Almheiri, Netta Engelhardt, Donald Marolf, Henry Maxfield; and others",
+     "quanta": "https://www.quantamagazine.org/the-year-in-physics-20201223/",
+     "papers": [
+      {
+       "label": "Penington (2019)",
+       "url": "https://arxiv.org/abs/1905.08255",
+       "expect": [
+        "entanglement wedge"
+       ]
+      },
+      {
+       "label": "Almheiri, Engelhardt, Marolf, Maxfield (2019)",
+       "url": "https://arxiv.org/abs/1905.08762",
+       "expect": [
+        "entropy"
+       ]
+      }
+     ],
+     "re": "information paradox|page curve|replica wormholes?|black hole information|entanglement islands?",
+     "kw": "black hole information paradox, Page curve"
+    },
+    {
+     "slug": "frb-magnetar",
+     "title": "The source of fast radio bursts",
+     "summary": "A burst of radio waves from a magnetar in our own galaxy showed that these highly magnetized dead stars can produce fast radio bursts, a long-standing cosmic mystery.",
+     "who": "CHIME/FRB and STARE2 teams",
+     "quanta": "https://www.quantamagazine.org/a-surprise-discovery-shows-magnetars-create-fast-radio-bursts-20200611/",
+     "papers": [
+      {
+       "label": "CHIME/FRB collaboration (2020)",
+       "url": "https://arxiv.org/abs/2005.10324",
+       "expect": [
+        "radio burst"
+       ]
+      }
+     ],
+     "re": "fast radio bursts?|\\bfrbs?\\b",
+     "kw": "fast radio bursts"
+    }
+   ]
+  }
+ ]
+}

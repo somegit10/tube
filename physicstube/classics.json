@@ -1,0 +1,397 @@
+{
+ "intro": "Landmark discoveries in physics: what was found and when, the original papers, the best explainers here, and the research talks that build on them.",
+ "items": [
+  {
+   "slug": "higgs-boson",
+   "title": "The Higgs boson",
+   "when": "Predicted 1964 · discovered 2012",
+   "status": "Discovered (Nobel Prize 2013)",
+   "summary": "In 1964 several physicists showed how a field filling space could give particles mass without breaking the symmetries of the theory. Its particle, the Higgs boson, was the last missing piece of the Standard Model until the ATLAS and CMS experiments at CERN's Large Hadron Collider announced its discovery on 4 July 2012. François Englert and Peter Higgs shared the 2013 Nobel Prize.",
+   "people": "François Englert; Robert Brout; Peter Higgs; Gerald Guralnik; Carl Hagen; Tom Kibble; ATLAS and CMS",
+   "papers": [
+    {
+     "label": "Englert & Brout, Broken symmetry and the mass of gauge vector mesons, PRL (1964)",
+     "url": "https://doi.org/10.1103/PhysRevLett.13.321",
+     "expect": [
+      "broken symmetry"
+     ]
+    },
+    {
+     "label": "Higgs, Broken symmetries and the masses of gauge bosons, PRL (1964)",
+     "url": "https://doi.org/10.1103/PhysRevLett.13.508",
+     "expect": [
+      "broken symmetries"
+     ]
+    },
+    {
+     "label": "Guralnik, Hagen & Kibble, Global conservation laws and massless particles, PRL (1964)",
+     "url": "https://doi.org/10.1103/PhysRevLett.13.585",
+     "expect": [
+      "conservation laws"
+     ]
+    },
+    {
+     "label": "ATLAS, Observation of a new particle in the search for the Standard Model Higgs boson, Phys. Lett. B (2012)",
+     "url": "https://doi.org/10.1016/j.physletb.2012.08.020",
+     "expect": [
+      "observation of a new particle"
+     ]
+    },
+    {
+     "label": "CMS, Observation of a new boson at a mass of 125 GeV, Phys. Lett. B (2012)",
+     "url": "https://doi.org/10.1016/j.physletb.2012.08.021",
+     "expect": [
+      "observation of a new boson"
+     ]
+    }
+   ],
+   "explainers": [
+    "kixAljyfdqU",
+    "G0Q4UAiKacw",
+    "RIg1Vh7uPyw",
+    "6guXMfg88Z8",
+    "npYo7ee_fr0"
+   ],
+   "re": "higgs",
+   "kw": "Higgs",
+   "topics": [
+    "particles-fields"
+   ]
+  },
+  {
+   "slug": "gravitational-waves",
+   "title": "Gravitational waves",
+   "when": "Predicted 1916 · detected 2015",
+   "status": "Detected (Nobel Prizes 1993 and 2017)",
+   "summary": "Einstein's general relativity predicts ripples in spacetime. The Hulse–Taylor binary pulsar (found 1974) showed an orbit shrinking exactly as wave emission predicts. On 14 September 2015 the LIGO detectors caught waves from two merging black holes directly; in 2017 a neutron-star merger was seen in both gravitational waves and light. Rainer Weiss, Barry Barish and Kip Thorne shared the 2017 Nobel Prize.",
+   "people": "Albert Einstein; Russell Hulse; Joseph Taylor; Rainer Weiss; Barry Barish; Kip Thorne; LIGO and Virgo",
+   "papers": [
+    {
+     "label": "Hulse & Taylor, Discovery of a pulsar in a binary system, ApJ Letters (1975)",
+     "url": "https://doi.org/10.1086/181708",
+     "expect": [
+      "binary system"
+     ]
+    },
+    {
+     "label": "LIGO & Virgo, Observation of gravitational waves from a binary black hole merger, PRL (2016)",
+     "url": "https://doi.org/10.1103/PhysRevLett.116.061102",
+     "expect": [
+      "observation of gravitational waves"
+     ]
+    },
+    {
+     "label": "LIGO & Virgo, GW170817: observation of gravitational waves from a binary neutron star inspiral, PRL (2017)",
+     "url": "https://doi.org/10.1103/PhysRevLett.119.161101",
+     "expect": [
+      "gw170817"
+     ]
+    }
+   ],
+   "explainers": [
+    "iphcyNWFD10",
+    "gw-i_VKd6Wo",
+    "YHS9g72npqA",
+    "EAyk2OsKvtU"
+   ],
+   "re": "gravitational waves?|\\bligo\\b|\\bvirgo\\b|binary black holes?|neutron star mergers?",
+   "kw": "gravitational waves, LIGO",
+   "topics": [
+    "general-relativity",
+    "black-holes"
+   ]
+  },
+  {
+   "slug": "bell-tests",
+   "title": "Bell's theorem and entanglement",
+   "when": "EPR 1935 · Bell 1964 · experiments 1972–2015",
+   "status": "Confirmed (Nobel Prize 2022)",
+   "summary": "Einstein, Podolsky and Rosen argued that quantum mechanics must be incomplete. John Bell showed that any 'local hidden variable' theory must obey limits that quantum mechanics breaks, turning philosophy into an experiment. Experiments by John Clauser, Alain Aspect and others, and loophole-free tests in 2015, sided with quantum mechanics. Aspect, Clauser and Anton Zeilinger shared the 2022 Nobel Prize.",
+   "people": "Albert Einstein; Boris Podolsky; Nathan Rosen; John Bell; John Clauser; Alain Aspect; Anton Zeilinger",
+   "papers": [
+    {
+     "label": "Einstein, Podolsky & Rosen, Can quantum-mechanical description of physical reality be considered complete?, Phys. Rev. (1935)",
+     "url": "https://doi.org/10.1103/PhysRev.47.777",
+     "expect": [
+      "quantum-mechanical description"
+     ]
+    },
+    {
+     "label": "Bell, On the Einstein Podolsky Rosen paradox, Physics (1964)",
+     "url": "https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195",
+     "expect": [
+      "einstein podolsky rosen"
+     ]
+    },
+    {
+     "label": "Aspect, Dalibard & Roger, Experimental test of Bell's inequalities using time-varying analyzers, PRL (1982)",
+     "url": "https://doi.org/10.1103/PhysRevLett.49.1804",
+     "expect": [
+      "time-varying analyzers"
+     ]
+    },
+    {
+     "label": "Hensen et al., Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres, Nature (2015)",
+     "url": "https://doi.org/10.1038/nature15759",
+     "expect": [
+      "loophole-free"
+     ]
+    }
+   ],
+   "explainers": [
+    "zcqZHYo7ONs",
+    "ZuvK-od647c",
+    "f72whGQ31Wg",
+    "US7fEkBsy4A"
+   ],
+   "re": "bell'?s (theorem|inequalit)|bell tests?|\\bepr\\b|non.?locality|entanglement",
+   "kw": "Bell's theorem, entanglement",
+   "topics": [
+    "quantum-mechanics",
+    "foundations"
+   ]
+  },
+  {
+   "slug": "accelerating-universe",
+   "title": "The accelerating universe (dark energy)",
+   "when": "1998",
+   "status": "Discovered (Nobel Prize 2011)",
+   "summary": "Two teams measuring distant exploding stars (type Ia supernovae) found in 1998 that the universe's expansion is speeding up, not slowing down. The cause, called dark energy, makes up most of the universe's energy and is still unexplained. Saul Perlmutter, Brian Schmidt and Adam Riess shared the 2011 Nobel Prize. (Recent hints that dark energy is weakening are on the Breakthroughs page.)",
+   "people": "Saul Perlmutter; Brian Schmidt; Adam Riess; the Supernova Cosmology Project and High-z Supernova Search Team",
+   "papers": [
+    {
+     "label": "Riess et al., Observational evidence from supernovae for an accelerating universe and a cosmological constant, AJ (1998)",
+     "url": "https://doi.org/10.1086/300499",
+     "expect": [
+      "accelerating universe"
+     ]
+    },
+    {
+     "label": "Perlmutter et al., Measurements of Ω and Λ from 42 high-redshift supernovae, ApJ (1999)",
+     "url": "https://doi.org/10.1086/307221",
+     "expect": [
+      "high-redshift supernovae"
+     ]
+    }
+   ],
+   "explainers": [
+    "v6o2bUPdxV0",
+    "UwYSWAlAewc",
+    "RUE_LUqcTvM",
+    "-4PayaEgEZc"
+   ],
+   "re": "dark energy|cosmological constant|accelerat\\w* (universe|expansion)",
+   "kw": "dark energy, cosmological constant",
+   "topics": [
+    "cosmology"
+   ]
+  },
+  {
+   "slug": "cosmic-microwave-background",
+   "title": "The cosmic microwave background",
+   "when": "Discovered 1964–65",
+   "status": "Discovered (Nobel Prizes 1978 and 2006)",
+   "summary": "Arno Penzias and Robert Wilson found a faint microwave glow coming from every direction: the cooled light of the hot early universe, strong evidence for the Big Bang. COBE later showed its spectrum is a near-perfect black body and found its tiny ripples, the seeds of galaxies.",
+   "people": "Arno Penzias; Robert Wilson; Robert Dicke; John Mather; George Smoot",
+   "papers": [
+    {
+     "label": "Penzias & Wilson, A measurement of excess antenna temperature at 4080 Mc/s, ApJ (1965)",
+     "url": "https://doi.org/10.1086/148307",
+     "expect": [
+      "excess antenna temperature"
+     ]
+    },
+    {
+     "label": "Dicke, Peebles, Roll & Wilkinson, Cosmic black-body radiation, ApJ (1965)",
+     "url": "https://doi.org/10.1086/148306",
+     "expect": [
+      "black-body radiation"
+     ]
+    }
+   ],
+   "explainers": [
+    "3tCMd1ytvWg",
+    "C4CKtEQJGMY",
+    "P_deJsiCNSk",
+    "AYFDN2DSVgc"
+   ],
+   "re": "cosmic microwave background|\\bcmb\\b|\\bwmap\\b|planck (satellite|mission)",
+   "kw": "cosmic microwave background",
+   "topics": [
+    "cosmology"
+   ]
+  },
+  {
+   "slug": "black-hole-image",
+   "title": "The first images of black holes",
+   "when": "2019 (M87*) · 2022 (Sagittarius A*)",
+   "status": "Observed",
+   "summary": "The Event Horizon Telescope linked radio dishes around the world into an Earth-sized telescope and imaged the glowing ring around the black hole in galaxy M87, released on 10 April 2019; an image of the Milky Way's own black hole, Sagittarius A*, followed in 2022.",
+   "people": "Event Horizon Telescope collaboration",
+   "papers": [
+    {
+     "label": "EHT, First M87 Event Horizon Telescope results. I. The shadow of the supermassive black hole, ApJ Letters (2019)",
+     "url": "https://doi.org/10.3847/2041-8213/ab0ec7",
+     "expect": [
+      "m87"
+     ]
+    },
+    {
+     "label": "EHT, First Sagittarius A* Event Horizon Telescope results. I, ApJ Letters (2022)",
+     "url": "https://doi.org/10.3847/2041-8213/ac6674",
+     "expect": [
+      "sagittarius"
+     ]
+    }
+   ],
+   "explainers": [
+    "S_GVbuddri8",
+    "l29wCKkQpMg",
+    "ZACI3YZkEz0"
+   ],
+   "re": "event horizon telescope|\\bm87\\b|sgr ?a\\*|sagittarius a",
+   "kw": "Event Horizon Telescope, M87*",
+   "topics": [
+    "black-holes"
+   ]
+  },
+  {
+   "slug": "special-relativity",
+   "title": "Special relativity and E = mc²",
+   "when": "1905",
+   "status": "Established",
+   "summary": "In 1905 Albert Einstein showed that if the speed of light is the same for every observer, time and length must depend on motion, and that mass and energy are interchangeable (E = mc²).",
+   "people": "Albert Einstein; Hendrik Lorentz; Henri Poincaré; Hermann Minkowski",
+   "papers": [
+    {
+     "label": "Einstein, Zur Elektrodynamik bewegter Körper, Annalen der Physik (1905)",
+     "url": "https://doi.org/10.1002/andp.19053221004",
+     "expect": [
+      "elektrodynamik"
+     ]
+    },
+    {
+     "label": "Einstein, Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?, Annalen der Physik (1905)",
+     "url": "https://doi.org/10.1002/andp.19053231314",
+     "expect": [
+      "energieinhalt"
+     ]
+    }
+   ],
+   "explainers": [
+    "1rLWVZVWfdY",
+    "hTxWAQGgeQw",
+    "Rh0pYtQG5wI",
+    "Xo232kyTsO0",
+    "toGH5BdgRZ4"
+   ],
+   "re": "special relativity|lorentz (transformation|invariance)|time dilation|e\\s*=\\s*mc",
+   "kw": "special relativity",
+   "topics": [
+    "special-relativity"
+   ]
+  },
+  {
+   "slug": "neutrino-oscillations",
+   "title": "Neutrino oscillations",
+   "when": "1998–2002",
+   "status": "Discovered (Nobel Prize 2015)",
+   "summary": "Neutrinos change type as they travel, which is only possible if they have mass, something the original Standard Model did not allow. Super-Kamiokande saw it in neutrinos from the atmosphere (1998) and the Sudbury Neutrino Observatory resolved the missing solar neutrinos (2001–02). Takaaki Kajita and Arthur McDonald shared the 2015 Nobel Prize.",
+   "people": "Takaaki Kajita; Arthur McDonald; Super-Kamiokande; SNO",
+   "papers": [
+    {
+     "label": "Super-Kamiokande, Evidence for oscillation of atmospheric neutrinos, PRL (1998)",
+     "url": "https://doi.org/10.1103/PhysRevLett.81.1562",
+     "expect": [
+      "oscillation of atmospheric neutrinos"
+     ]
+    },
+    {
+     "label": "SNO, Direct evidence for neutrino flavor transformation from neutral-current interactions, PRL (2002)",
+     "url": "https://doi.org/10.1103/PhysRevLett.89.011301",
+     "expect": [
+      "neutrino flavor transformation"
+     ]
+    }
+   ],
+   "explainers": [
+    "7fgKBJDMO54",
+    "y7H1M5DQa6g",
+    "UY1QQr-PZOg"
+   ],
+   "re": "neutrino",
+   "kw": "neutrinos",
+   "topics": [
+    "particles-fields"
+   ]
+  },
+  {
+   "slug": "bose-einstein-condensate",
+   "title": "Bose–Einstein condensates",
+   "when": "Predicted 1924–25 · made 1995",
+   "status": "Created (Nobel Prize 2001)",
+   "summary": "Bose and Einstein predicted that very cold atoms of the right kind would pile into a single quantum state. In 1995 teams at JILA and MIT cooled atomic gases to billionths of a degree and saw it happen. Eric Cornell, Wolfgang Ketterle and Carl Wieman shared the 2001 Nobel Prize.",
+   "people": "Satyendra Nath Bose; Albert Einstein; Eric Cornell; Carl Wieman; Wolfgang Ketterle",
+   "papers": [
+    {
+     "label": "Anderson et al., Observation of Bose-Einstein condensation in a dilute atomic vapor, Science (1995)",
+     "url": "https://doi.org/10.1126/science.269.5221.198",
+     "expect": [
+      "bose-einstein condensation"
+     ]
+    },
+    {
+     "label": "Davis et al., Bose-Einstein condensation in a gas of sodium atoms, PRL (1995)",
+     "url": "https://doi.org/10.1103/PhysRevLett.75.3969",
+     "expect": [
+      "sodium atoms"
+     ]
+    }
+   ],
+   "explainers": [
+    "lBpxQdikm0w",
+    "GX-fFXbT0rY"
+   ],
+   "re": "bose.einstein condensat|\\bbecs?\\b|ultracold atoms?",
+   "kw": "Bose–Einstein condensates",
+   "topics": [
+    "matter",
+    "quantum-mechanics"
+   ]
+  },
+  {
+   "slug": "quantum-mechanics-1925",
+   "title": "The birth of quantum mechanics",
+   "when": "1925–26",
+   "status": "Established",
+   "summary": "In 1925 Werner Heisenberg found a new mechanics for atoms in which observable quantities don't commute (matrix mechanics); months later Erwin Schrödinger gave an equivalent theory based on a wave equation. Together they became modern quantum mechanics.",
+   "people": "Werner Heisenberg; Max Born; Pascual Jordan; Erwin Schrödinger; Paul Dirac",
+   "papers": [
+    {
+     "label": "Heisenberg, Über quantentheoretische Umdeutung kinematischer und mechanischer Beziehungen, Zeitschrift für Physik (1925)",
+     "url": "https://doi.org/10.1007/BF01328377",
+     "expect": [
+      "umdeutung"
+     ]
+    },
+    {
+     "label": "Schrödinger, Quantisierung als Eigenwertproblem (Erste Mitteilung), Annalen der Physik (1926)",
+     "url": "https://doi.org/10.1002/andp.19263840404",
+     "expect": [
+      "eigenwertproblem"
+     ]
+    }
+   ],
+   "explainers": [
+    "5hVmeOCJjOU",
+    "c-Q5r3THR3M",
+    "2WPA1L9uJqo"
+   ],
+   "re": "schr[oö]dinger equation|matrix mechanics|heisenberg|history of quantum|helgoland",
+   "kw": "Schrödinger equation, Heisenberg",
+   "topics": [
+    "quantum-mechanics"
+   ]
+  }
+ ]
+}

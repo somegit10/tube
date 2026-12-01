@@ -1,0 +1,348 @@
+{
+ "intro": "Each December Quanta Magazine picks the year's biggest breakthroughs in mathematics and explains them in a video. Here they are, year by year, with the papers behind them and the talks and explainers on MathTube about the same results.",
+ "years": [
+  {
+   "year": 2025,
+   "video": "hRpcWpAeWng",
+   "review": "https://www.quantamagazine.org/the-year-in-mathematics-20251218/",
+   "items": [
+    {
+     "slug": "hilbert-sixth",
+     "title": "Hilbert's sixth problem: from particles to fluids",
+     "summary": "Starting from Newton's laws for colliding particles, a team derived the Boltzmann equation and from it the equations of fluid flow, settling a major case of Hilbert's 1900 challenge to give physics an axiomatic footing.",
+     "who": "Yu Deng, Zaher Hani, Xiao Ma",
+     "quanta": "https://www.quantamagazine.org/epic-effort-to-ground-physics-in-math-opens-up-the-secrets-of-time-20250611/",
+     "papers": [
+      {
+       "label": "Deng, Hani, Ma (2025)",
+       "url": "https://arxiv.org/abs/2503.01800",
+       "expect": [
+        "hilbert"
+       ]
+      }
+     ],
+     "re": "hilbert'?s sixth|boltzmann equation|hydrodynamic limit",
+     "kw": "Hilbert's sixth problem, the Boltzmann equation"
+    },
+    {
+     "slug": "hyperbolic-spectral-gap",
+     "title": "Most hyperbolic surfaces have a large spectral gap",
+     "summary": "Extending Maryam Mirzakhani's work on random hyperbolic surfaces, two mathematicians showed that almost all large hyperbolic surfaces have a nearly optimal spectral gap, a key measure of how well connected a shape is.",
+     "who": "Nalini Anantharaman, Laura Monk",
+     "quanta": "https://www.quantamagazine.org/years-after-the-early-death-of-a-math-genius-her-ideas-gain-new-life-20250303/",
+     "papers": [
+      {
+       "label": "Anantharaman, Monk (2025)",
+       "url": "https://arxiv.org/abs/2502.12268",
+       "expect": [
+        "spectral gap"
+       ]
+      }
+     ],
+     "re": "random hyperbolic surfaces?|spectral gaps?.{0,40}hyperbolic|hyperbolic surfaces?.{0,40}spectral|mirzakhani",
+     "kw": "random hyperbolic surfaces, spectral gaps, Mirzakhani"
+    },
+    {
+     "slug": "kakeya-3d",
+     "title": "The Kakeya conjecture in three dimensions",
+     "summary": "A set that contains a unit line segment in every direction must still be 'full-dimensional': the three-dimensional Kakeya conjecture, open for decades, was proved.",
+     "who": "Hong Wang, Joshua Zahl",
+     "quanta": "https://www.quantamagazine.org/once-in-a-century-proof-settles-maths-kakeya-conjecture-20250314/",
+     "papers": [
+      {
+       "label": "Wang, Zahl (2025)",
+       "url": "https://arxiv.org/abs/2502.17655",
+       "expect": [
+        "kakeya"
+       ]
+      }
+     ],
+     "re": "kakeya",
+     "kw": "Kakeya"
+    }
+   ]
+  },
+  {
+   "year": 2024,
+   "video": "lwVSeXswWZY",
+   "review": "https://www.quantamagazine.org/the-year-in-math-20241216/",
+   "items": [
+    {
+     "slug": "sphere-packing-2024",
+     "title": "Denser sphere packings in high dimensions",
+     "summary": "Using random graphs instead of lattices, four mathematicians found sphere packings in high dimensions denser than any known before: the first big improvement on the general lower bound in about 75 years.",
+     "who": "Marcelo Campos, Matthew Jenssen, Marcus Michelen, Julian Sahasrabudhe",
+     "quanta": "https://www.quantamagazine.org/to-pack-spheres-tightly-mathematicians-throw-them-at-random-20240430/",
+     "papers": [
+      {
+       "label": "Campos, Jenssen, Michelen, Sahasrabudhe (2023)",
+       "url": "https://arxiv.org/abs/2312.10026",
+       "expect": [
+        "sphere packing"
+       ]
+      }
+     ],
+     "re": "sphere.packing|packing spheres|kissing numbers?",
+     "kw": "sphere packing"
+    },
+    {
+     "slug": "szemeredi-bounds",
+     "title": "Better bounds for Szemerédi's theorem",
+     "summary": "How large can a set of whole numbers be without containing evenly spaced patterns (arithmetic progressions)? Three mathematicians sharply improved the bounds for long progressions, the first big improvement since Timothy Gowers' bounds of 2001.",
+     "who": "James Leng, Ashwin Sah, Mehtaab Sawhney",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-20241216/",
+     "papers": [
+      {
+       "label": "Leng, Sah, Sawhney (2024)",
+       "url": "https://arxiv.org/abs/2402.17995",
+       "expect": [
+        "szemer"
+       ]
+      }
+     ],
+     "re": "szemer[eé]di|progression.free|sets? without .{0,30}progressions",
+     "kw": "Szemerédi's theorem, progression-free sets"
+    },
+    {
+     "slug": "geometric-langlands",
+     "title": "The geometric Langlands conjecture is proved",
+     "summary": "In about 800 pages across five papers, a team of nine mathematicians proved the geometric Langlands conjecture, a central part of the Langlands program connecting number theory, geometry and analysis.",
+     "who": "Dennis Gaitsgory, Sam Raskin and seven collaborators",
+     "quanta": "https://www.quantamagazine.org/monumental-proof-settles-geometric-langlands-conjecture-20240719/",
+     "papers": [
+      {
+       "label": "Proof of the geometric Langlands conjecture I (2024)",
+       "url": "https://arxiv.org/abs/2405.03599",
+       "expect": [
+        "langlands"
+       ]
+      }
+     ],
+     "re": "geometric langlands",
+     "kw": "geometric Langlands"
+    }
+   ]
+  },
+  {
+   "year": 2023,
+   "video": "4HHUGnHcDQw",
+   "review": "https://www.quantamagazine.org/the-biggest-discoveries-in-math-in-2023-20231222/",
+   "items": [
+    {
+     "slug": "ramsey-bound",
+     "title": "An exponential improvement for Ramsey numbers",
+     "summary": "Ramsey numbers measure how large a network must be before order (a clique or an anti-clique) is unavoidable. The upper bound improved exponentially, the first advance of its kind since the 1930s.",
+     "who": "Marcelo Campos, Simon Griffiths, Robert Morris, Julian Sahasrabudhe",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-math-in-2023-20231222/",
+     "papers": [
+      {
+       "label": "Campos, Griffiths, Morris, Sahasrabudhe (2023)",
+       "url": "https://arxiv.org/abs/2303.09521",
+       "expect": [
+        "ramsey"
+       ]
+      }
+     ],
+     "re": "ramsey (numbers?|theory|theorem)|diagonal ramsey",
+     "kw": "Ramsey numbers"
+    },
+    {
+     "slug": "aperiodic-monotile",
+     "title": "A single tile that never repeats",
+     "summary": "A hobbyist, David Smith, found the 'hat': one shape that tiles the plane but only in a pattern that never repeats. With collaborators he proved it, and soon after found a version (the 'spectre') that needs no mirror images.",
+     "who": "David Smith, Joseph Samuel Myers, Craig S. Kaplan, Chaim Goodman-Strauss",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-math-in-2023-20231222/",
+     "papers": [
+      {
+       "label": "Smith, Myers, Kaplan, Goodman-Strauss (2023)",
+       "url": "https://arxiv.org/abs/2303.10798",
+       "expect": [
+        "aperiodic monotile"
+       ]
+      }
+     ],
+     "re": "monotile|einstein (tile|problem)|aperiodic til|hat tile|spectre tile",
+     "kw": "aperiodic monotile, einstein tile"
+    },
+    {
+     "slug": "three-term-progressions",
+     "title": "Sets without three evenly spaced numbers",
+     "summary": "Two computer scientists dramatically improved the bound on how large a set of numbers can be with no three-term arithmetic progression, an old question going back to Erdős and Turán.",
+     "who": "Zander Kelley, Raghu Meka",
+     "quanta": "https://www.quantamagazine.org/the-biggest-discoveries-in-math-in-2023-20231222/",
+     "papers": [
+      {
+       "label": "Kelley, Meka (2023)",
+       "url": "https://arxiv.org/abs/2302.05537",
+       "expect": [
+        "arithmetic progressions"
+       ]
+      }
+     ],
+     "re": "kelley.{0,6}meka|three.term arithmetic|3.term arithmetic|3-?aps?\\b",
+     "kw": "three-term arithmetic progressions, Kelley–Meka"
+    }
+   ]
+  },
+  {
+   "year": 2022,
+   "video": "Nmgl78a02ys",
+   "review": "https://www.quantamagazine.org/the-year-in-math-20221222/",
+   "items": [
+    {
+     "slug": "interpolation",
+     "title": "The interpolation problem for curves",
+     "summary": "When can a curve of a given kind be drawn through any chosen set of points? Two mathematicians answered this centuries-old question for the important family of Brill–Noether curves.",
+     "who": "Eric Larson, Isabel Vogt",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-20221222/",
+     "papers": [
+      {
+       "label": "Larson, Vogt (2022)",
+       "url": "https://arxiv.org/abs/2201.09445",
+       "expect": [
+        "interpolation"
+       ]
+      }
+     ],
+     "re": "interpolation problem|brill.noether",
+     "kw": "interpolation problem, Brill–Noether"
+    },
+    {
+     "slug": "bubble-clusters",
+     "title": "The best shapes for clusters of bubbles",
+     "summary": "Which arrangement of several bubbles encloses given volumes with the least surface area? Two mathematicians proved the long-conjectured answer for clusters of three, four and five bubbles (in high enough dimensions).",
+     "who": "Emanuel Milman, Joe Neeman",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-20221222/",
+     "papers": [
+      {
+       "label": "Milman, Neeman (2022)",
+       "url": "https://arxiv.org/abs/2205.09102",
+       "expect": [
+        "bubble"
+       ]
+      }
+     ],
+     "re": "double bubble|triple bubble|quadruple bubble|bubble clusters?|multi.bubble|standard bubble",
+     "kw": "bubble clusters"
+    },
+    {
+     "slug": "kahn-kalai",
+     "title": "The Kahn–Kalai conjecture",
+     "summary": "A sweeping statement about when structure suddenly appears in random graphs and random sets (their 'thresholds') was proved in a short paper by two young mathematicians.",
+     "who": "Jinyoung Park, Huy Tuan Pham",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-20221222/",
+     "papers": [
+      {
+       "label": "Park, Pham (2022)",
+       "url": "https://arxiv.org/abs/2203.17207",
+       "expect": [
+        "kahn"
+       ]
+      }
+     ],
+     "re": "kahn.kalai|expectation threshold|park.{0,3}pham",
+     "kw": "Kahn–Kalai conjecture, thresholds"
+    }
+   ]
+  },
+  {
+   "year": 2021,
+   "video": "9uASADiYe_8",
+   "review": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20211223/",
+   "items": [
+    {
+     "slug": "kernel-machines",
+     "title": "Deep networks as kernel machines",
+     "summary": "Researchers showed that, in an idealized limit, deep neural networks behave like much simpler 'kernel machines', a step toward understanding how these black boxes learn.",
+     "who": "",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20211223/",
+     "papers": [],
+     "re": "kernel machines?|neural tangent kernel",
+     "kw": "kernel machines, neural tangent kernel"
+    },
+    {
+     "slug": "continuum-hypothesis",
+     "title": "New evidence on the size of the continuum",
+     "summary": "Two set theorists proved that one of two rival axioms for settling the continuum hypothesis (Martin's Maximum++) implies the other (Woodin's axiom (*)). Both predict exactly one size of infinity between the whole numbers and the real numbers.",
+     "who": "David Asperó, Ralf Schindler",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20211223/",
+     "papers": [
+      {
+       "label": "Asperó, Schindler, Annals of Mathematics (2021)",
+       "url": "https://doi.org/10.4007/annals.2021.193.3.3",
+       "expect": [
+        "martin",
+        "woodin"
+       ]
+      }
+     ],
+     "re": "continuum hypothesis|woodin|martin'?s maximum",
+     "kw": "continuum hypothesis, Woodin's axiom"
+    },
+    {
+     "slug": "liouville-quantum-gravity",
+     "title": "A rigorous 2D model of quantum gravity",
+     "summary": "In three landmark papers, mathematicians recast Polyakov's Liouville field theory, a two-dimensional model of quantum gravity, in fully rigorous terms and proved it works as physicists predicted.",
+     "who": "Colin Guillarmou, Antti Kupiainen, Rémi Rhodes, Vincent Vargas",
+     "quanta": "https://www.quantamagazine.org/mathematicians-prove-2d-version-of-quantum-gravity-really-works-20210617/",
+     "papers": [],
+     "re": "liouville (quantum gravity|theory|field theory|cft)|dozz",
+     "kw": "Liouville quantum gravity"
+    }
+   ]
+  },
+  {
+   "year": 2020,
+   "video": "HL7DEkXV_60",
+   "review": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20201223/",
+   "items": [
+    {
+     "slug": "mip-re",
+     "title": "MIP* = RE",
+     "summary": "A landmark proof in complexity theory showed that verifiers who question entangled quantum provers can check answers to an enormous class of problems; along the way it settled Tsirelson's problem in physics and refuted the Connes embedding conjecture in mathematics.",
+     "who": "Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20201223/",
+     "papers": [
+      {
+       "label": "Ji, Natarajan, Vidick, Wright, Yuen (2020)",
+       "url": "https://arxiv.org/abs/2001.04383",
+       "expect": [
+        "mip"
+       ]
+      }
+     ],
+     "re": "mip\\s*\\*|connes embedding|tsirelson",
+     "kw": "MIP* = RE, Connes embedding"
+    },
+    {
+     "slug": "conway-knot",
+     "title": "The Conway knot is not slice",
+     "summary": "A graduate student settled a decades-old question about John Conway's 11-crossing knot, showing it is not 'slice', with a short and surprising proof.",
+     "who": "Lisa Piccirillo",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20201223/",
+     "papers": [
+      {
+       "label": "Piccirillo, Annals of Mathematics (2020)",
+       "url": "https://doi.org/10.4007/annals.2020.191.2.5",
+       "expect": [
+        "conway knot"
+       ]
+      }
+     ],
+     "re": "conway knot|slice knots?|sliceness",
+     "kw": "Conway knot, slice knots"
+    },
+    {
+     "slug": "lean-mathlib",
+     "title": "Proof assistants go mainstream",
+     "summary": "Mathematicians embraced Lean, a proof assistant in which proofs are checked line by line by computer, and its library Mathlib grew fast. (See which results are machine-verified on the Verified page.)",
+     "who": "the Lean and Mathlib community",
+     "quanta": "https://www.quantamagazine.org/the-year-in-math-and-computer-science-20201223/",
+     "papers": [],
+     "re": "\\blean\\b.{0,40}(proof|theorem|prover|math)|proof assistants?|mathlib|formali[sz](ed|ing|ation) (of )?math",
+     "kw": "Lean, proof assistants, formalization"
+    }
+   ]
+  }
+ ]
+}
