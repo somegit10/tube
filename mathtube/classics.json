@@ -107,11 +107,6 @@
      "expect": [
       "four-colour"
      ]
-    },
-    {
-     "label": "Gonthier, Formal proof — the four-color theorem, Notices of the AMS (2008)",
-     "url": "https://www.ams.org/notices/200811/tx081101382p.pdf",
-     "expect": []
     }
    ],
    "explainers": [
@@ -165,7 +160,7 @@
    "papers": [
     {
      "label": "Hadamard, Sur la distribution des zéros de la fonction ζ(s) et ses conséquences arithmétiques, Bull. SMF (1896)",
-     "url": "http://www.numdam.org/item/BSMF_1896__24__199_1/",
+     "url": "https://www.numdam.org/item/BSMF_1896__24__199_1/",
      "expect": []
     }
    ],

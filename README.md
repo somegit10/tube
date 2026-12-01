@@ -56,6 +56,19 @@ one whose paper has the talk's title; everything else stays unlinked. Results ar
 each name is looked up once (re-checked after 180 days). Add a free key from openalex.org/settings/api as the
 `OPENALEX_API_KEY` repository secret for about 700 names a day; without it, about 60.
 
+**Learning paths:** `paths.json` in each site is a hand-made map of which topics build on which (PhysicsTube's also
+lists the MathTube topics each physics topic needs). Path pages and each video's "Before you watch" box pick explainers
+for each step from the catalog, and show the earlier parts of a course or series.
+
+**Classic results and breakthroughs:** `classics.json` (landmark results: original papers, best explainers, research
+talks) and `breakthroughs.json` (Quanta Magazine's yearly "Biggest Breakthroughs" videos, with the papers behind each
+result). Summaries are written for this site; `research/verify_refs.py` checks every DOI and arXiv id against Crossref
+and arXiv (title must match) and every other link, daily.
+
+**Machine-checked theorems (MathTube):** `research/mathlib.py` rebuilds `mathtube/mathlib.json` daily from Mathlib's own
+tracking files (`docs/100.yaml`, `docs/1000.yaml`, `docs/overview.yaml`), so the site shows which famous theorems are
+proved in Lean, with links to the Lean declarations.
+
 **Real-world uses:** `uses.json` in each site lists, per topic, products and industries that rely on it, with a
 Wikipedia link (checked on each run by `research/check_links.py`) and a search for related videos.
 

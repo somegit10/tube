@@ -349,12 +349,18 @@ const ICON = {
   playlists: '<path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm12 0v6l5-3z"/>',
   channels: '<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/>',
   uses: '<path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>',
+  paths: '<path d="M7 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm10 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 10v3a3 3 0 0 0 3 3h3v-2h-3a1 1 0 0 1-1-1v-3zm5-5h3a3 3 0 0 1 3 3v5h-2V8a1 1 0 0 0-1-1h-3z"/>',
+  classics: '<path d="M12 3 2 8l10 5 8-4v6h2V8zM6 12.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3z"/>',
+  breakthroughs: '<path d="M12 2l2.6 6.3L21 9l-5 4.3L17.5 20 12 16.6 6.5 20 8 13.3 3 9l6.4-.7z"/>',
+  verified: '<path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.8-4.8 1.4 1.4z"/>',
   research: '<path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 12h10v1.5H8zm0 3h10v1.5H8zm0 3h7v1.5H8z"/>',
   hn: '<path d="M4 4h16v16H4zm2 2v12h12V6zm3.2 2h1.8l1 2.3L13 8h1.8l-2 4v3.5h-1.6V12z"/>',
   settings: '<path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>',
 };
 const NAV = [["#/", "home", "Home"], ["#/longs", "longs", "Longs"], ["#/liked", "liked", "Liked"], ["#/history", "history", "History"],
   ["#/later", "later", "Watch later"], ["#/categories", "categories", "Categories"], ["#/playlists", "playlists", "Playlists"],
+  ["#/paths", "paths", "Learning paths"], ["#/classics", "classics", "Classic results"], ["#/breakthroughs", "breakthroughs", "Breakthroughs"],
+  ...(SID === "math" ? [["#/verified", "verified", "Machine-checked"]] : []),
   ["#/uses", "uses", "Real-world uses"], ["#/researchers", "research", "Researchers"],
   ["#/hn", "hn", "HN picks"], ["#/channels", "channels", "Channels"], ["#/settings", "settings", "Settings"]];
 function renderSide() {
@@ -491,9 +497,11 @@ function topicPage(id) {
     const a = AREAS.find(x => x.id === t.area); list = V.filter(v => v.tp.includes(t.i)); name = t.name; crumb = [`#/a/${a.id}`, a.name]; }
   document.title = `${name} - ${SITE.name}`;
   view.innerHTML = `<div class="pagehead"><a class="crumb" href="${crumb[0]}">${esc(crumb[1])}</a><h2>${esc(name)}</h2>
-    <p class="sub">${list.length} videos, best first.</p></div><div id="usesBox"></div>${filterBar("t/" + id, p)}<div class="grid" id="grid"></div>`;
+    <p class="sub">${list.length} videos, best first.</p></div><div id="usesBox"></div><div id="mlBox"></div>${filterBar("t/" + id, p)}<div class="grid" id="grid"></div>`;
   wireFilterBar();
-  if (id !== "other") fillUses("#usesBox", [id], 6);
+  if (id !== "other") { fillUses("#usesBox", [id], 6); fillTopicMathlib(id);
+    loadJSON("paths.json").then(P => { const h = $(".pagehead"); if (h && (P.needs[id] || []).length)
+      h.insertAdjacentHTML("beforeend", `<p class="sub"><a href="#/path/${id}" style="text-decoration:underline">Learning path to ${esc(name)}</a> (what to learn first)</p>`); }).catch(() => {}); }
   infinite($("#grid"), pageOf(applyFilters(list, p)), { emptyText: emptyFor(p) });
 }
 
@@ -642,6 +650,265 @@ function researcherPage(aid) {
     worksOf(aid).then(ws => { const el = $("#rpapers"); if (el) el.innerHTML = ws.length ? ws.map(paperHTML).join("") : `<li class="sub">None listed.</li>`; });
     infinite($("#grid"), pageOf(list), { emptyText: "No talks." });
   }).catch(e => { view.innerHTML = `<div class="status">The researcher links aren't available yet (${esc(e.message)}).</div>`; });
+}
+
+// ---------- small JSON files loaded on demand (paths, classics, breakthroughs, Mathlib) ----------
+const jsonCache = new Map();
+function loadJSON(name) {
+  if (!jsonCache.has(name)) jsonCache.set(name, fetch(name, { credentials: "same-origin" })
+    .then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); })
+    .catch(e => { jsonCache.delete(name); throw e; }));
+  return jsonCache.get(name);
+}
+const OTHER_SITE = SID === "physics" ? "../mathtube/" : "../physicstube/";
+// Research archives (institutes, labs, societies): their videos are talks rather than explainers.
+const RESEARCH_CH = /institut|institute|centre|center|\bias\b|ihes|cirm|cmsa|ictp|icts|ipam|kitp|perimeter|seminar room|simons|hausdorff|newton|max planck|pcmi|london mathematical|oxford mathematics|berkeley lab|cern|fermilab|royal institution|fields institute|mathematical sciences|nptel|opencourseware|stanford|yale/i;
+const isResearchCh = c => RESEARCH_CH.test(c.name);
+const isTalk = v => isResearchCh(CH[v.ch]) && (v.dur || 0) >= 20 * 60;
+const topicById = id => TOP.find(t => t.id === id);
+const compactList = list => `<div class="minilist">${list.map(v => nextHTML(v)).join("")}</div>`;
+
+// ---------- prerequisite paths ----------
+// Explainers for a topic: not research talks or lecture series, 3–45 minutes, popular, with a bonus for Hacker News
+// picks and for titles that say they're an introduction. Computed from the catalog, so it updates with it.
+const introCache = new Map();
+let PATH_KEYS = {};
+loadJSON("paths.json").then(P => { PATH_KEYS = P.key || {}; introCache.clear(); }).catch(() => {});
+function introVideos(topicId, n = 3, exclude = new Set()) {
+  const t = topicById(topicId); if (!t) return [];
+  if (!introCache.has(topicId)) {
+    const rx = /\b(intro|introduction|what is|what are|explained|basics|visual|essence|beginners?|crash course|for everyone|simple|understanding)\b/i;
+    // words that show a video is squarely about the topic ("calculus", "Newton", "entropy"): paths.json "key"
+    const nameRx = PATH_KEYS[topicId] ? new RegExp(PATH_KEYS[topicId], "i") : null;
+    const late = /\b(lecture|lec|part|week|chapter|episode|ep)\.?\s*([2-9]|\d{2,})\b|\(\s*\d+ of \d+\)/i;
+    const scored = V.filter(v => v.tp.includes(t.i) && !isResearchCh(CH[v.ch]) && v.dur >= 180 && v.dur <= 45 * 60 && !late.test(v.title))
+      .map(v => ({ v, s: Math.log10((v.views || 0) + 10) + (v.hn ? 1.5 : 0) + (rx.test(v.title) ? 1 : 0)
+        + (nameRx && nameRx.test(v.title) ? 2.5 : 0) + (v.tp.length === 1 ? 1 : -0.4 * (v.tp.length - 1)) }))
+      .sort((a, b) => b.s - a.s);
+    if (nameRx) {   // videos whose titles name the topic come first; the rest only fill gaps
+      const on = scored.filter(x => nameRx.test(x.v.title)), off = scored.filter(x => !nameRx.test(x.v.title));
+      scored.splice(0, scored.length, ...on, ...off);
+    }
+    const out = [], perCh = new Map();
+    for (const { v } of scored) {   // at most two from one channel, so the list isn't one creator's
+      const k = perCh.get(v.ch) || 0; if (k >= 2) continue;
+      perCh.set(v.ch, k + 1); out.push(v); if (out.length >= 12) break;
+    }
+    introCache.set(topicId, out);
+  }
+  return introCache.get(topicId).filter(v => !exclude.has(v.id)).slice(0, n);
+}
+function ancestors(P, topicId) {   // every topic to learn first, prerequisites before what needs them
+  const out = [], seen = new Set();
+  const visit = t => { if (seen.has(t)) return; seen.add(t); for (const p of (P.needs[t] || [])) visit(p); out.push(t); };
+  visit(topicId); return out;
+}
+function fillPrereqs(v) {
+  loadJSON("paths.json").then(P => {
+    const el = $("#prereqBox"); if (!el || !location.hash.startsWith(`#/watch/${v.id}`)) return;
+    const own = v.tp.map(t => TOP[t].id), parts = [];
+    const ser = currentList, i = ser ? ser.ids.indexOf(v.id) : -1;
+    if (ser && i > 0) {
+      const first = byId.get(ser.ids[0]), prev = byId.get(ser.ids[i - 1]);
+      parts.push(`<div class="pq"><div class="sub">${{ series: "Part", course: "Lecture" }[ser.kind] || "Video"} ${i + 1} of ${ser.ids.length} in
+        <a href="#/p/${ser.slug}">${esc(ser.title)}</a>. Earlier parts first:</div>
+        ${compactList([first, i > 1 ? prev : null].filter(Boolean))}</div>`);
+    }
+    const needs = [...new Set(own.flatMap(t => P.needs[t] || []))].filter(t => !own.includes(t)).slice(0, 3);
+    if (needs.length) parts.push(`<div class="pq"><div class="sub">Topics to know first, with a good place to start:</div>
+      ${needs.map(t => { const tt = topicById(t), iv = introVideos(t, 1, new Set([v.id]));
+        return tt ? `<div class="pqt"><a class="chip" href="#/path/${t}">${esc(tt.name)}</a>${iv.length ? compactList(iv) : ""}</div>` : ""; }).join("")}</div>`);
+    const math = [...new Set(own.flatMap(t => (P.math || {})[t] || []))];
+    if (math.length) parts.push(`<div class="pq"><div class="sub">Math you'll need, on MathTube:</div><div class="chips wrap">${math.map(m =>
+      `<a class="chip" href="${OTHER_SITE}#/path/${m}">${esc((P.mathNames || {})[m] || m)} ↗</a>`).join("")}</div></div>`);
+    if (!parts.length) return;
+    const main = own.find(t => (P.needs[t] || []).length);
+    el.innerHTML = `<div class="resbox"><h3>Before you watch</h3>${parts.join("")}
+      ${main ? `<a class="more" href="#/path/${main}">Full learning path to ${esc(topicById(main).name)} →</a>` : ""}</div>`;
+  }).catch(() => {});
+}
+function pathsPage() {
+  document.title = `Learning paths - ${SITE.name}`;
+  loadJSON("paths.json").then(P => {
+    const ts = Object.keys(P.needs).map(topicById).filter(Boolean);
+    const depth = t => ancestors(P, t.id).length;
+    ts.sort((a, b) => depth(a) - depth(b) || a.name.localeCompare(b.name));
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Learning paths</h2>
+      <p class="sub">Pick where you want to get to; each path lists the topics to learn first, in order, with good explainers for each.
+      The order comes from a hand-made map of which topics build on which${SID === "physics" ? "; the math you'll need links to MathTube" : ""}.</p></div>
+      <div class="pathlist">${ts.map(t => { const chain = ancestors(P, t.id).slice(0, -1).map(topicById).filter(Boolean);
+        return `<a class="ritem" href="#/path/${t.id}"><b>${esc(t.name)}</b><span class="sub">${chain.length ? "after " + chain.map(x => esc(x.name)).join(" → ") : "a starting point"}</span></a>`; }).join("")}</div></div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
+}
+function pathPage(id) {
+  loadJSON("paths.json").then(P => {
+    const goal = topicById(id); if (!goal) return notFound();
+    document.title = `Path to ${goal.name} - ${SITE.name}`;
+    const steps = ancestors(P, id).map(topicById).filter(Boolean);
+    const math = [...new Set(steps.flatMap(s => (P.math || {})[s.id] || []))];
+    view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/paths">Learning paths</a><h2>Path to ${esc(goal.name)}</h2>
+      <p class="sub">${steps.length} step${steps.length === 1 ? "" : "s"}, in order. Each shows a few well-liked explainers to start with; the topic page has everything.</p></div>
+      ${math.length ? `<div class="resbox"><h3>Math to have first (on MathTube)</h3><div class="chips wrap">${math.map(m =>
+        `<a class="chip" href="${OTHER_SITE}#/path/${m}">${esc((P.mathNames || {})[m] || m)} ↗</a>`).join("")}</div></div>` : ""}
+      ${steps.map((s, i) => `<h3 class="sechead">${i + 1}. <a href="#/t/${s.id}">${esc(s.name)}</a></h3>
+        <div class="grid">${introVideos(s.id, 3).map(v => card(v)).join("") || `<div class="sub">No explainers found for this topic yet.</div>`}</div>`).join("")}</div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
+}
+
+// ---------- classic results and yearly breakthroughs ----------
+const reCache = new Map();
+const rxOf = s => { if (!reCache.has(s)) reCache.set(s, new RegExp(s, "i")); return reCache.get(s); };
+const matching = (rx, filter = () => true) => { const r = rxOf(rx); return V.filter(v => r.test(v.title) && filter(v)); };
+const byViews = (a, b) => (b.views || 0) - (a.views || 0);
+function paperList(papers) {
+  return papers.length ? `<ul class="papers">${papers.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)}</a></li>`).join("")}</ul>` : "";
+}
+function classicsPage() {
+  document.title = `Classic results - ${SITE.name}`;
+  loadJSON("classics.json").then(C => {
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Classic results</h2><p class="sub">${esc(C.intro)}</p></div>
+      <div class="classics">${C.items.map(it => { const n = matching(it.re).length;
+        return `<a class="classic" href="#/classic/${it.slug}"><b>${esc(it.title)}</b><span class="sub">${esc(it.when)} · ${esc(it.status)}</span>
+          <span class="sub">${n} video${n === 1 ? "" : "s"} here</span></a>`; }).join("")}</div></div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the classic results (${esc(e.message)}).</div>`; });
+}
+function classicPage(slug) {
+  Promise.all([loadJSON("classics.json"), SID === "math" ? loadJSON("mathlib.json").catch(() => null) : null]).then(([C, ML]) => {
+    const it = C.items.find(x => x.slug === slug); if (!it) return notFound();
+    document.title = `${it.title} - ${SITE.name}`;
+    const ex = it.explainers.map(id => byId.get(id)).filter(Boolean), exIds = new Set(ex.map(v => v.id));
+    const all = matching(it.re, v => !exIds.has(v.id));
+    const talks = all.filter(isTalk).sort(byViews), other = all.filter(v => !isTalk(v)).sort(byViews);
+    const ml = ML && it.mathlib ? ML.theorems.find(t => t.id === it.mathlib) : null;
+    view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/classics">Classic results</a><h2>${esc(it.title)}</h2>
+      <p class="sub">${esc(it.when)} · <b>${esc(it.status)}</b></p></div>
+      <div class="desc"><p>${esc(it.summary)}</p><p class="sub">${esc(it.people)}</p>
+        <div class="tags">${it.topics.map(t => topicById(t)).filter(Boolean).map(t => `<a class="tag cat" href="#/t/${t.id}">${esc(t.name)}</a>`).join("")}</div></div>
+      <div class="resbox"><h3>Original papers</h3>${paperList(it.papers)}</div>
+      ${SID === "math" ? `<div class="resbox"><h3>Machine-checked in Lean?</h3>${ml ? mathlibItem(ml) :
+        `<p class="sub">Not on Mathlib's lists of formalized theorems (checked against Mathlib's tracking files, ${esc(ML ? ML.built : "unknown date")}).</p>`}</div>` : ""}
+      <h3 class="sechead">Best explainers</h3><div class="grid">${ex.map(v => card(v)).join("")}</div>
+      <h3 class="sechead">Research talks (${talks.length})</h3><p class="sub">Talks from institutes and university channels whose titles mention ${esc(it.kw)}.</p>
+      <div class="grid" id="talks"></div>
+      ${other.length ? `<h3 class="sechead">More videos (${other.length})</h3><div class="grid" id="more"></div>` : ""}</div>`;
+    $("#talks").innerHTML = talks.slice(0, 24).map(v => card(v)).join("") || `<div class="sub">None found yet.</div>`;
+    if (other.length) infinite($("#more"), pageOf(other));
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load this page (${esc(e.message)}).</div>`; });
+}
+function breakthroughsPage() {
+  document.title = `Breakthroughs by year - ${SITE.name}`;
+  loadJSON("breakthroughs.json").then(B => {
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>What changed each year</h2><p class="sub">${esc(B.intro)}
+      Summaries are ours; follow the links for Quanta's articles and the papers. (Quanta usually publishes the new year's list in mid-December.)</p></div>
+      <div class="chips">${B.years.map(y => `<a class="chip" href="#/breakthroughs" data-jump="y${y.year}">${y.year}</a>`).join("")}</div>
+      ${B.years.map(y => { const vid = byId.get(y.video);
+        return `<section id="y${y.year}"><h3 class="sechead">${y.year}</h3>
+        <p class="sub">Quanta's video and <a href="${esc(y.review)}" target="_blank" rel="noopener" style="text-decoration:underline">year-in-review article</a>.</p>
+        ${vid ? `<div class="grid" style="max-width:360px">${card(vid)}</div>` : ""}
+        <div class="bklist">${y.items.map(it => { const n = matching(it.re).length;
+          return `<div class="bk"><a href="#/b/${it.slug}"><b>${esc(it.title)}</b></a>
+            <div class="sub">${esc(it.who)}</div><p>${esc(it.summary)}</p>
+            <div class="links"><a href="${esc(it.quanta)}" target="_blank" rel="noopener">Quanta ↗</a>${it.papers.map(p =>
+              `<a href="${esc(p.url)}" target="_blank" rel="noopener">Paper: ${esc(p.label)} ↗</a>`).join("")}
+              <a href="#/b/${it.slug}">${n} related video${n === 1 ? "" : "s"} here</a></div></div>`; }).join("")}</div></section>`; }).join("")}</div>`;
+    for (const a of view.querySelectorAll("[data-jump]")) a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); };
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the breakthroughs (${esc(e.message)}).</div>`; });
+}
+function breakthroughPage(slug) {
+  loadJSON("breakthroughs.json").then(B => {
+    let it = null, year = null;
+    for (const y of B.years) for (const x of y.items) if (x.slug === slug) { it = x; year = y; }
+    if (!it) return notFound();
+    document.title = `${it.title} - ${SITE.name}`;
+    const all = matching(it.re), talks = all.filter(isTalk).sort(byViews), other = all.filter(v => !isTalk(v)).sort(byViews);
+    const vid = byId.get(year.video);
+    view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/breakthroughs">Breakthroughs</a><h2>${esc(it.title)}</h2>
+      <p class="sub">One of Quanta Magazine's biggest breakthroughs of ${year.year}${it.who ? " · " + esc(it.who) : ""}</p></div>
+      <div class="desc"><p>${esc(it.summary)}</p><div class="links"><a href="${esc(it.quanta)}" target="_blank" rel="noopener">Read Quanta's article ↗</a></div></div>
+      ${it.papers.length ? `<div class="resbox"><h3>Papers</h3>${paperList(it.papers)}</div>` : ""}
+      ${vid ? `<h3 class="sechead">Quanta's video for ${year.year}</h3><div class="grid" style="max-width:360px">${card(vid)}</div>` : ""}
+      <h3 class="sechead">Related talks (${talks.length})</h3><p class="sub">Titles mention ${esc(it.kw)}. Matching is by title, so some talks are about the wider area rather than this result.</p>
+      <div class="grid" id="talks"></div>
+      ${other.length ? `<h3 class="sechead">Explainers and other videos (${other.length})</h3><div class="grid" id="more"></div>` : ""}</div>`;
+    $("#talks").innerHTML = talks.slice(0, 30).map(v => card(v)).join("") || `<div class="sub">None found yet.</div>`;
+    if (other.length) infinite($("#more"), pageOf(other.filter(v => v.id !== year.video)));
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load this page (${esc(e.message)}).</div>`; });
+}
+
+// ---------- Lean / Mathlib (MathTube) ----------
+const ML_STATUS = { mathlib: ["Proved in Mathlib", "ok"], lean: ["Formalized in Lean, outside Mathlib", "ok2"], statement: ["Statement formalized in Mathlib", "st"] };
+function mathlibItem(t) {
+  const [label, cls] = ML_STATUS[t.s] || ["", ""];
+  return `<div class="mlitem"><b>${esc(t.t)}</b> <span class="mlbadge ${cls}">${esc(label)}</span>
+    <div class="links">${(t.d || []).slice(0, 2).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><code>${esc(n)}</code> ↗</a>`).join("")}
+      ${t.st ? `<a href="${esc(t.st[1])}" target="_blank" rel="noopener">statement <code>${esc(t.st[0])}</code> ↗</a>` : ""}
+      ${(t.u || []).slice(0, 2).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}
+      <a href="${esc(t.page)}" target="_blank" rel="noopener">on Mathlib's ${t.list === "100" ? "100 theorems" : "1000+ theorems"} list ↗</a></div>
+    ${t.note ? `<div class="sub">${esc(t.note)}</div>` : ""}${t.by ? `<div class="sub">Formalized by ${esc(t.by)}</div>` : ""}</div>`;
+}
+const mlMatches = (ML, v) => ML.theorems.filter(t => t.re && rxOf(t.re).test(v.title));
+function fillContext(v) {   // classic result, breakthrough, or machine-checked theorem this video is about
+  const jobs = [loadJSON("classics.json").catch(() => null), loadJSON("breakthroughs.json").catch(() => null),
+    SID === "math" ? loadJSON("mathlib.json").catch(() => null) : null];
+  Promise.all(jobs).then(([C, B, ML]) => {
+    const el = $("#contextBox"); if (!el || !location.hash.startsWith(`#/watch/${v.id}`)) return;
+    const parts = [];
+    const cl = C ? C.items.filter(it => it.explainers.includes(v.id) || rxOf(it.re).test(v.title)) : [];
+    if (cl.length) parts.push(`<div class="pq"><div class="sub">Classic result</div><div class="chips wrap">${cl.map(it =>
+      `<a class="chip" href="#/classic/${it.slug}">${esc(it.title)}</a>`).join("")}</div></div>`);
+    const bk = [];
+    if (B) for (const y of B.years) for (const it of y.items) if (y.video === v.id || rxOf(it.re).test(v.title)) bk.push([y.year, it]);
+    if (bk.length) parts.push(`<div class="pq"><div class="sub">Among Quanta's breakthroughs of the year</div><div class="chips wrap">${bk.slice(0, 4).map(([yr, it]) =>
+      `<a class="chip" href="#/b/${it.slug}">${yr}: ${esc(it.title)}</a>`).join("")}</div></div>`);
+    const ml = ML ? mlMatches(ML, v) : [];
+    if (ml.length) parts.push(`<div class="pq"><div class="sub">Machine-checked in Lean (this title mentions it)</div>${ml.slice(0, 2).map(mathlibItem).join("")}</div>`);
+    if (parts.length) el.innerHTML = `<div class="resbox"><h3>Context</h3>${parts.join("")}</div>`;
+  });
+}
+function fillTopicMathlib(id) {
+  if (SID !== "math") return;
+  loadJSON("mathlib.json").then(ML => {
+    const el = $("#mlBox"); if (!el) return;
+    const ths = ML.theorems.filter(t => (t.topics || []).includes(id)), concepts = ML.areas[id] || [];
+    if (!ths.length && !concepts.length) return;
+    el.innerHTML = `<div class="resbox"><h3>In Lean's Mathlib</h3>
+      ${ths.length ? `<div class="sub">Famous theorems in this area that are machine-checked:</div>${ths.slice(0, 6).map(mathlibItem).join("")}
+        ${ths.length > 6 ? `<a class="more" href="#/verified?t=${id}">All ${ths.length} →</a>` : ""}` : ""}
+      ${concepts.length ? `<div class="sub" style="margin-top:8px">${concepts.length} concepts of this area are defined in Mathlib, for example:
+        ${concepts.slice(0, 8).map(([n, d, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", ")}.
+        <a href="${esc(ML.pages.overview)}" target="_blank" rel="noopener">Mathlib overview ↗</a></div>` : ""}</div>`;
+  }).catch(() => {});
+}
+function verifiedPage() {
+  document.title = `Machine-checked theorems - ${SITE.name}`;
+  loadJSON("mathlib.json").then(ML => {
+    const [, qs] = hashParts(); const tf = qs.get("t") || "", show = qs.get("s") || "";
+    let list = ML.theorems.filter(t => t.list === "100" || t.re);
+    if (tf) list = list.filter(t => (t.topics || []).includes(tf));
+    if (show) list = list.filter(t => t.s === show);
+    const withN = list.map(t => ({ t, n: t.re ? matching(t.re).length : 0 })).sort((a, b) =>
+      (a.t.list === "100") === (b.t.list === "100") ? b.n - a.n : (a.t.list === "100" ? -1 : 1));
+    const n100 = ML.theorems.filter(t => t.list === "100").length;
+    view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Machine-checked theorems</h2>
+      <p class="sub">Which famous theorems have proofs checked line by line by the Lean proof assistant, from Mathlib's own tracking lists
+      (${n100} of Freek Wiedijk's "100 theorems", plus formalized entries from the 1000+ theorems list), updated daily (last: ${esc(ML.built)}).
+      "Proved in Mathlib" links to the Lean theorem; "outside Mathlib" links to the separate Lean project. Video counts are titles that name the theorem.</p></div>
+      <div class="chips">${[["", "All"], ["mathlib", "Proved in Mathlib"], ["lean", "Lean, outside Mathlib"]].map(([s, l]) =>
+        `<a class="chip${s === show ? " on" : ""}" href="#/verified${s || tf ? "?" : ""}${[s ? "s=" + s : "", tf ? "t=" + tf : ""].filter(Boolean).join("&")}">${l}</a>`).join("")}
+        ${tf && topicById(tf) ? `<a class="chip on" href="#/verified${show ? "?s=" + show : ""}">${esc(topicById(tf).name)} ✕</a>` : ""}</div>
+      <div class="mllist">${withN.map(({ t, n }) => `<div class="mlrow">${mathlibItem(t)}
+        ${n ? `<a class="more" href="#/vt/${encodeURIComponent(t.id)}">${n} video${n === 1 ? "" : "s"} here →</a>` : ""}</div>`).join("")}</div></div>`;
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the Mathlib list (${esc(e.message)}).</div>`; });
+}
+function verifiedTheoremPage(id) {
+  loadJSON("mathlib.json").then(ML => {
+    const t = ML.theorems.find(x => x.id === id); if (!t || !t.re) return notFound();
+    document.title = `${t.t} - ${SITE.name}`;
+    const list = matching(t.re).sort(byViews);
+    view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/verified">Machine-checked theorems</a><h2>${esc(t.t)}</h2></div>
+      <div class="resbox">${mathlibItem(t)}</div><h3 class="sechead">Videos whose titles name it (${list.length})</h3><div class="grid" id="grid"></div></div>`;
+    infinite($("#grid"), pageOf(list));
+  }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the Mathlib list (${esc(e.message)}).</div>`; });
 }
 
 function channelsPage() {
@@ -877,6 +1144,8 @@ function watch(id) {
              Open it on YouTube for the uploader's description.</p>`}
         <div class="tags">${tpLinks}${tags}</div>
       </div>
+      <div id="prereqBox"></div>
+      <div id="contextBox"></div>
       <div id="researchBox"></div>
       <div id="usesBox"></div>
       ${h && h.cm && h.cm.length ? `<div class="comments"><h2>${h.cm.length} comment${h.cm.length === 1 ? "" : "s"} from Hacker News</h2>
@@ -917,6 +1186,8 @@ function watch(id) {
       });
     }).catch(err => { $("#player").innerHTML = `<div class="perr"><div>${esc(err.message)}<br><br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>`; });
   };
+  fillPrereqs(v);
+  fillContext(v);
   fillResearch(v);
   fillUses("#usesBox", v.tp.map(t => TOP[t].id), 3);
   if (poster) { poster.onclick = start; if (autoplayOpen || autoStartNext) start(); }
@@ -1053,6 +1324,13 @@ function about() {
         <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>, the open catalogue of research papers, and links the
         speaker's profile and most-cited papers, plus the paper behind the talk when one has the same title. A name is linked only when
         OpenAlex has exactly one researcher in the field with it, or one whose paper matches the talk; otherwise it's left unlinked.</li>
+      <li><b>Learning paths.</b> A hand-made map of which topics build on which${SID === "physics" ? " (including the math each physics topic needs, on MathTube)" : ""};
+        each video page lists what to know first, and the earlier parts of its course or series.</li>
+      <li><b>Classic results and yearly breakthroughs.</b> Landmark results with their original papers, and Quanta Magazine's yearly
+        "Biggest Breakthroughs" picks with the papers behind them. Every DOI and arXiv link is checked daily against Crossref and arXiv;
+        related videos are found by their titles.</li>
+      ${SID === "math" ? `<li><b>Machine-checked theorems.</b> Which famous theorems are proved in the Lean proof assistant, from Mathlib's own
+        tracking lists, refreshed daily.</li>` : ""}
       <li><b>Real-world uses.</b> A hand-written list of products and industries that rely on each topic, with Wikipedia links.</li>
       <li><b>More channels, research institutes and course libraries.</b> <code>channels.json</code> lists ${esc(SITE.subject)}
         channels, research-institute talk archives (${SID === "physics" ? "KITP, Stanford ITP, IAS, IHES, ICTP, ICTS and more" : "IAS, IHES, Isaac Newton Institute, IPAM, CIRM, Hausdorff Center, Fields and more"}) and whole course
@@ -1135,7 +1413,8 @@ function route() {
   markSide(page === "c" ? path : page);
   $("#aboutBtn").classList.toggle("on", page === "about");
   if (page !== "search") $("#q").value = "";
-  const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about", "uses", "researchers", "r"].includes(page)
+  const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about", "uses", "researchers", "r",
+    "paths", "path", "classics", "classic", "breakthroughs", "b", "verified", "vt"].includes(page)
     || (page === "watch" && !byId.has(arg)) || (["liked", "history", "later"].includes(page));
   if (needsFull && !FULL) {
     const hash = location.hash;
@@ -1167,6 +1446,14 @@ function route() {
     else if (page === "history") historyPage();
     else if (page === "later") later();
     else if (page === "uses") usesPage();
+    else if (page === "paths") pathsPage();
+    else if (page === "path") pathPage(arg);
+    else if (page === "classics") classicsPage();
+    else if (page === "classic") classicPage(arg);
+    else if (page === "breakthroughs") breakthroughsPage();
+    else if (page === "b") breakthroughPage(arg);
+    else if (page === "verified" && SID === "math") verifiedPage();
+    else if (page === "vt" && SID === "math") verifiedTheoremPage(arg);
     else if (page === "researchers") researchersPage();
     else if (page === "r") researcherPage(arg);
     else if (page === "settings") settings();

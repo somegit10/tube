@@ -1,0 +1,115 @@
+{
+ "needs": {
+  "logic-proof": [],
+  "geometry": [],
+  "numbers-arithmetic": [],
+  "infinity-sets": [
+   "logic-proof"
+  ],
+  "category-theory": [
+   "abstract-algebra",
+   "topology"
+  ],
+  "number-theory": [
+   "numbers-arithmetic",
+   "logic-proof"
+  ],
+  "linear-algebra": [
+   "numbers-arithmetic",
+   "geometry"
+  ],
+  "abstract-algebra": [
+   "linear-algebra",
+   "number-theory",
+   "logic-proof"
+  ],
+  "complex-numbers": [
+   "numbers-arithmetic",
+   "geometry"
+  ],
+  "calculus": [
+   "numbers-arithmetic",
+   "geometry"
+  ],
+  "differential-equations": [
+   "calculus",
+   "linear-algebra"
+  ],
+  "fourier": [
+   "calculus",
+   "complex-numbers",
+   "linear-algebra"
+  ],
+  "real-analysis": [
+   "calculus",
+   "logic-proof",
+   "infinity-sets"
+  ],
+  "topology": [
+   "real-analysis",
+   "geometry",
+   "infinity-sets"
+  ],
+  "dimensions": [
+   "geometry",
+   "linear-algebra"
+  ],
+  "fractals": [
+   "geometry",
+   "complex-numbers"
+  ],
+  "probability": [
+   "calculus",
+   "numbers-arithmetic"
+  ],
+  "statistics": [
+   "probability"
+  ],
+  "information": [
+   "probability",
+   "number-theory"
+  ],
+  "game-theory-voting": [
+   "probability"
+  ],
+  "machine-learning": [
+   "linear-algebra",
+   "calculus",
+   "probability",
+   "statistics"
+  ],
+  "algorithms": [
+   "logic-proof"
+  ],
+  "applied-math": [
+   "differential-equations",
+   "linear-algebra"
+  ]
+ },
+ "math": {},
+ "key": {
+  "logic-proof": "\\b(logic|proofs?|godel|g\u00f6del|computab)",
+  "infinity-sets": "infinit|set theory|cantor|countab",
+  "category-theory": "category theory|functor|monad",
+  "number-theory": "\\bprimes?\\b|number theory|divisib|modular arithmetic",
+  "linear-algebra": "linear algebra|matri(x|ces)|vectors?\\b|eigen",
+  "abstract-algebra": "group theory|abstract algebra|\\bgroups?\\b|\\brings?\\b|galois",
+  "complex-numbers": "complex numbers?|imaginary",
+  "numbers-arithmetic": "\\bnumbers?\\b|arithmetic|fractions?|decimal|\\bbase \\d|\\bpi\\b|golden ratio",
+  "calculus": "calculus|derivatives?|integrals?|integration",
+  "differential-equations": "differential equations?|\\bodes?\\b|\\bpdes?\\b",
+  "fourier": "fourier",
+  "real-analysis": "real analysis|epsilon|\\blimits?\\b|sequences?|series",
+  "geometry": "\\bgeometry\\b|triangles?|polygons?|euclid",
+  "topology": "topolog",
+  "dimensions": "dimension",
+  "fractals": "fractal|mandelbrot",
+  "probability": "probabilit|random|chance",
+  "statistics": "statistic|data|regression",
+  "information": "information theory|cryptograph|error.correct|\\bcodes?\\b|entropy",
+  "game-theory-voting": "game theory|voting|election",
+  "machine-learning": "neural network|machine learning|deep learning|gradient descent",
+  "algorithms": "algorithm|computation|complexity",
+  "applied-math": "\\bmodel|optimi[sz]|simulat"
+ }
+}

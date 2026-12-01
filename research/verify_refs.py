@@ -91,6 +91,7 @@ def main():
     ml = json.load(open(os.path.join(ROOT, "mathtube", "mathlib.json"), encoding="utf-8"))
     pages = {}
     for e in ml["theorems"]:
+        if "#" not in e["page"]: continue      # mathlib.py already dropped an anchor the page lacks
         base, anchor = e["page"].split("#")
         if base not in pages:
             st, body, _ = fetch(base); pages[base] = body.decode("utf-8", "replace") if st == 200 else None

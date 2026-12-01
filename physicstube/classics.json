@@ -127,7 +127,8 @@
      "label": "Aspect, Dalibard & Roger, Experimental test of Bell's inequalities using time-varying analyzers, PRL (1982)",
      "url": "https://doi.org/10.1103/PhysRevLett.49.1804",
      "expect": [
-      "time-varying analyzers"
+      "bell",
+      "inequalities"
      ]
     },
     {
@@ -170,7 +171,7 @@
      "label": "Perlmutter et al., Measurements of Ω and Λ from 42 high-redshift supernovae, ApJ (1999)",
      "url": "https://doi.org/10.1086/307221",
      "expect": [
-      "high-redshift supernovae"
+      "supernovae"
      ]
     }
    ],

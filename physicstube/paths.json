@@ -1,0 +1,133 @@
+{
+ "needs": {
+  "mechanics": [],
+  "planets-orbits": [
+   "mechanics"
+  ],
+  "waves-sound": [
+   "mechanics"
+  ],
+  "electromagnetism": [
+   "mechanics"
+  ],
+  "optics": [
+   "waves-sound",
+   "electromagnetism"
+  ],
+  "thermo": [
+   "mechanics"
+  ],
+  "fluids": [
+   "mechanics"
+  ],
+  "special-relativity": [
+   "mechanics",
+   "electromagnetism"
+  ],
+  "general-relativity": [
+   "special-relativity"
+  ],
+  "quantum-mechanics": [
+   "mechanics",
+   "waves-sound"
+  ],
+  "particles-fields": [
+   "quantum-mechanics",
+   "special-relativity"
+  ],
+  "quantum-information": [
+   "quantum-mechanics"
+  ],
+  "matter": [
+   "quantum-mechanics",
+   "thermo"
+  ],
+  "astrophysics": [
+   "planets-orbits",
+   "thermo",
+   "matter"
+  ],
+  "black-holes": [
+   "general-relativity"
+  ],
+  "cosmology": [
+   "general-relativity",
+   "astrophysics"
+  ],
+  "foundations": [
+   "quantum-mechanics"
+  ]
+ },
+ "math": {
+  "mechanics": [
+   "calculus",
+   "linear-algebra"
+  ],
+  "waves-sound": [
+   "differential-equations",
+   "fourier"
+  ],
+  "electromagnetism": [
+   "calculus",
+   "differential-equations"
+  ],
+  "thermo": [
+   "probability",
+   "calculus"
+  ],
+  "fluids": [
+   "differential-equations"
+  ],
+  "special-relativity": [
+   "linear-algebra"
+  ],
+  "general-relativity": [
+   "geometry",
+   "linear-algebra",
+   "differential-equations"
+  ],
+  "quantum-mechanics": [
+   "linear-algebra",
+   "complex-numbers",
+   "differential-equations",
+   "probability"
+  ],
+  "particles-fields": [
+   "abstract-algebra"
+  ],
+  "quantum-information": [
+   "linear-algebra",
+   "information"
+  ]
+ },
+ "mathNames": {
+  "calculus": "Calculus",
+  "linear-algebra": "Linear algebra",
+  "differential-equations": "Differential equations & dynamics",
+  "fourier": "Fourier analysis & signals",
+  "probability": "Probability",
+  "complex-numbers": "Complex numbers",
+  "geometry": "Geometry",
+  "abstract-algebra": "Groups, rings & symmetry",
+  "information": "Information, codes & cryptography"
+ },
+ "key": {
+  "quantum-mechanics": "quantum mechanics|schr[o\u00f6]dinger|wave ?functions?|uncertainty principle|double.slit|superposition",
+  "particles-fields": "particles?|standard model|quarks?|quantum field",
+  "quantum-information": "quantum comput|qubits?|quantum information",
+  "special-relativity": "special relativity|time dilation|lorentz|e\\s*=\\s*mc",
+  "general-relativity": "general relativity|spacetime|curved|einstein'?s gravity",
+  "black-holes": "black holes?",
+  "cosmology": "cosmolog|big bang|universe|expansion",
+  "astrophysics": "\\bstars?\\b|galax|dark matter|supernova",
+  "planets-orbits": "orbits?|planets?|kepler|solar system",
+  "mechanics": "newton|\\bforces?\\b|momentum|lagrangian|classical mechanics|projectile|kinematics|\\bmotion\\b",
+  "electromagnetism": "electric|magnet|maxwell|circuits?|voltage",
+  "waves-sound": "(?<!gravitational )\\bwaves?\\b|sound|oscillat|resonance|pendulum",
+  "fluids": "fluids?|aerodynamic|\\bflow\\b|pressure|turbulen",
+  "optics": "\\blight\\b|optic|lens|lasers?|refraction",
+  "thermo": "entropy|thermodynam|\\bheat\\b|temperature",
+  "matter": "\\batoms?\\b|atomic|nucleus|nuclear physics|materials? science|crystals?|superconduct|semiconductor|condensed matter",
+  "foundations": "philosoph|interpretation|free will|reality"
+ }
+}

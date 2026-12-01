@@ -130,6 +130,16 @@ def main():
             for name, decl in items.items():
                 if isinstance(decl, str) and decl:
                     areas.setdefault(topic, []).append([clean(name).replace("$", ""), decl, DOCS.format(decl), f"{area} › {sub}"])
+    # The website's list pages can lag the YAML files by a few days: link a theorem's anchor only if the page has it.
+    if not base:
+        for lst, url in (("100", LIST["100"]), ("1000", LIST["1000"])):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url.split("#")[0], headers={"User-Agent": "tube-mathlib/1.0"}), timeout=60) as r:
+                    html = r.read().decode("utf-8", "replace")
+            except Exception as e:
+                print("couldn't read", url, e); continue
+            for e in out:
+                if e["list"] == lst and f'id="{e["page"].split("#")[1]}"' not in html: e["page"] = e["page"].split("#")[0]
     data = {"source": "leanprover-community/mathlib4 docs/100.yaml, 1000.yaml, overview.yaml",
             "built": datetime.date.today().isoformat(),
             "pages": {"100": "https://leanprover-community.github.io/100.html", "1000": "https://leanprover-community.github.io/1000.html",

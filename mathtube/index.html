@@ -237,6 +237,35 @@
   .tag.cat { font-weight: 500; }
   .tag:hover { text-decoration: underline; }
   .comments h2 { font-size: 20px; margin: 24px 0 16px; }
+  .minilist { display: grid; gap: 8px; margin: 6px 0 4px; }
+  .minilist .next { margin: 0; }
+  .resbox .minilist a, .resbox .minilist .vt { color: var(--text); }
+  .pq { margin-top: 10px; }
+  .pq:first-of-type { margin-top: 0; }
+  .pqt { margin: 8px 0; }
+  .pqt .chip, .chips.wrap .chip { display: inline-flex; align-items: center; height: 28px; font-size: 13px; margin: 2px 6px 2px 0; }
+  .chips.wrap { flex-wrap: wrap; overflow: visible; }
+  .resbox .more { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--accent); }
+  .resbox .more:hover, .links a:hover, .bk a:hover { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 4px; }
+  .links a { color: var(--accent); }
+  .classics, .pathlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 16px; margin-top: 12px; }
+  .classic { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .classic:hover { background: var(--hover); }
+  .classic b { font-size: 16px; }
+  .bklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px 20px; margin-top: 14px; }
+  .bk { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .bk b { font-size: 15px; }
+  .bk p { margin: 6px 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .mlitem { margin: 8px 0; line-height: 1.45; }
+  .mlitem code { font-size: 12px; word-break: break-all; }
+  .mlbadge { font-size: 11px; padding: 1px 7px; border-radius: 6px; white-space: nowrap; margin-left: 4px; }
+  .mlbadge.ok { background: #1f8f4a22; color: #1f8f4a; }
+  .mlbadge.ok2 { background: #2f6fed22; color: var(--accent); }
+  .mlbadge.st { background: var(--bg2); color: var(--muted); }
+  .mllist { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 4px 24px; margin-top: 12px; }
+  .mlrow { border-bottom: 1px solid var(--line); padding: 4px 0 10px; }
+  .desc .links { margin-top: 6px; }
   .usebox, .resbox { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
   .usebox h3, .resbox h3 { font-size: 16px; margin: 0 0 8px; }
   .uselist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
