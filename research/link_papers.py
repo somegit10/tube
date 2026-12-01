@@ -129,9 +129,22 @@ def build_df(site, rows):
         for w in tokens(r[1]): df[w] = df.get(w, 0) + 1
     DF[site] = (len(rows), df)
 
+GENERIC = set("""about above across after again against almost along also although always among another answer answers anything approach
+around back based became because become becomes been before behind being below best better between beyond biggest both bring
+build called came can cannot case cases change changes come comes could days does doing done down during each early either
+else ends enough even ever every everything example explained explain explains fact facts find first from future gets give
+given going good great happen happens have here high history how however idea ideas important inside into introduction just
+know known large last later least less life like little live long look looking made make makes making many matter maybe mean
+meaning means might more most much must nature need needs never next nothing open other others over part past people perhaps
+place point possible power problem problems question questions quite rather real really right same seen should show shows side
+simple since small some something sometimes still story such take talk tell than that their them then there these they thing
+things think this those though through time times today together toward towards true under understand understanding until upon
+used using very want ways well were what when where whether which while whole will with within without work works world would
+year years your""".split())
+
 def distinctive(site, text_tokens):
     n, df = DF[site]
-    return {w for w in text_tokens if len(w) >= 4 and df.get(w, 0) < 0.02 * n}
+    return {w for w in text_tokens if len(w) >= 4 and w not in GENERIC and df.get(w, 0) < 0.02 * n}
 
 def shared_subjects(site, talks, speaker, works):
     """Distinctive words that the talks' titles and the researcher's paper titles have in common."""

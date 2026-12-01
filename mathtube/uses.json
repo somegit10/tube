@@ -45,7 +45,7 @@
     "n": "RSA encryption",
     "s": "Security",
     "h": "Secure websites and digital signatures long relied on RSA, whose security rests on how hard it is to factor the product of two large primes.",
-    "w": "RSA (cryptosystem)",
+    "w": "RSA cryptosystem",
     "q": "RSA"
    },
    {
@@ -197,7 +197,7 @@
     "n": "Epidemic modelling",
     "s": "Healthcare",
     "h": "SIR-type models guide vaccination and public-health planning.",
-    "w": "Compartmental models in epidemiology",
+    "w": "Compartmental models (epidemiology)",
     "q": "epidemic"
    },
    {
@@ -350,7 +350,7 @@
     "n": "Spam filters",
     "s": "Internet",
     "h": "Naive Bayes classifiers score messages by how likely their words are in spam.",
-    "w": "Naive Bayes spam filtering",
+    "w": "Naive Bayes classifier",
     "q": "Bayes"
    },
    {
@@ -445,7 +445,7 @@
     "n": "Kidney exchange and school choice",
     "s": "Healthcare",
     "h": "Stable-matching algorithms (Gale–Shapley) pair donors with patients and students with schools.",
-    "w": "Stable marriage problem",
+    "w": "Stable matching problem",
     "q": "stable marriage"
    }
   ],
