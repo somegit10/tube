@@ -58,13 +58,15 @@ def get(path, params, kind):
             time.sleep(0.12)                      # well under 10 requests a second
             return j
         except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt >= 2:
+                raise RuntimeError("OpenAlex 429: today's allowance is used up")
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(2 ** attempt * 2); continue
             body = e.read()[:300].decode("utf-8", "replace")
             raise RuntimeError(f"OpenAlex {e.code} for {path}: {body}")
         except (urllib.error.URLError, TimeoutError) as e:
             time.sleep(2 ** attempt * 2); last = e
-    raise RuntimeError(f"OpenAlex unreachable: {path}")
+    raise RuntimeError(f"OpenAlex unreachable (503/timeouts): {path}")
 
 AUTHOR_FIELDS = "id,display_name,display_name_alternatives,works_count,cited_by_count,summary_stats,last_known_institutions,topics"
 WORK_FIELDS = "id,display_name,publication_year,cited_by_count,doi,primary_location"
@@ -254,7 +256,9 @@ def main():
             res = lookup(e["name"], site, e["talks"])
         except Exception as err:
             log(f"  ! {e['name']}: {err}");
-            if "401" in str(err) or "403" in str(err) or "429" in str(err): break
+            failures = locals().get("failures", 0) + 1
+            if any(c in str(err) for c in ("401", "403", "429", "unreachable")) or failures >= 5:
+                log("stopping: OpenAlex isn't answering normally; the rest waits for the next run"); break
             continue
         done += 1
         rec = {"t": TODAY, "r": res["r"]}
