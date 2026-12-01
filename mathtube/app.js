@@ -950,7 +950,8 @@ function claudePrompt(v) {
     "3. Show where this video sits on that ladder, and the one or two key ideas to watch for while I watch it.",
     "4. Then give me foresight: what comes after this — the next concepts in order, where the subject goes from here, the open questions at its frontier, and where it is used in the real world — and what I should learn next.",
     "5. Finish with three short questions to check my understanding, with answers hidden at the end.",
-    "", "Keep it connected: every new idea should visibly grow out of the previous one.");
+    "", "Keep it connected: every new idea should visibly grow out of the previous one.",
+    "", "Transcript of the video (if I've pasted it below, rely on it over your guesses):", "");
   return L.join("\n");
 }
 function openClaude(v, how = "open") {
@@ -962,9 +963,46 @@ function openClaude(v, how = "open") {
   }
   return claudeURL(q);
 }
-function fallbackCopy(text, done) {
+// One click: copy the YouTube link, open youtubetotranscript.com for this video, and open Claude with the prompt.
+// Claude opens first and the transcript site second, so the transcript tab is in front: grab it, then paste it into Claude.
+const transcriptURL = v => `https://youtubetotranscript.com/transcript?v=${encodeURIComponent(v.id)}&current_language_code=en`;
+const ytURL = v => `https://www.youtube.com/watch?v=${v.id}`;
+function copyText(text, done, fail) {
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done, fail));
+  else fallbackCopy(text, done, fail);
+}
+function openTab(url) {   // returns false if the browser blocked it
+  const w = window.open(url, "_blank");
+  if (!w) return false;
+  try { w.opener = null; } catch {}
+  return true;
+}
+function launchClaude(v) {
+  copyText(ytURL(v), () => toast("YouTube link copied"), () => {});
+  const okClaude = openTab(openClaude(v));
+  const okTranscript = openTab(transcriptURL(v));
+  showClaudeHelp(v, okClaude && okTranscript);
+}
+function showClaudeHelp(v, opened) {
+  const el = $("#claudeHelp"); if (!el || !location.hash.startsWith(`#/watch/${v.id}`)) return;
+  el.innerHTML = `<div class="resbox"><h3>Explain with Claude</h3>
+    <p class="sub">${opened ? "Opened Claude and the transcript site in new tabs." :
+      "Your browser blocked a new tab; use the buttons below (and allow pop-ups for this site to open both at once next time)."}
+      Copy the transcript there, then paste it at the end of the prompt in Claude and send.</p>
+    <div class="ytlink"><input readonly value="${esc(ytURL(v))}" aria-label="YouTube link" id="ytLinkBox"><button class="pill" id="ytCopy">Copy link</button></div>
+    <div class="links" style="margin-top:8px"><a href="${esc(transcriptURL(v))}" target="_blank" rel="noopener">Open the transcript ↗</a>
+      <a href="https://youtubetotranscript.com/" target="_blank" rel="noopener">youtubetotranscript.com ↗</a>
+      <a href="${esc(openClaude(v))}" target="_blank" rel="noopener">Open Claude with the prompt ↗</a>
+      <a href="#" id="promptCopy2">Copy the prompt</a></div></div>`;
+  $("#ytLinkBox").onclick = e => e.target.select();
+  $("#ytCopy").onclick = () => copyText(ytURL(v), () => toast("YouTube link copied"), () => { $("#ytLinkBox").select(); toast("Press Ctrl/⌘+C to copy"); });
+  $("#promptCopy2").onclick = e => { e.preventDefault(); openClaude(v, "copy"); };
+}
+function fallbackCopy(text, done, fail) {
   const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
-  document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch { toast("Couldn't copy"); } t.remove();
+  document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  t.remove(); ok ? done() : (fail ? fail() : toast("Couldn't copy"));
 }
 const ICON_CLAUDE = '<svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
 
@@ -1187,7 +1225,7 @@ function watch(id) {
           </div>
           <button class="pill" id="save-later" title="Watch later (W)">${watchLater.includes(v.id) ? CHECK + "Saved" : CLOCK + "Watch later"}</button>
           <a class="pill claude" id="askClaude" href="https://claude.ai/new" target="_blank" rel="noopener"
-             title="Open Claude with a prompt to explain this video's concepts from the very basics, then what comes next (E)">${ICON_CLAUDE}Explain with Claude</a>
+             title="Copies the YouTube link, opens the transcript site and a Claude chat with a prompt to explain this video from the very basics, then what comes next (E)">${ICON_CLAUDE}Explain with Claude</a>
           <button class="pill icon" id="copyPrompt" title="Copy the prompt instead" aria-label="Copy the Claude prompt"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg></button>
           <button class="pill" id="nextBtn" title="Shift+N">Next ⏭</button>
           <label class="pill" title="Play the next video when this one ends"><input type="checkbox" id="autoNext" ${autoplayNext ? "checked" : ""}> Autoplay</label>
@@ -1204,6 +1242,7 @@ function watch(id) {
              Open it on YouTube for the uploader's description.</p>`}
         <div class="tags">${tpLinks}${tags}</div>
       </div>
+      <div id="claudeHelp"></div>
       <div id="prereqBox"></div>
       <div id="contextBox"></div>
       <div id="researchBox"></div>
@@ -1247,7 +1286,7 @@ function watch(id) {
     }).catch(err => { $("#player").innerHTML = `<div class="perr"><div>${esc(err.message)}<br><br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>`; });
   };
   const ask = $("#askClaude");   // the prompt is built at click time, from whatever context has loaded by then
-  ask.onclick = () => { ask.href = openClaude(v); };
+  ask.onclick = e => { e.preventDefault(); launchClaude(v); };
   ask.oncontextmenu = () => { ask.href = openClaude(v); };
   $("#copyPrompt").onclick = () => openClaude(v, "copy");
   fillPrereqs(v);
@@ -1304,8 +1343,9 @@ function settings() {
       <span class="switch"><input type="checkbox" id="autonext-toggle" ${autoplayNext ? "checked" : ""}><span class="knob"></span></span></label>
     <div class="setting plain"><b>Playback speed</b><p>Used for every video, here and in TV mode. Also changeable while watching with
         <kbd>&lt;</kbd> and <kbd>&gt;</kbd>.</p><div class="row">${speedSelect()}</div></div>
-    <div class="setting plain"><b>"Explain with Claude" opens in</b><p>The button on each video (and <kbd>C</kbd> in TV mode) opens a new Claude chat with a
-        prompt about that video, ready for you to send. Choose the website or the Claude desktop app.</p>
+    <div class="setting plain"><b>"Explain with Claude" opens in</b><p>The button on each video (<kbd>E</kbd>, or <kbd>C</kbd> in TV mode) copies the YouTube link, opens the video's
+        transcript on youtubetotranscript.com, and opens a new Claude chat with a prompt about the video: paste the transcript at the end and send.
+        Allow pop-ups for this site so both tabs can open at once. Choose the website or the Claude desktop app.</p>
       <div class="row"><select class="sel" id="claude-sel"><option value="web">claude.ai in the browser</option><option value="app">Claude desktop app</option></select></div></div>
     <div class="setting plain"><b>Theme</b><p>Follow your system, or pick one.</p>
       <div class="row"><select class="sel" id="theme-sel"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
@@ -1630,7 +1670,7 @@ document.addEventListener("keydown", e => {
     case "l": if (target) keyLike(target); break;
     case "w": if (target) keyLater(target); break;
     case "p": $("#poster")?.click(); break;
-    case "e": if (target && byId.get(target)) window.open(openClaude(byId.get(target)), "_blank", "noopener"); break;
+    case "e": if (target && byId.get(target)) launchClaude(byId.get(target)); break;
     case "h": location.hash = "#/"; break;
     case "t": case "T": e.preventDefault(); tvOpen(); break;
     case "N": if (e.shiftKey) { e.preventDefault(); watching ? playNext() : $("#luckyBtn").click(); } break;
@@ -1756,7 +1796,7 @@ function tvKey(e) {
   else if (k === "<" || k === "," && e.shiftKey || k === "[") { if (tv.ready) { tvToast(fmtRate(stepSpeed(-1, tv.player))); tvRenderInfo(true); } }
   else if (k === "m" || k === "M") { if (tv.ready) { const was = tv.player.isMuted(); was ? tv.player.unMute() : tv.player.mute(); tvToast(was ? "🔊" : "🔇"); } }
   else if (k === "c" || k === "C") { if (tv.ready && tv.player.getPlayerState() === 1) tvTogglePause();
-    window.open(openClaude(tvCurrent()), "_blank", "noopener"); }
+    launchClaude(tvCurrent()); }
   else if (k === "Escape" || k === "t" || k === "T") tvClose();
   else { handled = false; tvShowUI(); }
   if (handled) e.preventDefault();
