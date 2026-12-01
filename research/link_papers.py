@@ -109,7 +109,7 @@ def title_match(talk, works):
         b = tokens(w[0])
         if len(b) < 3: continue
         j = len(a & b) / len(a | b)
-        if j >= 0.75 and (best is None or j > best[0]): best = (j, w)
+        if j >= 0.85 and (best is None or j > best[0]): best = (j, w)
     return best[1] if best else None
 
 # ---------------------------------------------------------------- catalog
