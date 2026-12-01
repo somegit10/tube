@@ -653,10 +653,11 @@ function researcherPage(aid) {
 }
 
 // ---------- small JSON files loaded on demand (paths, classics, breakthroughs, Mathlib) ----------
-const jsonCache = new Map();
+const jsonCache = new Map(), JSONV = {};
 function loadJSON(name) {
   if (!jsonCache.has(name)) jsonCache.set(name, fetch(name, { credentials: "same-origin" })
     .then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); })
+    .then(j => (JSONV[name] = j))
     .catch(e => { jsonCache.delete(name); throw e; }));
   return jsonCache.get(name);
 }
@@ -911,6 +912,62 @@ function verifiedTheoremPage(id) {
   }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the Mathlib list (${esc(e.message)}).</div>`; });
 }
 
+// ---------- "Explain with Claude": opens Claude with a prompt about this video ----------
+let claudeTarget = store.get("claudeTarget", "web");   // "web" (claude.ai) or "app" (Claude desktop app)
+const claudeURL = q => (claudeTarget === "app" ? "claude://claude.ai/new?q=" : "https://claude.ai/new?q=") + encodeURIComponent(q);
+function claudePrompt(v) {
+  const c = CH[v.ch], P = JSONV["paths.json"], C = JSONV["classics.json"], B = JSONV["breakthroughs.json"];
+  const own = v.tp.map(t => TOP[t]), ownIds = own.map(t => t.id);
+  const L = [], cap = (arr, n) => arr.slice(0, n);
+  L.push(`I'm watching this video on ${SITE.name} and I want to understand it properly.`, "");
+  L.push(`Video: "${v.title}"`, `Channel: ${c.name}`);
+  if (RES && RES.v[v.id]) for (const ai of RES.v[v.id].slice(0, 2)) { const a = RES.A[ai]; L.push(`Speaker: ${a[1]}${a[2] ? " (" + a[2] + ")" : ""}`); }
+  L.push(`Link: https://www.youtube.com/watch?v=${v.id}`);
+  L.push(`Length: ${dur(v.dur) || "unknown"}${v.up ? ", published " + v.up.slice(0, 4) : ""}`);
+  if (own.length) L.push(`Subject area: ${own.map(t => t.name).join("; ")} (${SID === "math" ? "mathematics" : "physics"})`);
+  const ser = currentList && currentList.ids.includes(v.id) ? currentList : null;
+  if (ser) {
+    const i = ser.ids.indexOf(v.id), before = ser.ids.slice(Math.max(0, i - 6), i).map(id => byId.get(id)).filter(Boolean);
+    const after = ser.ids.slice(i + 1, i + 4).map(id => byId.get(id)).filter(Boolean);
+    L.push(`It is part ${i + 1} of ${ser.ids.length} in "${ser.title}".`);
+    if (before.length) L.push(`Earlier parts: ${before.map(x => `"${x.title}"`).join("; ")}`);
+    if (after.length) L.push(`Next parts: ${after.map(x => `"${x.title}"`).join("; ")}`);
+  }
+  if (P) {
+    const needs = [...new Set(ownIds.flatMap(t => ancestors(P, t).filter(x => !ownIds.includes(x))))].map(topicById).filter(Boolean);
+    const leads = Object.keys(P.needs).filter(t => !ownIds.includes(t) && (P.needs[t] || []).some(x => ownIds.includes(x))).map(topicById).filter(Boolean);
+    const math = [...new Set(ownIds.flatMap(t => (P.math || {})[t] || []))].map(m => (P.mathNames || {})[m] || m);
+    if (needs.length) L.push(`Topics usually learned before this: ${cap(needs, 8).map(t => t.name).join("; ")}`);
+    if (math.length) L.push(`Math it relies on: ${math.join("; ")}`);
+    if (leads.length) L.push(`Topics that build on it: ${cap(leads, 8).map(t => t.name).join("; ")}`);
+  }
+  if (C) for (const it of C.items) if (it.explainers.includes(v.id) || rxOf(it.re).test(v.title)) L.push(`Related landmark result: ${it.title} (${it.when})`);
+  if (B) for (const y of B.years) for (const it of y.items) if (y.video === v.id || rxOf(it.re).test(v.title)) L.push(`Related recent breakthrough: ${it.title} (Quanta Magazine, ${y.year})`);
+  if (RES && RES.m[v.id]) { const m = RES.m[v.id]; L.push(`Paper with the same title as this talk: "${m[0]}" (${m[1]})${m[3] ? " " + m[3] : ""}`); }
+  L.push("", "Please:",
+    "1. Work out which concepts this video covers. If you can open the link or find its transcript or description, use that; otherwise infer from the title and the context above, and say plainly which parts are inferred.",
+    "2. Build up to those concepts from the absolute simplest starting point (everyday intuition, counting, a picture), step by step, as one connected story. Each step should use only what the earlier steps established, say what question or problem makes the next step necessary, and include one small concrete example. Plain words first, then the precise statement or notation.",
+    "3. Show where this video sits on that ladder, and the one or two key ideas to watch for while I watch it.",
+    "4. Then give me foresight: what comes after this — the next concepts in order, where the subject goes from here, the open questions at its frontier, and where it is used in the real world — and what I should learn next.",
+    "5. Finish with three short questions to check my understanding, with answers hidden at the end.",
+    "", "Keep it connected: every new idea should visibly grow out of the previous one.");
+  return L.join("\n");
+}
+function openClaude(v, how = "open") {
+  const q = claudePrompt(v);
+  if (how === "copy") {
+    const done = () => toast("Prompt copied — paste it into Claude");
+    if (navigator.clipboard) navigator.clipboard.writeText(q).then(done, () => fallbackCopy(q, done)); else fallbackCopy(q, done);
+    return;
+  }
+  return claudeURL(q);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+  document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch { toast("Couldn't copy"); } t.remove();
+}
+const ICON_CLAUDE = '<svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+
 function channelsPage() {
   document.title = `Channels - ${SITE.name}`;
   const full = CH.filter(c => c.full).sort((a, b) => b.n - a.n), picks = CH.filter(c => !c.full).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
@@ -1129,6 +1186,9 @@ function watch(id) {
             <button id="dislike" class="${dislikes.includes(v.id) ? "on" : ""}" aria-label="Dislike" title="Show fewer like this">${ICON_DISLIKE}</button>
           </div>
           <button class="pill" id="save-later" title="Watch later (W)">${watchLater.includes(v.id) ? CHECK + "Saved" : CLOCK + "Watch later"}</button>
+          <a class="pill claude" id="askClaude" href="https://claude.ai/new" target="_blank" rel="noopener"
+             title="Open Claude with a prompt to explain this video's concepts from the very basics, then what comes next (E)">${ICON_CLAUDE}Explain with Claude</a>
+          <button class="pill icon" id="copyPrompt" title="Copy the prompt instead" aria-label="Copy the Claude prompt"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg></button>
           <button class="pill" id="nextBtn" title="Shift+N">Next ⏭</button>
           <label class="pill" title="Play the next video when this one ends"><input type="checkbox" id="autoNext" ${autoplayNext ? "checked" : ""}> Autoplay</label>
           ${speedSelect()}
@@ -1186,6 +1246,10 @@ function watch(id) {
       });
     }).catch(err => { $("#player").innerHTML = `<div class="perr"><div>${esc(err.message)}<br><br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></div></div>`; });
   };
+  const ask = $("#askClaude");   // the prompt is built at click time, from whatever context has loaded by then
+  ask.onclick = () => { ask.href = openClaude(v); };
+  ask.oncontextmenu = () => { ask.href = openClaude(v); };
+  $("#copyPrompt").onclick = () => openClaude(v, "copy");
   fillPrereqs(v);
   fillContext(v);
   fillResearch(v);
@@ -1240,6 +1304,9 @@ function settings() {
       <span class="switch"><input type="checkbox" id="autonext-toggle" ${autoplayNext ? "checked" : ""}><span class="knob"></span></span></label>
     <div class="setting plain"><b>Playback speed</b><p>Used for every video, here and in TV mode. Also changeable while watching with
         <kbd>&lt;</kbd> and <kbd>&gt;</kbd>.</p><div class="row">${speedSelect()}</div></div>
+    <div class="setting plain"><b>"Explain with Claude" opens in</b><p>The button on each video (and <kbd>C</kbd> in TV mode) opens a new Claude chat with a
+        prompt about that video, ready for you to send. Choose the website or the Claude desktop app.</p>
+      <div class="row"><select class="sel" id="claude-sel"><option value="web">claude.ai in the browser</option><option value="app">Claude desktop app</option></select></div></div>
     <div class="setting plain"><b>Theme</b><p>Follow your system, or pick one.</p>
       <div class="row"><select class="sel" id="theme-sel"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
     <div class="setting plain"><b>Your data</b>
@@ -1250,6 +1317,8 @@ function settings() {
         <button class="pill" id="wipe">Clear everything</button></div></div>
   </div>`;
   $("#theme-sel").value = theme;
+  $("#claude-sel").value = claudeTarget;
+  $("#claude-sel").onchange = e => { claudeTarget = e.target.value; store.set("claudeTarget", claudeTarget); };
   view.querySelector(".speed-sel").onchange = e => { setSpeed(+e.target.value); toast("Speed: " + fmtRate(speed)); };
   $("#frames-toggle").onchange = e => { useFrames = e.target.checked; store.set("frames", useFrames); homeState = null; };
   $("#autoopen-toggle").onchange = e => { autoplayOpen = e.target.checked; store.set("autoplayOpen", autoplayOpen); };
@@ -1530,7 +1599,7 @@ function keyLater(id) {
 }
 const SHORTCUTS = [["/", "Search"], ["j / k", "Next / previous video"], ["Enter", "Open the selected video"],
   ["l", "Like the selected or current video"], ["w", "Watch later for the selected or current video"],
-  ["p", "Play (on a video page)"], ["< / >", "Slower / faster playback (Shift+, and Shift+.)"],
+  ["p", "Play (on a video page)"], ["e", "Explain the selected or current video with Claude"], ["< / >", "Slower / faster playback (Shift+, and Shift+.)"],
   ["Shift+N", "Random video, or the next one while watching"], ["t", "TV mode"],
   ["h", "Home"], ["?", "Show these shortcuts"], ["Esc", "Close / leave the search box"]];
 function toggleHelp(force) {
@@ -1538,7 +1607,7 @@ function toggleHelp(force) {
   const show = force ?? !h.classList.contains("on");
   h.innerHTML = `<div class="help-card" role="dialog" aria-label="Keyboard shortcuts"><h3>Keyboard shortcuts</h3>
     <table>${SHORTCUTS.map(([k, d]) => `<tr><td>${k.split(" / ").map(x => `<kbd>${esc(x)}</kbd>`).join(" / ")}</td><td>${esc(d)}</td></tr>`).join("")}</table>
-    <p class="sub" style="margin:12px 0 0">In TV mode: 1–9 jump to 10–90%, 0 restart, N/P next/previous, Space pause, ←/→ ±10s, &lt;/&gt; speed, M mute, Esc exit.</p></div>`;
+    <p class="sub" style="margin:12px 0 0">In TV mode: 1–9 jump to 10–90%, 0 restart, N/P next/previous, Space pause, ←/→ ±10s, &lt;/&gt; speed, M mute, C explain with Claude, Esc exit.</p></div>`;
   h.classList.toggle("on", show);
 }
 $("#help").onclick = e => { if (e.target.id === "help") toggleHelp(false); };
@@ -1561,6 +1630,7 @@ document.addEventListener("keydown", e => {
     case "l": if (target) keyLike(target); break;
     case "w": if (target) keyLater(target); break;
     case "p": $("#poster")?.click(); break;
+    case "e": if (target && byId.get(target)) window.open(openClaude(byId.get(target)), "_blank", "noopener"); break;
     case "h": location.hash = "#/"; break;
     case "t": case "T": e.preventDefault(); tvOpen(); break;
     case "N": if (e.shiftKey) { e.preventDefault(); watching ? playNext() : $("#luckyBtn").click(); } break;
@@ -1685,6 +1755,8 @@ function tvKey(e) {
   else if (k === ">" || k === "." && e.shiftKey || k === "]") { if (tv.ready) { tvToast(fmtRate(stepSpeed(+1, tv.player))); tvRenderInfo(true); } }
   else if (k === "<" || k === "," && e.shiftKey || k === "[") { if (tv.ready) { tvToast(fmtRate(stepSpeed(-1, tv.player))); tvRenderInfo(true); } }
   else if (k === "m" || k === "M") { if (tv.ready) { const was = tv.player.isMuted(); was ? tv.player.unMute() : tv.player.mute(); tvToast(was ? "🔊" : "🔇"); } }
+  else if (k === "c" || k === "C") { if (tv.ready && tv.player.getPlayerState() === 1) tvTogglePause();
+    window.open(openClaude(tvCurrent()), "_blank", "noopener"); }
   else if (k === "Escape" || k === "t" || k === "T") tvClose();
   else { handled = false; tvShowUI(); }
   if (handled) e.preventDefault();
