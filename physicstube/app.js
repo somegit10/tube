@@ -357,8 +357,9 @@ const ICON = {
   hn: '<path d="M4 4h16v16H4zm2 2v12h12V6zm3.2 2h1.8l1 2.3L13 8h1.8l-2 4v3.5h-1.6V12z"/>',
   settings: '<path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>',
 };
+ICON.review = '<path d="M4 4h12v3H7v9H4zm5 5h11v11H9zm2.5 2.5v6h6v-6zm1.4 3 .9.9 2-2 .8.8-2.8 2.8-1.7-1.7z"/>';
 const NAV = [["#/", "home", "Home"], ["#/longs", "longs", "Longs"], ["#/liked", "liked", "Liked"], ["#/history", "history", "History"],
-  ["#/later", "later", "Watch later"], ["#/categories", "categories", "Categories"], ["#/playlists", "playlists", "Playlists"],
+  ["#/later", "later", "Watch later"], ["#/review", "review", "Review"], ["#/categories", "categories", "Categories"], ["#/playlists", "playlists", "Playlists"],
   ["#/paths", "paths", "Learning paths"], ["#/classics", "classics", "Classic results"], ["#/breakthroughs", "breakthroughs", "Breakthroughs"],
   ...(SID === "math" ? [["#/verified", "verified", "Machine-checked"]] : []),
   ["#/uses", "uses", "Real-world uses"], ["#/researchers", "research", "Researchers"],
@@ -375,6 +376,7 @@ function renderSide() {
       <a href="https://karpathy.ai/tristan-tube/" target="_blank" rel="noopener">TristanTube</a>. <a href="#/about">About</a></div></div>`;
 }
 function markSide(path) {
+  updateReviewBadge();
   for (const a of document.querySelectorAll(".side a")) a.classList.toggle("on", a.dataset.nav === "#/" + path);
 }
 
@@ -395,7 +397,7 @@ function home() {
     ...AREAS.map(a => [a.name, () => { f.area = f.area === a.id ? null : a.id; }, "area:" + a.id]),
     ["Under 10 min", () => { f.len = f.len === "short" ? null : "short"; }, "short"],
     ["30+ min", () => { f.len = f.len === "long" ? null : "long"; }, "long"]];
-  el.innerHTML = `${location.protocol === "file:" ? fileBanner() : ""}
+  el.innerHTML = `${location.protocol === "file:" ? fileBanner() : ""}${dueBanner()}
     <div class="chips">${chips.map(([label], i) => `<button class="chip" data-i="${i}">${esc(label)}</button>`).join("")}
     <button class="chip" id="reshuffle" title="Reshuffle the feed">⟳ Reshuffle</button>
     <a class="chip" href="#/browse" title="Every video, with filters and sorting">Filters…</a></div><div class="grid" id="feed"></div>`;
@@ -748,11 +750,20 @@ function pathPage(id) {
     const steps = ancestors(P, id).map(topicById).filter(Boolean);
     const math = [...new Set(steps.flatMap(s => (P.math || {})[s.id] || []))];
     view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/paths">Learning paths</a><h2>Path to ${esc(goal.name)}</h2>
-      <p class="sub">${steps.length} step${steps.length === 1 ? "" : "s"}, in order. Each shows a few well-liked explainers to start with; the topic page has everything.</p></div>
+      <p class="sub">${steps.length} step${steps.length === 1 ? "" : "s"}, in order. Each shows a few well-liked explainers to start with; the topic page has everything.</p>
+      <div class="pathprog" id="pathProg"></div></div>
       ${math.length ? `<div class="resbox"><h3>Math to have first (on MathTube)</h3><div class="chips wrap">${math.map(m =>
         `<a class="chip" href="${OTHER_SITE}#/path/${m}">${esc((P.mathNames || {})[m] || m)} ↗</a>`).join("")}</div></div>` : ""}
-      ${steps.map((s, i) => `<h3 class="sechead">${i + 1}. <a href="#/t/${s.id}">${esc(s.name)}</a></h3>
+      ${steps.map((s, i) => `<h3 class="sechead" id="step-${esc(s.id)}">${i + 1}. <a href="#/t/${s.id}">${esc(s.name)}</a>
+          <label class="knowit"><input type="checkbox" data-know="${esc(s.id)}" ${known[s.id] ? "checked" : ""}> I know this</label></h3>
         <div class="grid">${introVideos(s.id, 3).map(v => card(v)).join("") || `<div class="sub">No explainers found for this topic yet.</div>`}</div>`).join("")}</div>`;
+    const prog = () => { const done = steps.filter(s => known[s.id]).length, nx = steps.find(s => !known[s.id]);
+      $("#pathProg").innerHTML = `<div class="bar"><i style="width:${Math.round(100 * done / steps.length)}%"></i></div>
+        <span>${done} of ${steps.length} steps known.</span> ${nx ? `<a class="chip" href="#/t/${nx.id}">Next: ${esc(nx.name)}</a>` : "<b>Path complete.</b>"}`; };
+    view.querySelectorAll("[data-know]").forEach(b => b.onchange = () => {
+      if (b.checked) known[b.dataset.know] = Date.now(); else delete known[b.dataset.know];
+      store.set("known", known); prog(); });
+    prog();
   }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
 }
 
@@ -1244,6 +1255,7 @@ function watch(id) {
       </div>
       <div id="claudeHelp"></div>
       <div id="prereqBox"></div>
+      <div id="rememberBox"></div>
       <div id="contextBox"></div>
       <div id="researchBox"></div>
       <div id="usesBox"></div>
@@ -1290,6 +1302,7 @@ function watch(id) {
   ask.oncontextmenu = () => { ask.href = openClaude(v); };
   $("#copyPrompt").onclick = () => openClaude(v, "copy");
   fillPrereqs(v);
+  fillRemember(v);
   fillContext(v);
   fillResearch(v);
   fillUses("#usesBox", v.tp.map(t => TOP[t].id), 3);
@@ -1324,6 +1337,141 @@ function markSeen(id) {
   store.set("seen", seen);
 }
 
+// ---------- remember: recall cards, notes, "could you explain it?", path progress ----------
+// All of it lives in this browser, under the same per-site keys as likes and history.
+let cards = store.get("cards", []);          // [{id, v, q, a, s, d, due, n, lapses}]
+let notes = store.get("notes", {});          // videoId -> {t, at: [[sec, label]], u}
+let known = store.get("known", {});          // topicId -> time marked known
+let selfcheck = store.get("selfcheck", {});  // videoId -> 0 lost, 1 partly, 2 could explain it
+const DAY = 864e5;
+const saveCards = () => store.set("cards", cards);
+const dueCards = () => { const now = Date.now(); return cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due); };
+// FSRS-style forgetting curve R(t) = (1 + t/(9S))^-1, so recall is 90% after S days: the next review is due then.
+function schedule(c, g) {   // g: 1 again, 2 hard, 3 good, 4 easy
+  const first = !c.n;
+  if (first) c.s = [0, 0.5, 1.5, 3, 6][g];
+  else if (g === 1) { c.s = Math.max(0.5, c.s * 0.4); c.lapses = (c.lapses || 0) + 1; }
+  else c.s = c.s * [0, 0, 1.2, 1.5 + (11 - c.d) * 0.1, 2.2 + (11 - c.d) * 0.15][g];
+  c.d = Math.min(10, Math.max(1, c.d + [0, 1.5, 0.5, -0.1, -0.8][g]));
+  c.s = Math.min(c.s, 3650); c.n = (c.n || 0) + 1;
+  c.due = Date.now() + (g === 1 ? 10 * 60e3 : c.s * DAY);
+}
+const fmtDays = s => s < 1 ? "later today" : s < 1.5 ? "tomorrow" : s < 45 ? `in ${Math.round(s)} days` : s < 600 ? `in ${Math.round(s / 30)} months` : `in ${(s / 365).toFixed(1)} years`;
+const fmtT = sec => { sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+function updateReviewBadge() {
+  const a = document.querySelector('.side a[data-nav="#/review"] span'); if (!a) return;
+  const n = dueCards().length; a.textContent = n ? `Review (${n})` : "Review";
+}
+function dueBanner() {
+  const n = dueCards().length;
+  return n ? `<a class="duebanner" href="#/review"><b>${n} recall card${n === 1 ? "" : "s"} due</b><span>About ${Math.max(1, Math.round(n * 0.4))} min. Reviewing now keeps what you watched.</span></a>` : "";
+}
+function fillRemember(v) {
+  const el = $("#rememberBox"); if (!el) return;
+  const nt = notes[v.id] || { t: "", at: [] }, mine = cards.filter(c => c.v === v.id), sc = selfcheck[v.id];
+  el.innerHTML = `<div class="resbox remember"><h3>Remember this</h3>
+    <div class="sub">Could you explain the main idea to someone, without the video?</div>
+    <div class="row sc">${["Not yet", "Partly", "Yes"].map((l, i) => `<button class="pill${sc === i ? " on" : ""}" data-sc="${i}">${l}</button>`).join("")}</div>
+    ${sc === 0 ? `<div class="sub">Try another explanation of the same idea: ${v.tp.length ? `<a href="#/t/${TOP[v.tp[0]].id}">more on ${esc(TOP[v.tp[0]].name)}</a>` : "see Up next"}.</div>` : ""}
+    <label class="sub" for="noteText">Your notes (kept in this browser)</label>
+    <textarea id="noteText" rows="3" placeholder="The key idea in your own words…">${esc(nt.t)}</textarea>
+    <div class="row"><button class="pill" id="addStamp">+ Timestamp</button>${nt.at.map(([s, l], i) =>
+      `<button class="chip stamp" data-sec="${s}" title="Jump to ${fmtT(s)}">${fmtT(s)}${l ? " " + esc(l) : ""}</button><button class="x" data-rm="${i}" aria-label="Remove timestamp">×</button>`).join("")}</div>
+    <details${mine.length ? "" : " open"}><summary>Make a recall card${mine.length ? ` (${mine.length} for this video)` : ""}</summary>
+      <input id="cardQ" class="inp" maxlength="300" placeholder="Question, e.g. Why do rotations have no real eigenvectors?">
+      <textarea id="cardA" rows="2" maxlength="1000" placeholder="Answer, in your words"></textarea>
+      <button class="pill" id="addCard">Add card</button>
+      <div class="sub">Cards come back on the <a href="#/review">Review</a> page, at widening gaps: a few half-minute reviews keep an idea for years.</div>
+      ${mine.map(c => `<div class="mycard"><b>${esc(c.q)}</b><span class="sub">next ${c.n ? fmtDays((c.due - Date.now()) / DAY) : "review: today"}</span></div>`).join("")}
+    </details></div>`;
+  const ta = $("#noteText");
+  const saveNote = () => { const t = ta.value.slice(0, 20000);
+    if (t || nt.at.length) notes[v.id] = { t, at: nt.at, u: Date.now() }; else delete notes[v.id];
+    store.set("notes", notes); };
+  let timer = null;
+  ta.oninput = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
+  ta.onblur = () => { clearTimeout(timer); saveNote(); };
+  el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.sc; if (selfcheck[v.id] === i) delete selfcheck[v.id]; else selfcheck[v.id] = i;
+    store.set("selfcheck", selfcheck); fillRemember(v); });
+  $("#addStamp").onclick = () => {
+    let t = null; try { t = player && player.getCurrentTime ? player.getCurrentTime() : null; } catch {}
+    if (t == null) return toast("Start the video first");
+    nt.at = nt.at.concat([[Math.floor(t), ""]]).sort((a, b) => a[0] - b[0]); saveNote(); fillRemember(v); toast("Timestamp " + fmtT(t));
+  };
+  el.querySelectorAll(".stamp").forEach(b => b.onclick = () => {
+    try { if (player && player.seekTo) { player.seekTo(+b.dataset.sec, true); return; } } catch {}
+    toast("Start the video first"); });
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { nt.at.splice(+b.dataset.rm, 1); saveNote(); fillRemember(v); });
+  $("#addCard").onclick = () => {
+    const q = $("#cardQ").value.trim(), a = $("#cardA").value.trim();
+    if (!q) return toast("Write a question first");
+    cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0 });
+    saveCards(); updateReviewBadge(); homeState = null; toast("Card added"); fillRemember(v);
+  };
+}
+function reviewPage() {
+  document.title = `Review - ${SITE.name}`;
+  const due = dueCards(), c = due[0];
+  const total = cards.length, next = cards.filter(x => x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
+  if (!c) {
+    view.innerHTML = `<div class="explore review"><div class="pagehead"><h2>Review</h2>
+      <p class="sub">${total ? `Nothing due. ${total} card${total === 1 ? "" : "s"} in total; the next comes back ${fmtDays((next.due - Date.now()) / DAY)}.`
+        : `No cards yet. On any video page, open <b>Remember this</b> and write a question you want to be able to answer later.`}</p></div>
+      <div class="resbox"><h3>Why review?</h3><p class="sub">Watching makes an idea feel familiar; answering from memory is what makes it stay.
+      With reviews at widening gaps (about 3 days, a week, three weeks, two months, four months…), six half-minute reviews keep an idea at roughly 90% recall for two years.
+      Without them, most of it is gone within a few months.</p></div>${reviewStats()}</div>`;
+    updateReviewBadge(); return;
+  }
+  const v = byId.get(c.v);
+  view.innerHTML = `<div class="explore review"><div class="pagehead"><h2>Review</h2><p class="sub">${due.length} due now · ${total} card${total === 1 ? "" : "s"}</p></div>
+    <div class="rcard"><div class="q">${esc(c.q)}</div>
+      <div class="a" id="ans" hidden>${esc(c.a) || '<span class="sub">(no answer written)</span>'}
+        ${v ? `<div class="sub from">From <a href="#/watch/${esc(v.id)}">${esc(v.title)}</a></div>` : ""}</div>
+      <div class="row" id="showRow"><button class="pill big" id="show">Show answer <kbd>Space</kbd></button></div>
+      <div class="row grades" id="grades" hidden>${[["Again", 1], ["Hard", 2], ["Good", 3], ["Easy", 4]].map(([l, g]) => {
+        const t = { ...c }; schedule(t, g); return `<button class="pill g${g}" data-g="${g}">${l}<small>${g === 1 ? "10 min" : fmtDays(t.s)}</small> <kbd>${g}</kbd></button>`; }).join("")}</div>
+      <div class="row"><button class="x" id="delCard">Delete this card</button></div></div>${reviewStats()}</div>`;
+  const show = () => { $("#ans").hidden = false; $("#grades").hidden = false; $("#showRow").hidden = true; };
+  const grade = g => { schedule(c, g); saveCards(); homeState = null; updateReviewBadge(); reviewPage(); };
+  $("#show").onclick = show;
+  view.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g));
+  let armed = false;
+  $("#delCard").onclick = e => { if (!armed) { armed = true; e.target.textContent = "Click again to delete"; return; }
+    cards = cards.filter(x => x !== c); saveCards(); updateReviewBadge(); reviewPage(); };
+  const key = e => { const el = document.activeElement;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+    if (!$("#ans") ) return;
+    if ($("#ans").hidden && (e.key === " " || e.key === "Enter")) { e.preventDefault(); show(); }
+    else if (!$("#ans").hidden && /^[1-4]$/.test(e.key)) { e.preventDefault(); grade(+e.key); } };
+  document.addEventListener("keydown", key);
+  cleanup = () => document.removeEventListener("keydown", key);
+}
+function reviewStats() {
+  if (!cards.some(c => c.n)) return "";
+  const now = Date.now(), r = c => c.n ? 1 / (1 + Math.max(0, now - (c.due - c.s * DAY)) / DAY / (9 * c.s)) : 0;
+  const reviewed = cards.filter(c => c.n), avg = reviewed.length ? reviewed.reduce((s, c) => s + r(c), 0) / reviewed.length : 0;
+  const strong = cards.filter(c => c.s >= 21).length;
+  return `<div class="resbox"><h3>Your memory, estimated</h3><p class="sub">${reviewed.length} card${reviewed.length === 1 ? "" : "s"} reviewed at least once;
+    estimated recall right now ${Math.round(avg * 100)}%. ${strong} card${strong === 1 ? "" : "s"} last three weeks or more between reviews.
+    (A model, not a test: it assumes the usual forgetting curve.)</p></div>`;
+}
+function notesMarkdown() {
+  const ids = [...new Set([...Object.keys(notes), ...cards.map(c => c.v)])];
+  return `# ${SITE.name} notes\n\n` + ids.map(id => {
+    const v = byId.get(id), n = notes[id], cs = cards.filter(c => c.v === id);
+    return `## ${v ? v.title : id}\nhttps://www.youtube.com/watch?v=${id}\n\n` + (n && n.t ? n.t + "\n\n" : "")
+      + (n && n.at.length ? n.at.map(([s, l]) => `- [${fmtT(s)}](https://www.youtube.com/watch?v=${id}&t=${s}s) ${l || ""}`).join("\n") + "\n\n" : "")
+      + cs.map(c => `**Q:** ${c.q}  \n**A:** ${c.a}`).join("\n\n") + (cs.length ? "\n\n" : "");
+  }).join("");
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 // ---------- settings ----------
 function settings() {
   document.title = `Settings - ${SITE.name}`;
@@ -1350,10 +1498,12 @@ function settings() {
     <div class="setting plain"><b>Theme</b><p>Follow your system, or pick one.</p>
       <div class="row"><select class="sel" id="theme-sel"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
     <div class="setting plain"><b>Your data</b>
-      <p>Likes, history and Watch later live only in this browser (${likes.length} liked, ${seen.length} in history, ${watchLater.length} saved).
+      <p>Likes, history, Watch later, notes, recall cards and path progress live only in this browser (${likes.length} liked, ${seen.length} in history, ${watchLater.length} saved,
+        ${Object.keys(notes).length} with notes, ${cards.length} cards).
         Export them to move to another browser, or import a file you exported.</p>
       <div class="row"><button class="pill" id="export">Export my lists</button>
         <label class="pill" style="cursor:pointer">Import…<input type="file" id="import" accept="application/json" hidden></label>
+        <button class="pill" id="notesMd">Export notes as Markdown</button>
         <button class="pill" id="wipe">Clear everything</button></div></div>
   </div>`;
   $("#theme-sel").value = theme;
@@ -1365,10 +1515,9 @@ function settings() {
   $("#autonext-toggle").onchange = e => { autoplayNext = e.target.checked; store.set("autoplayNext", autoplayNext); };
   $("#theme-sel").onchange = e => setTheme(e.target.value);
   $("#export").onclick = () => {
-    const blob = new Blob([JSON.stringify({ site: SID, likes, dislikes, seen, later: watchLater }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${SITE.name.toLowerCase()}-my-lists.json`;
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    download(`${SITE.name.toLowerCase()}-my-lists.json`, JSON.stringify({ site: SID, likes, dislikes, seen, later: watchLater, cards, notes, known, selfcheck }, null, 1), "application/json");
   };
+  $("#notesMd").onclick = () => download(`${SITE.name.toLowerCase()}-notes.md`, notesMarkdown(), "text/markdown");
   $("#import").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
@@ -1376,14 +1525,26 @@ function settings() {
       likes = [...new Set([...likes, ...ok(d.likes)])]; dislikes = [...new Set([...dislikes, ...ok(d.dislikes)])];
       seen = [...new Set([...seen, ...ok(d.seen)])]; watchLater = [...new Set([...watchLater, ...ok(d.later)])];
       store.set("likes", likes); store.set("dislikes", dislikes); store.set("seen", seen); store.set("later", watchLater);
-      homeState = null; toast("Imported"); settings();
+      const isObj = x => x && typeof x === "object" && !Array.isArray(x);
+      if (Array.isArray(d.cards)) { const have = new Set(cards.map(c => c.id));
+        cards = cards.concat(d.cards.filter(c => isObj(c) && typeof c.id === "string" && typeof c.q === "string" && typeof c.v === "string"
+          && !have.has(c.id)).map(c => ({ id: c.id, v: c.v, q: String(c.q), a: String(c.a ?? ""), s: +c.s || 0, d: +c.d || 5,
+          due: +c.due || Date.now(), n: +c.n || 0, lapses: +c.lapses || 0 }))); saveCards(); }
+      if (isObj(d.notes)) { for (const [k, n] of Object.entries(d.notes)) if (!notes[k] && isObj(n))
+        notes[k] = { t: String(n.t ?? "").slice(0, 20000), at: Array.isArray(n.at) ? n.at.filter(x => Array.isArray(x) && Number.isFinite(+x[0])).map(x => [+x[0], String(x[1] ?? "")]) : [], u: +n.u || Date.now() };
+        store.set("notes", notes); }
+      if (isObj(d.known)) { for (const [k, t] of Object.entries(d.known)) if (!known[k]) known[k] = +t || Date.now(); store.set("known", known); }
+      if (isObj(d.selfcheck)) { for (const [k, t] of Object.entries(d.selfcheck)) if (selfcheck[k] == null && [0, 1, 2].includes(t)) selfcheck[k] = t; store.set("selfcheck", selfcheck); }
+      homeState = null; updateReviewBadge(); toast("Imported"); settings();
     } catch { toast("That file isn't an export from this site"); }
   };
   let armed = false;
   $("#wipe").onclick = e => {
     if (!armed) { armed = true; e.target.textContent = "Click again to clear"; setTimeout(() => { armed = false; e.target.textContent = "Clear everything"; }, 3000); return; }
-    likes = []; dislikes = []; seen = []; watchLater = [];
-    for (const k of ["likes", "dislikes", "seen", "later"]) store.set(k, []);
+    likes = []; dislikes = []; seen = []; watchLater = []; cards = []; notes = {}; known = {}; selfcheck = {};
+    for (const k of ["likes", "dislikes", "seen", "later", "cards"]) store.set(k, []);
+    for (const k of ["notes", "known", "selfcheck"]) store.set(k, {});
+    updateReviewBadge();
     homeState = null; toast("Cleared"); settings();
   };
 }
@@ -1524,7 +1685,7 @@ function route() {
   if (page !== "search") $("#q").value = "";
   const needsFull = ["search", "browse", "longs", "categories", "a", "t", "c", "p", "about", "uses", "researchers", "r",
     "paths", "path", "classics", "classic", "breakthroughs", "b", "verified", "vt"].includes(page)
-    || (page === "watch" && !byId.has(arg)) || (["liked", "history", "later"].includes(page));
+    || (page === "watch" && !byId.has(arg)) || (["liked", "history", "later", "review"].includes(page));
   if (needsFull && !FULL) {
     const hash = location.hash;
     const show = () => { if (location.hash === hash) view.innerHTML = `<div class="status">Loading the full catalog… ${pct()}%
@@ -1554,6 +1715,7 @@ function route() {
     else if (page === "liked") liked();
     else if (page === "history") historyPage();
     else if (page === "later") later();
+    else if (page === "review") reviewPage();
     else if (page === "uses") usesPage();
     else if (page === "paths") pathsPage();
     else if (page === "path") pathPage(arg);
