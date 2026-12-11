@@ -7,6 +7,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Tube</title>
 <meta name="description" content="">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2f6fed">
 <script src="theme.js"></script>
 <style>
   :root {
@@ -466,6 +469,15 @@
   .pathprog { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; font-size: 14px; }
   .pathprog .bar { flex: 0 0 160px; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
   .pathprog .bar i { display: block; height: 100%; background: var(--accent); }
+
+  .claudecards { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .kmap .kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2px 24px; margin-top: 8px; }
+  .kmap .krow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 92px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .kmap .krow { color: var(--text); } .kmap .krow:hover .kname { text-decoration: underline; }
+  .kmap .kname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kmap .kbar { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; } .kmap .kbar i { display: block; height: 100%; background: var(--accent); }
+  .kmap .kstat { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+  .kmap .sub a { color: var(--accent); }
 </style>
 </head>
 <body>

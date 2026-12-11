@@ -203,7 +203,11 @@ function tasteProfile() {
   for (const id of likes) { const v = byId.get(id); if (!v) continue;
     cw.set(v.ch, (cw.get(v.ch) || 0) + 1); for (const t of v.tp) tw.set(t, (tw.get(t) || 0) + 1); }
   for (const id of dislikes) { const v = byId.get(id); if (v) bad.set(v.ch, (bad.get(v.ch) || 0) + 1); }
-  return { tw, cw, bad, n: likes.length };
+  const weak = new Map(), strong = new Set();   // topics you said you couldn't explain yet; topics you know
+  for (const [id, s] of Object.entries(selfcheck)) { const v = byId.get(id); if (v && s === 0) for (const t of v.tp) weak.set(t, id); }
+  for (const id of Object.keys(known)) { const t = TOP.findIndex(x => x.id === id); if (t >= 0) strong.add(t); }
+  for (const t of weak.keys()) strong.delete(t);
+  return { tw, cw, bad, n: likes.length, weak, strong };
 }
 function feedWeight(v, prof) {
   const size = byChannel[v.ch].length;
@@ -218,6 +222,9 @@ function feedWeight(v, prof) {
     if (lt) { w *= 1 + Math.min(lt, 6) * 0.35; if (!lc) reason = `Because you liked videos about ${TOP[best].name.toLowerCase()}`; }
   }
   if (prof.bad.get(v.ch)) w *= 0.3;
+  const wt = v.tp.find(t => prof.weak && prof.weak.has(t) && prof.weak.get(t) !== v.id);
+  if (wt != null) { w *= 2.5; reason = `Another take on ${TOP[wt].name.toLowerCase()}, which you marked “not yet”`; }
+  else if (v.tp.length && prof.strong && v.tp.every(t => prof.strong.has(t))) w *= 0.6;
   if (!v.hn && v.views != null && v.views < 1e5 && !prof.cw.get(v.ch)) reason ||= "A less-watched pick";
   return [w, reason];
 }
@@ -739,9 +746,30 @@ function pathsPage() {
     view.innerHTML = `<div class="explore"><div class="pagehead"><h2>Learning paths</h2>
       <p class="sub">Pick where you want to get to; each path lists the topics to learn first, in order, with good explainers for each.
       The order comes from a hand-made map of which topics build on which${SID === "physics" ? "; the math you'll need links to MathTube" : ""}.</p></div>
+      ${knowledgeMap(ts)}
       <div class="pathlist">${ts.map(t => { const chain = ancestors(P, t.id).slice(0, -1).map(topicById).filter(Boolean);
         return `<a class="ritem" href="#/path/${t.id}"><b>${esc(t.name)}</b><span class="sub">${chain.length ? "after " + chain.map(x => esc(x.name)).join(" → ") : "a starting point"}</span></a>`; }).join("")}</div></div>`;
   }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
+}
+function topicMemory() {   // topic id -> {cards, recall} from the cards made on its videos
+  const now = Date.now(), m = new Map();
+  for (const c of cards) { const v = byId.get(c.v); if (!v) continue;
+    const r = c.n ? 1 / (1 + Math.max(0, now - (c.due - c.s * DAY)) / DAY / (9 * c.s)) : 0;
+    for (const t of v.tp) { const id = TOP[t].id, e = m.get(id) || { cards: 0, sum: 0 }; e.cards++; e.sum += r; m.set(id, e); } }
+  for (const e of m.values()) e.recall = e.sum / e.cards;
+  return m;
+}
+function knowledgeMap(ts) {
+  const mem = topicMemory(), anyData = mem.size || Object.keys(known).length;
+  if (!anyData) return `<div class="resbox kmap"><h3>What you know</h3><p class="sub">Mark steps "I know this" on a path, or make recall cards on videos, and this map fills in: every topic, how well you know it, and what to learn next.</p></div>`;
+  const rows = ts.map(t => { const e = mem.get(t.id), k = !!known[t.id], r = e ? e.recall : 0;
+    const lvl = k && (!e || r >= 0.7) ? 1 : e ? r : 0;
+    return `<a class="krow" href="#/path/${t.id}"><span class="kname">${k ? "✓ " : ""}${esc(t.name)}</span>
+      <span class="kbar"><i style="width:${Math.round(lvl * 100)}%"></i></span>
+      <span class="kstat">${e ? `${e.cards} card${e.cards === 1 ? "" : "s"} · ${Math.round(r * 100)}%` : k ? "marked known" : "—"}</span></a>`; }).join("");
+  const due = dueCards().length;
+  return `<div class="resbox kmap"><h3>What you know</h3><p class="sub">Bars show your estimated recall from your cards (a forgetting-curve model, not a test), or full if you marked the topic known.
+    ${due ? `<a href="#/review">${due} card${due === 1 ? "" : "s"} due now →</a>` : ""}</p><div class="kgrid">${rows}</div></div>`;
 }
 function pathPage(id) {
   loadJSON("paths.json").then(P => {
@@ -762,7 +790,7 @@ function pathPage(id) {
         <span>${done} of ${steps.length} steps known.</span> ${nx ? `<a class="chip" href="#/t/${nx.id}">Next: ${esc(nx.name)}</a>` : "<b>Path complete.</b>"}`; };
     view.querySelectorAll("[data-know]").forEach(b => b.onchange = () => {
       if (b.checked) known[b.dataset.know] = Date.now(); else delete known[b.dataset.know];
-      store.set("known", known); prog(); });
+      store.set("known", known); homeState = null; feedCache = null; prog(); });
     prog();
   }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
 }
@@ -1382,6 +1410,11 @@ function fillRemember(v) {
       <input id="cardQ" class="inp" maxlength="300" placeholder="Question, e.g. Why do rotations have no real eigenvectors?">
       <textarea id="cardA" rows="2" maxlength="1000" placeholder="Answer, in your words"></textarea>
       <button class="pill" id="addCard">Add card</button>
+      <div class="claudecards"><div class="sub"><b>Or let Claude draft them.</b> It writes five cards that test understanding; you paste its reply here and keep the ones you like.
+        Paste the transcript under the prompt for better questions.</div>
+        <div class="row"><button class="pill" id="cardsClaude">Draft cards with Claude ↗</button><button class="pill" id="cardsCopy">Copy the prompt</button></div>
+        <textarea id="cardsPaste" rows="3" placeholder="Paste Claude's reply here (lines like  Q: … || A: …)"></textarea>
+        <div class="row"><button class="pill" id="cardsImport">Add these cards</button><span class="sub" id="cardsFound"></span></div></div>
       <div class="sub">Cards come back on the <a href="#/review">Review</a> page, at widening gaps: a few half-minute reviews keep an idea for years.</div>
       ${mine.map(c => `<div class="mycard"><b>${esc(c.q)}</b><span class="sub">next ${c.n ? fmtDays((c.due - Date.now()) / DAY) : "review: today"}</span></div>`).join("")}
     </details></div>`;
@@ -1394,7 +1427,7 @@ function fillRemember(v) {
   ta.onblur = () => { clearTimeout(timer); saveNote(); };
   el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
     const i = +b.dataset.sc; if (selfcheck[v.id] === i) delete selfcheck[v.id]; else selfcheck[v.id] = i;
-    store.set("selfcheck", selfcheck); fillRemember(v); });
+    store.set("selfcheck", selfcheck); homeState = null; feedCache = null; fillRemember(v); });
   $("#addStamp").onclick = () => {
     let t = null; try { t = player && player.getCurrentTime ? player.getCurrentTime() : null; } catch {}
     if (t == null) return toast("Start the video first");
@@ -1404,6 +1437,18 @@ function fillRemember(v) {
     try { if (player && player.seekTo) { player.seekTo(+b.dataset.sec, true); return; } } catch {}
     toast("Start the video first"); });
   el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { nt.at.splice(+b.dataset.rm, 1); saveNote(); fillRemember(v); });
+  const pasted = () => parseCards($("#cardsPaste").value);
+  $("#cardsPaste").oninput = () => { const n = pasted().length; $("#cardsFound").textContent = n ? `${n} card${n === 1 ? "" : "s"} found` : ""; };
+  $("#cardsClaude").onclick = () => { if (!openTab(claudeURL(cardsPrompt(v)))) copyText(cardsPrompt(v), () => toast("Pop-up blocked: prompt copied, paste it into Claude"), () => {}); };
+  $("#cardsCopy").onclick = () => copyText(cardsPrompt(v), () => toast("Prompt copied — paste it into Claude"), () => toast("Couldn't copy"));
+  $("#cardsImport").onclick = () => {
+    const got = pasted(); if (!got.length) return toast("No cards found. Each needs a Q: and an A:");
+    const have = new Set(cards.filter(c => c.v === v.id).map(c => c.q));
+    let added = 0;
+    for (const { q, a } of got) if (!have.has(q)) { have.add(q); added++;
+      cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0 }); }
+    saveCards(); updateReviewBadge(); homeState = null; toast(`${added} card${added === 1 ? "" : "s"} added`); fillRemember(v);
+  };
   $("#addCard").onclick = () => {
     const q = $("#cardQ").value.trim(), a = $("#cardA").value.trim();
     if (!q) return toast("Write a question first");
@@ -1411,7 +1456,31 @@ function fillRemember(v) {
     saveCards(); updateReviewBadge(); homeState = null; toast("Card added"); fillRemember(v);
   };
 }
+function cardsPrompt(v) {
+  const c = CH[v.ch], own = v.tp.map(t => TOP[t].name);
+  return [`I just watched this video on ${SITE.name} and want to remember it with spaced repetition.`, "",
+    `Video: "${v.title}"`, `Channel: ${c.name}`, `Link: https://www.youtube.com/watch?v=${v.id}`,
+    ...(own.length ? [`Subject: ${own.join("; ")} (${SID === "math" ? "mathematics" : "physics"})`] : []), "",
+    "Write 5 recall cards that test understanding, not trivia: why something is true, how ideas connect, what would change if an assumption changed, one small worked example.",
+    "Answers under 40 words, in plain words first, then notation if needed. No card should be answerable from the question alone.",
+    "If you can't see the transcript, base the cards on what this video is very likely to cover, and add one line saying so before the cards.",
+    "", "Write each card on its own line, exactly like this, and nothing else after the cards:",
+    "Q: <question> || A: <answer>", "", "Transcript (if I've pasted it below, use it over your guesses):", ""].join("\n");
+}
+function parseCards(text) {   // "Q: … || A: …" on one line, or "Q: …" then "A: …" on the next; markdown bold and numbering tolerated
+  const out = [], clean = s => s.replace(/\*\*/g, "").replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim();
+  let q = null;
+  for (const raw of String(text).split(/\r?\n/)) {
+    const line = clean(raw); if (!line) continue;
+    const one = line.match(/^Q\s*[:.]\s*(.+?)\s*(?:\|\||\s[|–—]\s)\s*A\s*[:.]\s*(.+)$/i);
+    if (one) { out.push({ q: one[1].slice(0, 300), a: one[2].slice(0, 1000) }); q = null; continue; }
+    const mq = line.match(/^(?:Q|Question)\s*\d*\s*[:.]\s*(.+)$/i), ma = line.match(/^(?:A|Answer)\s*\d*\s*[:.]\s*(.+)$/i);
+    if (mq) q = mq[1]; else if (ma && q) { out.push({ q: q.slice(0, 300), a: ma[1].slice(0, 1000) }); q = null; }
+  }
+  return out;
+}
 function reviewPage() {
+  try { cleanup(); } catch {} cleanup = () => {};   // re-rendered after each grade: drop the previous key listener first
   document.title = `Review - ${SITE.name}`;
   const due = dueCards(), c = due[0];
   const total = cards.length, next = cards.filter(x => x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
@@ -1973,3 +2042,7 @@ renderSide();
 route();
 // fetch the rest of the catalog once the first screen is up (works only over http(s), like the YouTube player)
 if (!FULL && location.protocol !== "file:") setTimeout(() => ensureFull().catch(() => {}), 1200);
+
+// ---------- offline and installable: a service worker keeps the site and the parts of the catalog you've loaded ----------
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
