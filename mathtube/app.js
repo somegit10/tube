@@ -207,7 +207,7 @@ function tasteProfile() {
   for (const [id, s] of Object.entries(selfcheck)) { const v = byId.get(id); if (v && s === 0) for (const t of v.tp) weak.set(t, id); }
   for (const id of Object.keys(known)) { const t = TOP.findIndex(x => x.id === id); if (t >= 0) strong.add(t); }
   for (const t of weak.keys()) strong.delete(t);
-  return { tw, cw, bad, n: likes.length, weak, strong };
+  return { tw, cw, bad, n: likes.length, weak, strong, stick: stickiness() };
 }
 function feedWeight(v, prof) {
   const size = byChannel[v.ch].length;
@@ -222,6 +222,8 @@ function feedWeight(v, prof) {
     if (lt) { w *= 1 + Math.min(lt, 6) * 0.35; if (!lc) reason = `Because you liked videos about ${TOP[best].name.toLowerCase()}`; }
   }
   if (prof.bad.get(v.ch)) w *= 0.3;
+  const sk = prof.stick && prof.stick.get(v.ch);
+  if (sk) { w *= Math.max(0.6, Math.min(1.8, 1 + 1.5 * (sk.rate - sk.base))); if (sk.rate - sk.base > 0.1) reason = `Explanations from ${CH[v.ch].name} stick for you (${Math.round(sk.rate * 100)}% recalled)`; }
   const wt = v.tp.find(t => prof.weak && prof.weak.has(t) && prof.weak.get(t) !== v.id);
   if (wt != null) { w *= 2.5; reason = `Another take on ${TOP[wt].name.toLowerCase()}, which you marked “not yet”`; }
   else if (v.tp.length && prof.strong && v.tp.every(t => prof.strong.has(t))) w *= 0.6;
@@ -393,6 +395,7 @@ function home() {
   document.title = SITE.name;
   if (homeState) {    // coming back: restore the same feed & scroll
     view.replaceChildren(homeState.el);
+    fillGoal(homeState.el);   // the feed stays as it was; the goal and "pick up where you left off" are always current
     homeState.resume();
     requestAnimationFrame(() => window.scrollTo(0, homeState.scroll));
     cleanup = () => { homeState.scroll = window.scrollY; homeState.stop(); };
@@ -404,7 +407,7 @@ function home() {
     ...AREAS.map(a => [a.name, () => { f.area = f.area === a.id ? null : a.id; }, "area:" + a.id]),
     ["Under 10 min", () => { f.len = f.len === "short" ? null : "short"; }, "short"],
     ["30+ min", () => { f.len = f.len === "long" ? null : "long"; }, "long"]];
-  el.innerHTML = `${location.protocol === "file:" ? fileBanner() : ""}${dueBanner()}
+  el.innerHTML = `${location.protocol === "file:" ? fileBanner() : ""}${dueBanner()}<div id="goalBox"></div>
     <div class="chips">${chips.map(([label], i) => `<button class="chip" data-i="${i}">${esc(label)}</button>`).join("")}
     <button class="chip" id="reshuffle" title="Reshuffle the feed">⟳ Reshuffle</button>
     <a class="chip" href="#/browse" title="Every video, with filters and sorting">Filters…</a></div><div class="grid" id="feed"></div>`;
@@ -423,11 +426,40 @@ function home() {
   el.querySelectorAll(".chip[data-i]").forEach(b => b.onclick = () => { chips[b.dataset.i][1](); rebuild(); window.scrollTo(0, 0); });
   $("#reshuffle", el).onclick = () => { rebuild(); window.scrollTo(0, 0); };
   const fb = $(".banner button", el); if (fb) fb.onclick = () => fb.parentElement.remove();
+  fillGoal(el);
   view.replaceChildren(el);
   homeState = { el, scroll: 0, resume, stop };
   rebuild(); resume();
   cleanup = () => { homeState.scroll = window.scrollY; stop(); };
   return false;
+}
+function continueSeries() {   // the newest video you opened that is part of a series, and its next part if you haven't opened it
+  const opened = new Set(seen);
+  for (let i = seen.length - 1; i >= Math.max(0, seen.length - 60); i--) {
+    const s = inSeries.get(seen[i]); if (!s) continue;
+    const [p, k] = s, nx = p.ids.slice(k + 1).find(id => !opened.has(id) && byId.has(id));
+    if (nx) return { p, v: byId.get(nx), k: p.ids.indexOf(nx) };
+  }
+  return null;
+}
+function fillGoal(el) {
+  const box = $("#goalBox", el); if (!box) return;
+  const cont = continueSeries();
+  const contHTML = cont ? `<div class="gitem"><div class="sub">Pick up where you left off</div>
+    <a href="#/watch/${esc(cont.v.id)}?list=${esc(cont.p.slug)}"><b>${esc(cont.v.title)}</b></a>
+    <div class="sub">${{ series: "Part", course: "Lecture" }[cont.p.kind] || "Video"} ${cont.k + 1} of ${cont.p.ids.length} in ${esc(cont.p.title)}</div></div>` : "";
+  if (!goal) { box.innerHTML = contHTML ? `<div class="goalbox">${contHTML}</div>` : ""; return; }
+  loadJSON("paths.json").then(P => {
+    const g = topicById(goal); if (!g) { box.innerHTML = contHTML ? `<div class="goalbox">${contHTML}</div>` : ""; return; }
+    const steps = ancestors(P, goal).map(topicById).filter(Boolean), done = steps.filter(s => known[s.id]).length;
+    const nx = steps.find(s => !known[s.id]), opened = new Set(seen);
+    const vid = nx ? introVideos(nx.id, 12).find(v => !opened.has(v.id)) || introVideos(nx.id, 1)[0] : null;
+    box.innerHTML = `<div class="goalbox"><div class="gitem"><div class="sub">Your goal: <a href="#/path/${esc(g.id)}">${esc(g.name)}</a> · ${done} of ${steps.length} steps known</div>
+      <div class="bar"><i style="width:${Math.round(100 * done / steps.length)}%"></i></div>
+      ${nx ? `<div class="sub">Next step: <a href="#/path/${esc(goal)}#step-${esc(nx.id)}">${esc(nx.name)}</a></div>
+        ${vid ? `<a href="#/watch/${esc(vid.id)}"><b>${esc(vid.title)}</b></a><div class="sub">${esc(CH[vid.ch].name)}${vid.dur ? " · " + dur(vid.dur) : ""}</div>` : ""}`
+        : `<b>Every step is marked known.</b> <a href="#/paths">Pick a new goal →</a>`}</div>${contHTML}</div>`;
+  }).catch(() => {});
 }
 function fileBanner() {
   return `<div class="banner"><div><b>Videos won't play from a file:// page.</b> YouTube's player needs the page to come from a web
@@ -779,7 +811,7 @@ function pathPage(id) {
     const math = [...new Set(steps.flatMap(s => (P.math || {})[s.id] || []))];
     view.innerHTML = `<div class="explore"><div class="pagehead"><a class="crumb" href="#/paths">Learning paths</a><h2>Path to ${esc(goal.name)}</h2>
       <p class="sub">${steps.length} step${steps.length === 1 ? "" : "s"}, in order. Each shows a few well-liked explainers to start with; the topic page has everything.</p>
-      <div class="pathprog" id="pathProg"></div></div>
+      <div class="pathprog" id="pathProg"></div><div class="row"><button class="pill" id="goalBtn"></button></div></div>
       ${math.length ? `<div class="resbox"><h3>Math to have first (on MathTube)</h3><div class="chips wrap">${math.map(m =>
         `<a class="chip" href="${OTHER_SITE}#/path/${m}">${esc((P.mathNames || {})[m] || m)} ↗</a>`).join("")}</div></div>` : ""}
       ${steps.map((s, i) => `<h3 class="sechead" id="step-${esc(s.id)}">${i + 1}. <a href="#/t/${s.id}">${esc(s.name)}</a>
@@ -792,6 +824,11 @@ function pathPage(id) {
       if (b.checked) known[b.dataset.know] = Date.now(); else delete known[b.dataset.know];
       store.set("known", known); homeState = null; feedCache = null; prog(); });
     prog();
+    const gb = $("#goalBtn"), syncGoal = () => { const on = myGoal() === id; gb.textContent = on ? "✓ Your goal (click to clear)" : "Make this my goal"; gb.classList.toggle("on", on); };
+    gb.onclick = () => { setGoal(myGoal() === id ? null : id); syncGoal();
+      toast(myGoal() ? "Goal set: it shows on Home with your next step" : "Goal cleared"); };
+    syncGoal();
+    if (location.hash.includes("#step-")) { const t = document.getElementById(location.hash.split("#").pop()); if (t) t.scrollIntoView(); }
   }).catch(e => { view.innerHTML = `<div class="status">Couldn't load the learning paths (${esc(e.message)}).</div>`; });
 }
 
@@ -1282,6 +1319,7 @@ function watch(id) {
         <div class="tags">${tpLinks}${tags}</div>
       </div>
       <div id="claudeHelp"></div>
+      <div id="warmupBox"></div>
       <div id="prereqBox"></div>
       <div id="rememberBox"></div>
       <div id="contextBox"></div>
@@ -1331,6 +1369,7 @@ function watch(id) {
   $("#copyPrompt").onclick = () => openClaude(v, "copy");
   fillPrereqs(v);
   fillRemember(v);
+  fillWarmup(v);
   fillContext(v);
   fillResearch(v);
   fillUses("#usesBox", v.tp.map(t => TOP[t].id), 3);
@@ -1371,6 +1410,15 @@ let cards = store.get("cards", []);          // [{id, v, q, a, s, d, due, n, lap
 let notes = store.get("notes", {});          // videoId -> {t, at: [[sec, label]], u}
 let known = store.get("known", {});          // topicId -> time marked known
 let selfcheck = store.get("selfcheck", {});  // videoId -> 0 lost, 1 partly, 2 could explain it
+let goal = store.get("goal", null);          // topic id you're working towards
+const myGoal = () => goal;                    // pathPage has its own local "goal", so it reads and writes through these
+function setGoal(id) { goal = id; store.set("goal", goal); homeState = null; }
+let rlog = store.get("rlog", []);            // review log: [time, cardId, grade, channel], newest last, capped
+let backup = store.get("backup", { at: 0, changes: 0 });
+function touch(n = 1) {   // count changes since the last export, and ask the browser not to evict this site's storage
+  backup.changes += n; store.set("backup", backup);
+  try { if (navigator.storage && navigator.storage.persist && !touch.asked) { touch.asked = true; navigator.storage.persist(); } } catch {}
+}
 const DAY = 864e5;
 const saveCards = () => store.set("cards", cards);
 const dueCards = () => { const now = Date.now(); return cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due); };
@@ -1404,6 +1452,7 @@ function fillRemember(v) {
     ${sc === 0 ? `<div class="sub">Try another explanation of the same idea: ${v.tp.length ? `<a href="#/t/${TOP[v.tp[0]].id}">more on ${esc(TOP[v.tp[0]].name)}</a>` : "see Up next"}.</div>` : ""}
     <label class="sub" for="noteText">Your notes (kept in this browser)</label>
     <textarea id="noteText" rows="3" placeholder="The key idea in your own words…">${esc(nt.t)}</textarea>
+    <div class="row"><button class="pill" id="explainBack" title="Write the idea in your own words above, then let Claude find the gaps">Check my explanation with Claude ↗</button></div>
     <div class="row"><button class="pill" id="addStamp">+ Timestamp</button>${nt.at.map(([s, l], i) =>
       `<button class="chip stamp" data-sec="${s}" title="Jump to ${fmtT(s)}">${fmtT(s)}${l ? " " + esc(l) : ""}</button><button class="x" data-rm="${i}" aria-label="Remove timestamp">×</button>`).join("")}</div>
     <details${mine.length ? "" : " open"}><summary>Make a recall card${mine.length ? ` (${mine.length} for this video)` : ""}</summary>
@@ -1437,6 +1486,14 @@ function fillRemember(v) {
     try { if (player && player.seekTo) { player.seekTo(+b.dataset.sec, true); return; } } catch {}
     toast("Start the video first"); });
   el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { nt.at.splice(+b.dataset.rm, 1); saveNote(); fillRemember(v); });
+  $("#explainBack").onclick = () => {
+    const mine = ta.value.trim(); saveNote();
+    if (mine.length < 40) { ta.focus(); return toast("First write the main idea in your notes, in your own words (a few sentences)"); }
+    const q = explainPrompt(v, mine), det = el.querySelector("details"); if (det) det.open = true;
+    const go = () => toast("Paste Claude's reply into “Paste Claude's reply” below: its gap cards and grade are added");
+    if (q.length > 6000 || !openTab(claudeURL(q))) copyText(q, () => toast("Prompt copied — paste it into Claude, then paste the reply below"), () => toast("Couldn't copy"));
+    else go();
+  };
   const pasted = () => parseCards($("#cardsPaste").value);
   $("#cardsPaste").oninput = () => { const n = pasted().length; $("#cardsFound").textContent = n ? `${n} card${n === 1 ? "" : "s"} found` : ""; };
   $("#cardsClaude").onclick = () => { if (!openTab(claudeURL(cardsPrompt(v)))) copyText(cardsPrompt(v), () => toast("Pop-up blocked: prompt copied, paste it into Claude"), () => {}); };
@@ -1446,15 +1503,30 @@ function fillRemember(v) {
     const have = new Set(cards.filter(c => c.v === v.id).map(c => c.q));
     let added = 0;
     for (const { q, a } of got) if (!have.has(q)) { have.add(q); added++;
-      cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0 }); }
+      cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0, t: Date.now() }); }
+    if (added) touch(added);
+    const gm = $("#cardsPaste").value.match(/\bgrade\s*[:=]\s*([012])\b/i);   // from "Explain it back"
+    if (gm) { selfcheck[v.id] = +gm[1]; store.set("selfcheck", selfcheck); feedCache = null; }
     saveCards(); updateReviewBadge(); homeState = null; toast(`${added} card${added === 1 ? "" : "s"} added`); fillRemember(v);
   };
   $("#addCard").onclick = () => {
     const q = $("#cardQ").value.trim(), a = $("#cardA").value.trim();
     if (!q) return toast("Write a question first");
-    cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0 });
-    saveCards(); updateReviewBadge(); homeState = null; toast("Card added"); fillRemember(v);
+    cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v: v.id, q, a, s: 0, d: 5, due: Date.now(), n: 0, lapses: 0, t: Date.now() });
+    saveCards(); touch(); updateReviewBadge(); homeState = null; toast("Card added"); fillRemember(v);
   };
+}
+function gradeCard(c, g) {
+  const ok = c.n > 0;   // first sight isn't a recall test
+  schedule(c, g); saveCards(); homeState = null; updateReviewBadge(); touch();
+  if (ok) { const v = byId.get(c.v); rlog.push([Date.now(), c.id, g, v ? v.ch : -1]); if (rlog.length > 5000) rlog = rlog.slice(-5000); store.set("rlog", rlog); }
+}
+function stickiness() {   // channel -> share of reviews you recalled (Good/Easy), only with enough reviews to mean something
+  const m = new Map();
+  for (const [, , g, ch] of rlog) { if (ch < 0) continue; const e = m.get(ch) || { n: 0, ok: 0 }; e.n++; if (g >= 3) e.ok++; m.set(ch, e); }
+  const all = rlog.filter(r => r[3] >= 0), base = all.length ? all.filter(r => r[2] >= 3).length / all.length : 0;
+  const out = new Map(); for (const [ch, e] of m) if (e.n >= 6) out.set(ch, { rate: e.ok / e.n, n: e.n, base });
+  return out;
 }
 function cardsPrompt(v) {
   const c = CH[v.ch], own = v.tp.map(t => TOP[t].name);
@@ -1479,10 +1551,37 @@ function parseCards(text) {   // "Q: … || A: …" on one line, or "Q: …" the
   }
   return out;
 }
+function fillWarmup(v, done = 0) {   // due cards on this video's topics, answered here before watching: retrieval primes new learning
+  const el = $("#warmupBox"); if (!el) return;
+  const tps = new Set(v.tp), due = dueCards().filter(c => c.n > 0 && (c.v === v.id || (byId.get(c.v) || { tp: [] }).tp.some(t => tps.has(t))));
+  const c = done < 3 ? due[0] : null;
+  if (!c) { el.innerHTML = done ? `<div class="resbox warm"><h3>Warm-up done</h3><p class="sub">${done} card${done === 1 ? "" : "s"} reviewed. Recalling first makes what follows stick better.</p></div>` : ""; return; }
+  const src = byId.get(c.v);
+  el.innerHTML = `<div class="resbox warm"><h3>Warm-up: ${Math.min(due.length, 3 - done)} card${Math.min(due.length, 3 - done) === 1 ? "" : "s"} due on this topic</h3>
+    <div class="q">${esc(c.q)}</div><div class="a" id="wAns" hidden>${esc(c.a)}${src && src.id !== v.id ? `<div class="sub">From ${esc(src.title)}</div>` : ""}</div>
+    <div class="row" id="wShow"><button class="pill">Show answer</button><button class="x" id="wSkip">Skip warm-up</button></div>
+    <div class="row" id="wGrades" hidden>${[["Again", 1], ["Hard", 2], ["Good", 3], ["Easy", 4]].map(([l, g]) => `<button class="pill" data-wg="${g}">${l}</button>`).join("")}</div></div>`;
+  $("#wShow .pill").onclick = () => { $("#wAns").hidden = false; $("#wGrades").hidden = false; $("#wShow").hidden = true; };
+  $("#wSkip").onclick = () => { el.innerHTML = ""; };
+  el.querySelectorAll("[data-wg]").forEach(b => b.onclick = () => { gradeCard(c, +b.dataset.wg); fillWarmup(v, done + 1); });
+}
+function explainPrompt(v, mine) {
+  const c = CH[v.ch], own = v.tp.map(t => TOP[t].name);
+  return [`I watched "${v.title}" (${c.name}, https://www.youtube.com/watch?v=${v.id})${own.length ? `, on ${own.join("; ")}` : ""}.`,
+    "Here is my explanation of its main idea, in my own words, without looking back at the video:", "", "<<<", mine.slice(0, 4000), ">>>", "",
+    "Be a strict, kind examiner:",
+    "1. Say what I got right, briefly.",
+    "2. List every gap, vague step or misconception, precisely, with the correct version in one or two sentences each.",
+    "3. Give me one short question that would show whether I really understand it, with its answer.",
+    "4. On its own line write  Grade: 0  (I couldn't explain it yet),  Grade: 1  (partly) or  Grade: 2  (I could teach it).",
+    "5. Finally, one recall card per gap, each on its own line exactly like this:  Q: <question> || A: <answer under 40 words>",
+    "", "If you can't see the video, judge against the standard understanding of this topic, and say so."].join("\n");
+}
 function reviewPage() {
   try { cleanup(); } catch {} cleanup = () => {};   // re-rendered after each grade: drop the previous key listener first
   document.title = `Review - ${SITE.name}`;
   const due = dueCards(), c = due[0];
+  const nudge = backupNudge();
   const total = cards.length, next = cards.filter(x => x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
   if (!c) {
     view.innerHTML = `<div class="explore review"><div class="pagehead"><h2>Review</h2>
@@ -1490,8 +1589,8 @@ function reviewPage() {
         : `No cards yet. On any video page, open <b>Remember this</b> and write a question you want to be able to answer later.`}</p></div>
       <div class="resbox"><h3>Why review?</h3><p class="sub">Watching makes an idea feel familiar; answering from memory is what makes it stay.
       With reviews at widening gaps (about 3 days, a week, three weeks, two months, four months…), six half-minute reviews keep an idea at roughly 90% recall for two years.
-      Without them, most of it is gone within a few months.</p></div>${reviewStats()}</div>`;
-    updateReviewBadge(); return;
+      Without them, most of it is gone within a few months.</p></div>${reviewStats()}${nudge}</div>`;
+    wireBackup(); updateReviewBadge(); return;
   }
   const v = byId.get(c.v);
   view.innerHTML = `<div class="explore review"><div class="pagehead"><h2>Review</h2><p class="sub">${due.length} due now · ${total} card${total === 1 ? "" : "s"}</p></div>
@@ -1501,9 +1600,10 @@ function reviewPage() {
       <div class="row" id="showRow"><button class="pill big" id="show">Show answer <kbd>Space</kbd></button></div>
       <div class="row grades" id="grades" hidden>${[["Again", 1], ["Hard", 2], ["Good", 3], ["Easy", 4]].map(([l, g]) => {
         const t = { ...c }; schedule(t, g); return `<button class="pill g${g}" data-g="${g}">${l}<small>${g === 1 ? "10 min" : fmtDays(t.s)}</small> <kbd>${g}</kbd></button>`; }).join("")}</div>
-      <div class="row"><button class="x" id="delCard">Delete this card</button></div></div>${reviewStats()}</div>`;
+      <div class="row"><button class="x" id="delCard">Delete this card</button></div></div>${reviewStats()}${nudge}</div>`;
+  wireBackup();
   const show = () => { $("#ans").hidden = false; $("#grades").hidden = false; $("#showRow").hidden = true; };
-  const grade = g => { schedule(c, g); saveCards(); homeState = null; updateReviewBadge(); reviewPage(); };
+  const grade = g => { gradeCard(c, g); reviewPage(); };
   $("#show").onclick = show;
   view.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g));
   let armed = false;
@@ -1522,10 +1622,27 @@ function reviewStats() {
   const now = Date.now(), r = c => c.n ? 1 / (1 + Math.max(0, now - (c.due - c.s * DAY)) / DAY / (9 * c.s)) : 0;
   const reviewed = cards.filter(c => c.n), avg = reviewed.length ? reviewed.reduce((s, c) => s + r(c), 0) / reviewed.length : 0;
   const strong = cards.filter(c => c.s >= 21).length;
-  return `<div class="resbox"><h3>Your memory, estimated</h3><p class="sub">${reviewed.length} card${reviewed.length === 1 ? "" : "s"} reviewed at least once;
+  const wk = now - 7 * DAY, lw = rlog.filter(r => r[0] >= wk), lwOk = lw.filter(r => r[2] >= 3).length;
+  const added = cards.filter(c => (c.t || parseInt(c.id.slice(0, 8), 36) || 0) >= wk).length;
+  const st = [...stickiness()].sort((a, b) => b[1].rate - a[1].rate);
+  const stick = st.length ? `<p class="sub"><b>What sticks for you</b> (channels with 6+ reviews; small samples, so read loosely):</p><div class="kgrid">${st.slice(0, 8).map(([ch, e]) =>
+    `<a class="krow" href="#/c/${ch}"><span class="kname">${esc(CH[ch].name)}</span><span class="kbar"><i style="width:${Math.round(e.rate * 100)}%"></i></span><span class="kstat">${Math.round(e.rate * 100)}% of ${e.n}</span></a>`).join("")}</div>` : "";
+  return `<div class="resbox kmap"><h3>This week</h3><p class="sub">${lw.length} review${lw.length === 1 ? "" : "s"}${lw.length ? `, ${Math.round(100 * lwOk / lw.length)}% recalled` : ""} · ${added} card${added === 1 ? "" : "s"} added.</p>${stick}</div>
+    <div class="resbox"><h3>Your memory, estimated</h3><p class="sub">${reviewed.length} card${reviewed.length === 1 ? "" : "s"} reviewed at least once;
     estimated recall right now ${Math.round(avg * 100)}%. ${strong} card${strong === 1 ? "" : "s"} last three weeks or more between reviews.
     (A model, not a test: it assumes the usual forgetting curve.)</p></div>`;
 }
+function backupNudge() {
+  const old = !backup.at || Date.now() - backup.at > 14 * DAY;
+  return backup.changes >= 30 && old ? `<div class="resbox nudge"><h3>Back up your cards</h3><p class="sub">${backup.changes} changes since your last backup${backup.at ? "" : " (you haven't made one yet)"}.
+    Everything lives in this browser only; clearing site data or switching browsers loses it. A backup is one small file you can import anywhere.</p>
+    <div class="row"><button class="pill" id="doBackup">Download backup</button></div></div>` : "";
+}
+function exportAll() {
+  download(`${SITE.name.toLowerCase()}-my-lists.json`, JSON.stringify({ site: SID, likes, dislikes, seen, later: watchLater, cards, notes, known, selfcheck, goal, rlog }, null, 1), "application/json");
+  backup = { at: Date.now(), changes: 0 }; store.set("backup", backup);
+}
+function wireBackup() { const b = $("#doBackup"); if (b) b.onclick = () => { exportAll(); b.closest(".nudge").remove(); toast("Backup downloaded"); }; }
 function notesMarkdown() {
   const ids = [...new Set([...Object.keys(notes), ...cards.map(c => c.v)])];
   return `# ${SITE.name} notes\n\n` + ids.map(id => {
@@ -1568,7 +1685,8 @@ function settings() {
       <div class="row"><select class="sel" id="theme-sel"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
     <div class="setting plain"><b>Your data</b>
       <p>Likes, history, Watch later, notes, recall cards and path progress live only in this browser (${likes.length} liked, ${seen.length} in history, ${watchLater.length} saved,
-        ${Object.keys(notes).length} with notes, ${cards.length} cards).
+        ${Object.keys(notes).length} with notes, ${cards.length} cards). <span id="persistNote"></span>
+        ${backup.at ? `Last backup ${ago(new Date(backup.at).toISOString())}.` : "No backup yet."}
         Export them to move to another browser, or import a file you exported.</p>
       <div class="row"><button class="pill" id="export">Export my lists</button>
         <label class="pill" style="cursor:pointer">Import…<input type="file" id="import" accept="application/json" hidden></label>
@@ -1584,8 +1702,10 @@ function settings() {
   $("#autonext-toggle").onchange = e => { autoplayNext = e.target.checked; store.set("autoplayNext", autoplayNext); };
   $("#theme-sel").onchange = e => setTheme(e.target.value);
   $("#export").onclick = () => {
-    download(`${SITE.name.toLowerCase()}-my-lists.json`, JSON.stringify({ site: SID, likes, dislikes, seen, later: watchLater, cards, notes, known, selfcheck }, null, 1), "application/json");
+    exportAll(); settings();
   };
+  try { navigator.storage && navigator.storage.persisted && navigator.storage.persisted().then(p => { const n = $("#persistNote");
+    if (n) n.textContent = p ? "This browser has agreed to keep it (persistent storage)." : "The browser may clear it under storage pressure, so keep a backup."; }); } catch {}
   $("#notesMd").onclick = () => download(`${SITE.name.toLowerCase()}-notes.md`, notesMarkdown(), "text/markdown");
   $("#import").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -1603,6 +1723,10 @@ function settings() {
         notes[k] = { t: String(n.t ?? "").slice(0, 20000), at: Array.isArray(n.at) ? n.at.filter(x => Array.isArray(x) && Number.isFinite(+x[0])).map(x => [+x[0], String(x[1] ?? "")]) : [], u: +n.u || Date.now() };
         store.set("notes", notes); }
       if (isObj(d.known)) { for (const [k, t] of Object.entries(d.known)) if (!known[k]) known[k] = +t || Date.now(); store.set("known", known); }
+      if (typeof d.goal === "string" && !goal && topicById(d.goal)) { goal = d.goal; store.set("goal", goal); }
+      if (Array.isArray(d.rlog)) { const have = new Set(rlog.map(r => r[0] + ":" + r[1]));
+        rlog = rlog.concat(d.rlog.filter(r => Array.isArray(r) && r.length === 4 && Number.isFinite(+r[0]) && typeof r[1] === "string" && [1, 2, 3, 4].includes(r[2]) && Number.isInteger(r[3])
+          && r[3] < CH.length && !have.has(r[0] + ":" + r[1]))).sort((a, b) => a[0] - b[0]).slice(-5000); store.set("rlog", rlog); }
       if (isObj(d.selfcheck)) { for (const [k, t] of Object.entries(d.selfcheck)) if (selfcheck[k] == null && [0, 1, 2].includes(t)) selfcheck[k] = t; store.set("selfcheck", selfcheck); }
       homeState = null; updateReviewBadge(); toast("Imported"); settings();
     } catch { toast("That file isn't an export from this site"); }
@@ -1610,8 +1734,9 @@ function settings() {
   let armed = false;
   $("#wipe").onclick = e => {
     if (!armed) { armed = true; e.target.textContent = "Click again to clear"; setTimeout(() => { armed = false; e.target.textContent = "Clear everything"; }, 3000); return; }
-    likes = []; dislikes = []; seen = []; watchLater = []; cards = []; notes = {}; known = {}; selfcheck = {};
-    for (const k of ["likes", "dislikes", "seen", "later", "cards"]) store.set(k, []);
+    likes = []; dislikes = []; seen = []; watchLater = []; cards = []; notes = {}; known = {}; selfcheck = {}; goal = null; rlog = [];
+    for (const k of ["likes", "dislikes", "seen", "later", "cards", "rlog"]) store.set(k, []);
+    store.set("goal", null); backup = { at: 0, changes: 0 }; store.set("backup", backup);
     for (const k of ["notes", "known", "selfcheck"]) store.set(k, {});
     updateReviewBadge();
     homeState = null; toast("Cleared"); settings();
@@ -1723,7 +1848,8 @@ python3 build.py --fetch</pre>
       `<li><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>: ${esc(e.note)}</li>`).join("")}</ul>` : ""}
 
     <h2>Privacy</h2>
-    <p>No accounts and no tracking. Likes, history and Watch later are stored only in this browser. Videos play through YouTube's
+    <p>No accounts and no tracking. Likes, history, Watch later, notes, recall cards, your goal and path progress are stored only in this browser
+      (Settings exports them to a file). "Draft cards" and "Check my explanation" only open Claude with a prompt you can read first; nothing is sent from this site. Videos play through YouTube's
       privacy-enhanced (youtube-nocookie.com) player, and thumbnails load from YouTube's image servers.</p>
 
     <h2>Credits</h2>
@@ -1872,7 +1998,7 @@ const SHORTCUTS = [["/", "Search"], ["j / k", "Next / previous video"], ["Enter"
   ["l", "Like the selected or current video"], ["w", "Watch later for the selected or current video"],
   ["p", "Play (on a video page)"], ["e", "Explain the selected or current video with Claude"], ["< / >", "Slower / faster playback (Shift+, and Shift+.)"],
   ["Shift+N", "Random video, or the next one while watching"], ["t", "TV mode"],
-  ["h", "Home"], ["?", "Show these shortcuts"], ["Esc", "Close / leave the search box"]];
+  ["h", "Home"], ["r", "Review your recall cards"], ["?", "Show these shortcuts"], ["Esc", "Close / leave the search box"]];
 function toggleHelp(force) {
   const h = $("#help");
   const show = force ?? !h.classList.contains("on");
@@ -1903,6 +2029,7 @@ document.addEventListener("keydown", e => {
     case "p": $("#poster")?.click(); break;
     case "e": if (target && byId.get(target)) launchClaude(byId.get(target)); break;
     case "h": location.hash = "#/"; break;
+    case "r": location.hash = "#/review"; break;
     case "t": case "T": e.preventDefault(); tvOpen(); break;
     case "N": if (e.shiftKey) { e.preventDefault(); watching ? playNext() : $("#luckyBtn").click(); } break;
     case ">": e.preventDefault(); toast("Speed: " + fmtRate(stepSpeed(+1, player))); break;

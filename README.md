@@ -92,3 +92,23 @@ then commit the new `data.js`. See each folder's README for details.
 Hacker News picks, summaries and comments: HackerTube's data export (ODC-By 1.0) and the open-index/hacker-news dataset;
 comments remain their authors'. Channel video lists: TristanTube's published `videos.json` and yt-dlp.
 Not affiliated with YouTube, Google, Hacker News, HackerTube or TristanTube.
+
+## Remembering what you watch
+
+Watching makes an idea feel familiar; recalling it later is what makes it stay. Both sites add, all stored only in the
+visitor's browser (no accounts, nothing sent anywhere; Settings exports and imports it as one file):
+
+- **Remember this** box on every video: "Could you explain it?" (Not yet / Partly / Yes), notes with clickable timestamps,
+  and recall cards you write yourself or have Claude draft (it opens Claude with a prompt; you paste its reply back).
+- **Check my explanation with Claude**: write the idea in your own words; Claude grades it and writes a card for each gap.
+- **Review** (`#/review`, shortcut `r`): spaced repetition on an FSRS-style forgetting curve, R(t) = (1 + t/(9S))⁻¹,
+  with a weekly summary and which channels' explanations stick for you.
+- **Warm-up** on video pages: up to three due cards on the same topic, answered before watching.
+- **Learning paths**: "I know this" per step, a goal shown on Home with the next step and video, and a "What you know" map.
+- **Home** also offers the next part of the last series you watched, gives more weight to other explanations of topics you
+  marked "Not yet", and less to topics you know.
+- **Offline and installable**: `sw.js` and `manifest.webmanifest` in each site. Pages, code and data are fetched network-first,
+  so catalog refreshes show at once; hashed catalog parts are cached once fetched. YouTube's player is never cached.
+
+`app.js` and `index.html` stay identical in both sites (the Start scripts serve one folder, so they can't share a parent
+folder). `tests/remember_smoke.py` checks the features in headless Chrome.
